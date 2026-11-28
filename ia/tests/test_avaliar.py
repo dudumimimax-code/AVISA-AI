@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import pytest
 
 import avaliar
-from avisa_ia.schema import Categoria, Veracidade
+from avisa_ia.schema import Categoria, Nivel, Veracidade
 from conftest import classificacao, foto_jpeg
 
 
@@ -78,5 +80,38 @@ def test_pasta_com_nome_errado_e_ignorada(tmp_path, capsys):
     resumo = avaliar.main(tmp_path, falso)
 
     assert resumo["acertos"] == {"falsa": 1}
-    assert "lixo__disse_buraco" in resumo["ignoradas"]
+    assert any("lixo__disse_buraco" in nome for nome in resumo["ignoradas"])
     assert "Pastas ignoradas" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("rel, esperado, nivel, errou", [
+    ("buraco/nivel_1/a.jpg", "buraco", Nivel.I, False),
+    ("esgoto/nivel_3/a.jpg", "esgoto", Nivel.III, False),
+    ("buraco/a.jpg", "buraco", None, False),
+    ("morador_errou/buraco__disse_esgoto/nivel_2/a.jpg", "buraco", Nivel.II, True),
+])
+def test_caso_da_foto_le_nivel(rel, esperado, nivel, errou):
+    caso = avaliar.caso_da_foto(Path(rel))
+    assert (caso.esperado, caso.nivel, caso.morador_errou) == (esperado, nivel, errou)
+
+
+@pytest.mark.parametrize("rel", ["buraco/nivel_4/a.jpg", "buraco/nivel1/a.jpg", "falsa/nivel_1/a.jpg", "outro/nivel_2/a.jpg"])
+def test_caso_da_foto_nivel_invalido(rel):
+    with pytest.raises(ValueError):
+        avaliar.caso_da_foto(Path(rel))
+
+
+def test_placar_de_nivel(tmp_path):
+    falso = montar(tmp_path, {
+        "buraco/nivel_1/b1.jpg": classificacao(nivel=Nivel.I),                 # exato
+        "buraco/nivel_2/b2.jpg": classificacao(nivel=Nivel.III),               # errou por 1
+        "buraco/nivel_3/b3.jpg": classificacao(nivel=Nivel.I),                 # errou por 2
+        "buraco/b4.jpg": classificacao(nivel=Nivel.II),                        # sem nível: não conta
+        "esgoto/nivel_2/e1.jpg": classificacao(categoria=Categoria.ESGOTO, nivel=Nivel.NAO_SE_APLICA),
+    })
+
+    resumo = avaliar.main(tmp_path, falso)
+
+    assert resumo["total"] == {"buraco": 4, "esgoto": 1}
+    assert resumo["nivel"]["buraco"] == {"total": 3, "exato": 1, "perto": 2}
+    assert resumo["nivel"]["esgoto"] == {"total": 1, "exato": 0, "perto": 0}
