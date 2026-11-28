@@ -33,7 +33,7 @@ class Decisao(str, Enum):
 
 
 class ClassificacaoIA(BaseModel):
-    """O que o modelo de visão devolve sobre uma foto."""
+    """O que o modelo de visão devolve sobre as fotos de um relato (1 a 5)."""
 
     categoria: Categoria
     categoria_confere: bool = Field(description="A categoria vista bate com a que o cidadão escolheu")
@@ -42,6 +42,9 @@ class ClassificacaoIA(BaseModel):
     nivel: Nivel
     justificativa: str
     sinais_de_fraude: list[str]
+    fotos_mesmo_local: bool = Field(True, description="Todas as fotos mostram o mesmo lugar e problema")
+    foto_principal: int = Field(1, description="Número (a partir de 1) da foto que melhor mostra o problema")
+    fotos_falsas: list[int] = Field([], description="Números das fotos que, sozinhas, seriam falsas")
 
 
 # Schema enviado ao Claude em output_config.format (structured outputs).
@@ -57,19 +60,29 @@ SCHEMA_CLASSIFICACAO = {
         "nivel": {"type": "string", "enum": [n.value for n in Nivel]},
         "justificativa": {"type": "string"},
         "sinais_de_fraude": {"type": "array", "items": {"type": "string"}},
+        "fotos_mesmo_local": {"type": "boolean"},
+        "foto_principal": {"type": "integer"},
+        "fotos_falsas": {"type": "array", "items": {"type": "integer"}},
     },
     "required": [
         "categoria", "categoria_confere", "veracidade", "confianca",
         "nivel", "justificativa", "sinais_de_fraude",
+        "fotos_mesmo_local", "foto_principal", "fotos_falsas",
     ],
     "additionalProperties": False,
 }
 
 
 class Antifraude(BaseModel):
-    """Checagens locais, feitas sem IA, antes de chamar o modelo."""
+    """Checagens locais, feitas sem IA, antes de chamar o modelo.
+
+    Com várias fotos, os campos resumem o conjunto: hash_imagem e data_foto
+    são da primeira foto, tem_exif só é true se todas tiverem metadados e
+    distancia_m é a maior distância até o local informado.
+    """
 
     hash_imagem: str
+    hashes: list[str] = []
     duplicada_de: str | None = None
     tem_exif: bool
     data_foto: str | None = None
@@ -84,4 +97,5 @@ class Resultado(BaseModel):
     motivo: str
     ia: ClassificacaoIA | None = None
     antifraude: Antifraude
+    num_fotos: int = 1
     erro_ia: str | None = None

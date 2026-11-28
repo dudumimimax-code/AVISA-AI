@@ -5,6 +5,9 @@
 - Local: compara o GPS gravado na foto com a localização enviada pelo app.
 - Data: foto muito antiga não vale como relato novo.
 - Sem EXIF: prints de tela e fotos baixadas da internet costumam não ter.
+- Conjunto (relato com 2 a 5 fotos): fotos de verdade do mesmo problema são
+  tiradas com poucos minutos e poucos metros de diferença, e não são cópias
+  umas das outras.
 """
 
 import json
@@ -21,6 +24,8 @@ from .schema import Antifraude
 DISTANCIA_HAMMING_DUPLICADA = 6   # de 64 bits; 0 = idêntica
 DISTANCIA_MAXIMA_M = 500          # GPS da foto x local informado
 IDADE_MAXIMA_DIAS = 7
+ESPALHAMENTO_MAXIMO_M = 50        # entre as fotos do mesmo relato
+INTERVALO_MAXIMO_MIN = 15         # entre a primeira e a última foto do relato
 
 
 def dhash(imagem: Image.Image, tamanho: int = 8) -> str:
@@ -48,25 +53,27 @@ def distancia_m(a: tuple[float, float], b: tuple[float, float]) -> float:
 
 
 class RegistroHashes:
-    """Guarda o hash de cada foto aceita, num arquivo JSON simples."""
+    """Guarda os hashes das fotos de cada relato aceito, num arquivo JSON simples."""
 
     def __init__(self, caminho: Path | None = None):
         self.caminho = caminho
         self._lock = threading.Lock()
-        self._hashes: dict[str, str] = {}
+        self._hashes: dict[str, list[str]] = {}
         if caminho and caminho.exists():
-            self._hashes = json.loads(caminho.read_text(encoding="utf-8"))
+            dados = json.loads(caminho.read_text(encoding="utf-8"))
+            # Arquivos antigos guardavam um hash (texto) por relato.
+            self._hashes = {k: [v] if isinstance(v, str) else list(v) for k, v in dados.items()}
 
     def procurar(self, h: str) -> str | None:
         with self._lock:
-            for id_relato, outro in self._hashes.items():
-                if hamming(h, outro) <= DISTANCIA_HAMMING_DUPLICADA:
+            for id_relato, hashes in self._hashes.items():
+                if any(hamming(h, outro) <= DISTANCIA_HAMMING_DUPLICADA for outro in hashes):
                     return id_relato
         return None
 
-    def registrar(self, id_relato: str, h: str) -> None:
+    def registrar(self, id_relato: str, hashes: str | list[str]) -> None:
         with self._lock:
-            self._hashes[id_relato] = h
+            self._hashes[id_relato] = [hashes] if isinstance(hashes, str) else list(hashes)
             if self.caminho:
                 self.caminho.parent.mkdir(parents=True, exist_ok=True)
                 self.caminho.write_text(json.dumps(self._hashes, indent=2), encoding="utf-8")
@@ -78,31 +85,87 @@ def checar(
     local_informado: tuple[float, float] | None = None,
     agora: datetime | None = None,
 ) -> Antifraude:
+    """Checa uma foto só (atalho para checar_conjunto com uma foto)."""
+    return checar_conjunto([foto], registro, local_informado, agora)
+
+
+def _numeros(indices: list[int]) -> str:
+    """[1, 3] -> 'fotos 2 e 4'; [0] -> 'foto 1'."""
+    nums = [str(i + 1) for i in indices]
+    if len(nums) == 1:
+        return f"foto {nums[0]}"
+    return f"fotos {', '.join(nums[:-1])} e {nums[-1]}"
+
+
+def checar_conjunto(
+    fotos: list[Foto],
+    registro: RegistroHashes,
+    local_informado: tuple[float, float] | None = None,
+    agora: datetime | None = None,
+) -> Antifraude:
+    if not fotos:
+        raise ValueError("o relato precisa de pelo menos uma foto")
     agora = agora or datetime.now()
-    h = dhash(foto.imagem)
+    varias = len(fotos) > 1
+    hashes = [dhash(f.imagem) for f in fotos]
     alertas: list[str] = []
 
-    duplicada = registro.procurar(h)
-    if duplicada:
-        alertas.append(f"foto igual à do relato {duplicada}")
+    # Repetida de outro relato: basta uma foto para derrubar o relato.
+    duplicada = None
+    for i, h in enumerate(hashes):
+        duplicada = registro.procurar(h)
+        if duplicada:
+            quem = f"{_numeros([i])} igual" if varias else "foto igual"
+            alertas.append(f"{quem} à do relato {duplicada}")
+            break
 
-    if not foto.tem_exif:
-        alertas.append("foto sem metadados (pode ser print ou imagem da internet)")
+    # Cópias dentro do próprio relato (a mesma foto mandada duas vezes).
+    for i in range(1, len(hashes)):
+        for j in range(i):
+            if hamming(hashes[i], hashes[j]) <= DISTANCIA_HAMMING_DUPLICADA:
+                alertas.append(f"foto {i + 1} é cópia da foto {j + 1}")
+                break
+
+    sem_exif = [i for i, f in enumerate(fotos) if not f.tem_exif]
+    if sem_exif:
+        quem = _numeros(sem_exif) if varias else "foto"
+        alertas.append(f"{quem} sem metadados (pode ser print ou imagem da internet)")
 
     dist = None
-    if foto.exif_gps and local_informado:
-        dist = round(distancia_m(foto.exif_gps, local_informado))
-        if dist > DISTANCIA_MAXIMA_M:
-            alertas.append(f"foto tirada a {dist} m do local informado")
+    if local_informado:
+        distancias = [(i, round(distancia_m(f.exif_gps, local_informado))) for i, f in enumerate(fotos) if f.exif_gps]
+        if distancias:
+            dist = max(d for _, d in distancias)
+            longe = [i for i, d in distancias if d > DISTANCIA_MAXIMA_M]
+            if longe:
+                quem = f"{_numeros(longe)} tirada(s)" if varias else "foto tirada"
+                alertas.append(f"{quem} a {dist} m do local informado")
 
-    if foto.exif_data and (agora - foto.exif_data).days > IDADE_MAXIMA_DIAS:
-        alertas.append(f"foto de {foto.exif_data:%d/%m/%Y}, mais de {IDADE_MAXIMA_DIAS} dias atrás")
+    gps = [f.exif_gps for f in fotos if f.exif_gps]
+    if len(gps) > 1:
+        espalhamento = max(distancia_m(a, b) for a in gps for b in gps)
+        if espalhamento > ESPALHAMENTO_MAXIMO_M:
+            alertas.append(f"fotos do relato tiradas a {round(espalhamento)} m umas das outras")
 
+    datas = [f.exif_data for f in fotos if f.exif_data]
+    if len(datas) > 1:
+        intervalo = (max(datas) - min(datas)).total_seconds() / 60
+        if intervalo > INTERVALO_MAXIMO_MIN:
+            alertas.append(f"fotos do relato tiradas com {round(intervalo)} min de diferença")
+
+    antigas = [i for i, f in enumerate(fotos) if f.exif_data and (agora - f.exif_data).days > IDADE_MAXIMA_DIAS]
+    if antigas:
+        mais_velha = min(fotos[i].exif_data for i in antigas)
+        quem = _numeros(antigas) if varias else "foto"
+        alertas.append(f"{quem} de {mais_velha:%d/%m/%Y}, mais de {IDADE_MAXIMA_DIAS} dias atrás")
+
+    primeira = fotos[0]
     return Antifraude(
-        hash_imagem=h,
+        hash_imagem=hashes[0],
+        hashes=hashes,
         duplicada_de=duplicada,
-        tem_exif=foto.tem_exif,
-        data_foto=foto.exif_data.isoformat() if foto.exif_data else None,
+        tem_exif=not sem_exif,
+        data_foto=primeira.exif_data.isoformat() if primeira.exif_data else None,
         distancia_m=dist,
         alertas=alertas,
     )

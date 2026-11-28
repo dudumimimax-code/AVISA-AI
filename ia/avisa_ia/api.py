@@ -13,7 +13,7 @@ from PIL import UnidentifiedImageError
 
 from .antifraude import RegistroHashes
 from .classificador import ClassificadorClaude
-from .pipeline import Analisador
+from .pipeline import MAXIMO_FOTOS, Analisador
 from .schema import Categoria, Resultado
 
 TAMANHO_MAXIMO = 15 * 1024 * 1024  # 15 MB
@@ -40,17 +40,28 @@ def saude() -> dict:
 
 @app.post("/analisar", response_model=Resultado)
 async def analisar(
-    foto: UploadFile = File(..., description="Foto do problema (JPEG, PNG ou HEIC convertido)"),
     categoria: Categoria = Form(..., description="Categoria escolhida pelo morador"),
+    fotos: list[UploadFile] | None = File(
+        None, description=f"De 1 a {MAXIMO_FOTOS} fotos do mesmo problema, na ordem: de longe, de perto, com escala"
+    ),
+    foto: UploadFile | None = File(None, description="Uma foto só (formato antigo; prefira 'fotos')"),
     lat: float | None = Form(None),
     lon: float | None = Form(None),
     id_relato: str | None = Form(None),
 ) -> Resultado:
-    dados = await foto.read()
-    if not dados:
-        raise HTTPException(400, "Foto vazia.")
-    if len(dados) > TAMANHO_MAXIMO:
-        raise HTTPException(413, "Foto maior que 15 MB.")
+    arquivos = [*(fotos or []), *([foto] if foto else [])]
+    if not arquivos:
+        raise HTTPException(400, "Envie pelo menos uma foto.")
+    if len(arquivos) > MAXIMO_FOTOS:
+        raise HTTPException(400, f"Envie no máximo {MAXIMO_FOTOS} fotos por relato.")
+    dados = []
+    for i, arquivo in enumerate(arquivos, 1):
+        conteudo = await arquivo.read()
+        if not conteudo:
+            raise HTTPException(400, f"Foto {i} vazia.")
+        if len(conteudo) > TAMANHO_MAXIMO:
+            raise HTTPException(413, f"Foto {i} maior que 15 MB.")
+        dados.append(conteudo)
     local = (lat, lon) if lat is not None and lon is not None else None
     try:
         return analisador().analisar(dados, categoria, local, id_relato)

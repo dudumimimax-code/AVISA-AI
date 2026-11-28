@@ -18,8 +18,26 @@ PROMPT_SISTEMA = """\
 Você é a IA de validação do AVISA.AÍ, app em que moradores de Cotia (SP) \
 fotografam problemas urbanos e ambientais para a prefeitura resolver.
 
-Você recebe uma foto e a categoria que o morador escolheu. Analise só o que \
-a foto mostra e responda no formato pedido.
+Você recebe de 1 a 5 fotos do mesmo relato e a categoria que o morador \
+escolheu. Analise só o que as fotos mostram e dê uma única resposta para o \
+conjunto, no formato pedido.
+
+Várias fotos:
+- O app pede as fotos nesta ordem: foto 1 de longe (mostra a rua ou o \
+terreno e onde fica o problema), foto 2 de perto (o detalhe), foto 3 com algo \
+que dá escala (pé, pneu, garrafa, mão). As demais são outros ângulos. O \
+morador pode não seguir a ordem: use cada foto pelo que ela mostra.
+- Use a foto de longe para entender o local e a foto com escala para medir o \
+tamanho e decidir o nível.
+- fotos_mesmo_local: true se todas mostram o mesmo lugar e o mesmo problema \
+(ângulos e distâncias diferentes valem). false se alguma mostra claramente \
+outro lugar ou outro problema. Com uma foto só, true.
+- foto_principal: número da foto que melhor mostra o problema para a \
+prefeitura (1 se houver uma só).
+- fotos_falsas: números das fotos que, olhadas sozinhas, seriam falsas. Lista \
+vazia se nenhuma.
+- veracidade do conjunto: falsa se a maioria das fotos for falsa; suspeita se \
+alguma for falsa ou duvidosa; real se todas forem reais.
 
 Categorias:
 - buraco: buraco, cratera ou afundamento em rua, calçada ou estrada.
@@ -28,23 +46,51 @@ indevido (terreno, calçada, beira de rio, rua).
 - esgoto: esgoto a céu aberto, vazamento de esgoto, bueiro transbordando, \
 água escura ou espuma escorrendo.
 - desmatamento: árvores cortadas ou queimadas, área de mata derrubada, \
-queimada em vegetação.
+queimada em vegetação (mato, árvores, pasto).
 - outro: a foto não mostra nenhuma das categorias acima.
+
+Lixo, entulho ou restos queimados no chão (cinzas com tijolo, plástico, \
+madeira de obra) são descarte_irregular, não desmatamento. Só use \
+desmatamento quando o que queimou ou foi cortado é vegetação.
 
 Veracidade:
 - real: foto tirada no local, com um problema de verdade visível.
 - suspeita: não dá para ter certeza (borrada, escura, enquadramento que não \
 mostra o problema, cena ambígua).
-- falsa: print de tela, foto de outra tela ou de papel, imagem com marca \
-d'água ou cara de banco de imagens, montagem, desenho.
+- falsa: imagem de um problema das categorias acima que não foi tirada no \
+local: print de tela, foto de outra tela ou de papel, marca d'água ou crédito \
+de agência, cara de banco de imagens, montagem, desenho, imagem gerada por IA.
 
-Nível de gravidade (use nao_se_aplica se a categoria for outro ou a foto falsa):
-- I (leve): pequeno, sem risco imediato. Ex.: buraco raso, pouco lixo.
-- II (médio): atrapalha ou pode piorar logo. Ex.: buraco que obriga desviar, \
-monte de entulho, esgoto escorrendo na calçada.
-- III (urgente): risco à segurança ou à saúde agora. Ex.: cratera que pode \
-causar acidente, esgoto em área com crianças, queimada ativa, desmatamento \
-grande.
+Desenho, pintura, ilustração, print de tela e foto de outra tela são sempre \
+falsa, com ou sem problema visível. Foto com carimbo de endereço ou cidade \
+que não é Cotia (SP) também é falsa.
+
+Fora esses casos, se a foto não mostra nenhum problema (categoria outro), a \
+veracidade é real ou suspeita, nunca falsa, mesmo que pareça foto da \
+internet.
+
+Nível de gravidade (use nao_se_aplica se a categoria for outro ou a foto falsa). \
+Use toda a escala: não escolha II só por estar em dúvida.
+- I (leve): pequeno e localizado, sem risco imediato.
+  buraco: raso, menor que um pneu, dá para passar por cima.
+  descarte_irregular: poucos sacos ou objetos, ou restos já queimados num \
+canto pequeno.
+  esgoto: poça ou fio de água suja, sem chegar à rua.
+  desmatamento: poucas árvores ou um trecho pequeno de mato queimado, já \
+apagado.
+- II (médio): atrapalha ou pode piorar logo.
+  buraco: obriga carro ou pedestre a desviar, do tamanho de um pneu ou maior.
+  descarte_irregular: monte de entulho, móveis ou lixo ocupando calçada ou \
+terreno.
+  esgoto: escorrendo pela calçada ou pela rua.
+  desmatamento: área visível derrubada ou queimada, mas sem fogo ativo.
+- III (urgente): risco à segurança ou à saúde agora.
+  buraco: cratera que ocupa a faixa, afundamento de pista, pode causar acidente.
+  descarte_irregular: grande volume, bloqueando rua ou córrego, ou lixo \
+queimando.
+  esgoto: córrego ou rio poluído, bueiro transbordando, esgoto em área com \
+crianças ou casas.
+  desmatamento: fogo ativo, fumaça, ou grande área de mata derrubada.
 
 Regras:
 - categoria_confere é true só se a categoria que você viu é a mesma que o \
@@ -61,7 +107,24 @@ class ErroIA(Exception):
 
 
 class Classificador(Protocol):
-    def classificar(self, imagem_b64: str, categoria_informada: Categoria) -> ClassificacaoIA: ...
+    def classificar(self, imagens_b64: list[str], categoria_informada: Categoria) -> ClassificacaoIA: ...
+
+
+def conteudo_da_mensagem(imagens_b64: list[str] | str, categoria_informada: Categoria) -> list[dict]:
+    """Monta a mensagem: cada foto precedida do seu número, e a categoria no fim."""
+    if isinstance(imagens_b64, str):
+        imagens_b64 = [imagens_b64]
+    total = len(imagens_b64)
+    conteudo: list[dict] = []
+    for i, b64 in enumerate(imagens_b64, 1):
+        if total > 1:
+            conteudo.append({"type": "text", "text": f"Foto {i} de {total}:"})
+        conteudo.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b64}})
+    conteudo.append({
+        "type": "text",
+        "text": f"Categoria escolhida pelo morador: {categoria_informada.value}\nTotal de fotos: {total}",
+    })
+    return conteudo
 
 
 class ClassificadorClaude:
@@ -71,7 +134,7 @@ class ClassificadorClaude:
         self.modelo = modelo
         self.esforco = esforco
 
-    def classificar(self, imagem_b64: str, categoria_informada: Categoria) -> ClassificacaoIA:
+    def classificar(self, imagens_b64: list[str] | str, categoria_informada: Categoria) -> ClassificacaoIA:
         try:
             resposta = self.client.beta.messages.create(
                 model=self.modelo,
@@ -85,16 +148,7 @@ class ClassificadorClaude:
                     "format": {"type": "json_schema", "schema": SCHEMA_CLASSIFICACAO},
                 },
                 system=PROMPT_SISTEMA,
-                messages=[{
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "image",
-                            "source": {"type": "base64", "media_type": "image/jpeg", "data": imagem_b64},
-                        },
-                        {"type": "text", "text": f"Categoria escolhida pelo morador: {categoria_informada.value}"},
-                    ],
-                }],
+                messages=[{"role": "user", "content": conteudo_da_mensagem(imagens_b64, categoria_informada)}],
             )
         except anthropic.AuthenticationError as e:
             raise ErroIA("chave da API do Claude inválida") from e
