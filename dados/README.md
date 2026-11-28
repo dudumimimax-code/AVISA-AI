@@ -1,6 +1,6 @@
 # Dados e dashboard · AVISA.AÍ
 
-Painel da secretaria com **dados fictícios** de Cotia: indicadores, mapa de calor, relatos por mês e por bairro, fila de atendimento, previsão de buracos e 3 insights.
+Painel da secretaria com **dados fictícios** de Cotia: indicadores, mapa de calor, relatos por mês e por bairro, fila de atendimento, problemas resolvidos, previsão de buracos e 3 insights.
 
 Nenhum número representa a situação real do município.
 
@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Abra <http://localhost:5180>. O fundo do mapa vem do OpenStreetMap e precisa de internet; sem ela, os pontos, o calor e os nomes dos bairros continuam aparecendo.
+Abra <http://localhost:5180>. O fundo do mapa vem do OpenStreetMap e precisa de internet; sem ela, o contorno de Cotia, os pontos, o calor e os nomes dos bairros continuam aparecendo.
 
 Testes das contas do painel:
 
@@ -31,6 +31,7 @@ npm test
 | `gerar_base.mjs` | gera a base; semente fixa, então o resultado é sempre o mesmo |
 | `base_simulada.json` | relatos, bairros e chuva mensal (lido pelo painel) |
 | `base_simulada.csv` | os mesmos relatos, para abrir em planilha |
+| `limite/cotia_limite.geojson` | limite oficial do município 3513009 ([API de malhas do IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3), qualidade máxima, baixado em 28/11/2026) |
 
 Para mudar volumes, chuva ou bairros, edite `gerar_base.mjs` e rode `npm run gerar` em `dados\dashboard`.
 
@@ -40,7 +41,7 @@ Campos de cada relato: `id`, `protocolo`, `categoria` (os mesmos nomes da [API d
 
 - Todos os relatos, a chuva, os prazos e os volumes por bairro.
 - Os padrões foram colocados de propósito na base (mais buraco com chuva, mais queimada na seca). Os insights só os redescobrem: servem para demonstrar o painel, não para concluir algo sobre Cotia.
-- As coordenadas dos bairros são aproximadas (© colaboradores do OpenStreetMap); os pontos são espalhados ao redor delas.
+- As coordenadas dos bairros são aproximadas (© colaboradores do OpenStreetMap); os pontos são espalhados ao redor delas, sempre dentro do limite de Cotia.
 
 ## Previsão
 

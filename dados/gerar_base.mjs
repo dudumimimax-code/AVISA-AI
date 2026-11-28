@@ -1,8 +1,9 @@
 // Gera a base SIMULADA de relatos de Cotia. Nada aqui é dado real.
 // Rodar:  node dados/gerar_base.mjs
 // A semente é fixa: rodar de novo produz exatamente os mesmos arquivos.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { anelDoLimite, dentro } from './limite/geometria.mjs';
 
 const SEMENTE = 2026;
 const HOJE = '2026-11-28';
@@ -59,6 +60,18 @@ function sortear(itens, peso) {
   return itens.at(-1);
 }
 
+const LIMITE = anelDoLimite(JSON.parse(readFileSync(new URL('limite/cotia_limite.geojson', import.meta.url), 'utf8')));
+
+// Ponto que cairia fora de Cotia é puxado para perto do centro do bairro, sem novo sorteio.
+function dentroDeCotia(bairro, dLat, dLon) {
+  for (const k of [1, 0.75, 0.5, 0.25, 0]) {
+    const lat = Number((bairro.lat + dLat * k).toFixed(5));
+    const lon = Number((bairro.lon + dLon * k).toFixed(5));
+    if (dentro(lat, lon, LIMITE)) return { lat, lon };
+  }
+  throw new Error(`O centro de ${bairro.nome} está fora do limite do município.`);
+}
+
 const DIA = 86400000;
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 const ms = (data) => Date.parse(`${data}T00:00:00Z`);
@@ -105,8 +118,7 @@ for (const [i, { chave, dias }] of meses.entries()) {
         categoria,
         nivel,
         bairro: bairro.nome,
-        lat: Number((bairro.lat + normal() * 0.0042).toFixed(5)),
-        lon: Number((bairro.lon + normal() * 0.0048).toFixed(5)),
+        ...dentroDeCotia(bairro, normal() * 0.0042, normal() * 0.0048),
         data,
         chuva_mm_7d: chuva7d(data),
         ...situacao(data, idade, nivel),

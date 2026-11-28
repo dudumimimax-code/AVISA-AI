@@ -2,17 +2,17 @@ import { useMemo, useState } from 'react';
 import base from '../../base_simulada.json';
 import {
   CATEGORIAS, FILTROS_INICIAIS, NIVEIS, PERIODOS, SITUACOES, STATUS,
-  fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, porMes, prever,
+  fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, porMes, prever, resolvidos,
 } from './analise.js';
 import Mapa from './Mapa.jsx';
+import Resolvidos from './Resolvidos.jsx';
+import { dataBR, pct } from './formato.js';
 import { Bairros, Mensal, nomeMes } from './Graficos.jsx';
 
 const HOJE = base.gerado_para;
 const CAT = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c]));
 const RISCO = { alto: ['▲', 'Alto'], medio: ['◆', 'Médio'], baixo: ['●', 'Baixo'] };
-const pct = (parte, todo) => (todo ? `${Math.round((parte / todo) * 100)}%` : '–');
 const decimal = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-const dataBR = (d) => d.split('-').reverse().join('/');
 
 function Filtro({ rotulo, valor, aoMudar, opcoes, todos }) {
   return (
@@ -127,6 +127,8 @@ export default function App() {
           )}
         </section>
 
+        <Resolvidos dados={resolvidos(recorte, HOJE)} foco={foco} aoVer={setFoco} />
+
         <div className="grade-fim">
           <section className="cartao">
             <div className="cartao__topo">
@@ -181,7 +183,7 @@ export default function App() {
 
         <footer>
           Base simulada para o Hackathon FATEC Cotia. Nenhum número representa a situação real do município.
-          Localização dos bairros: © colaboradores do OpenStreetMap.
+          Limite do município: IBGE. Localização dos bairros: © colaboradores do OpenStreetMap.
         </footer>
       </main>
     </>

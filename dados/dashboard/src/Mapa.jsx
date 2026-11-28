@@ -2,11 +2,32 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet.heat';
 import { CATEGORIAS, NIVEIS, STATUS } from './analise.js';
+import { dataBR } from './formato.js';
+import limiteTexto from '../../limite/cotia_limite.geojson?raw';
+import { anelDoLimite } from '../../limite/geometria.mjs';
 
 const COR = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.cor]));
 const ROTULO = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.rotulo]));
 // Um só matiz, do claro ao escuro: mais escuro = mais concentração/gravidade.
 const CALOR = { 0.2: '#f9c9a8', 0.45: '#f08a52', 0.7: '#d6491f', 1: '#7a1f0a' };
+
+// Limite oficial de Cotia (IBGE), convertido para a ordem [lat, lon] do Leaflet.
+const COTIA = anelDoLimite(JSON.parse(limiteTexto)).map(([lon, lat]) => [lat, lon]);
+const MUNDO = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
+const enquadrar = (m) => m.fitBounds(L.latLngBounds(COTIA).pad(0.02));
+
+// Escurece tudo fora do município e desenha o contorno.
+function destacarCotia(m) {
+  // Máscara abaixo dos dados; contorno acima deles. Nenhum dos dois captura cliques.
+  const camadas = [['mascara', 350], ['contorno', 450]].map(([nome, z]) => {
+    const painel = m.createPane(nome);
+    painel.style.zIndex = z;
+    painel.style.pointerEvents = 'none';
+    return { pane: nome, renderer: L.svg({ pane: nome, padding: 1 }), interactive: false };
+  });
+  L.polygon([MUNDO, COTIA], { ...camadas[0], stroke: false, fillColor: '#22282e', fillOpacity: 0.5 }).addTo(m);
+  L.polygon(COTIA, { ...camadas[1], fill: false, color: '#22282e', weight: 2.5 }).addTo(m);
+}
 
 // Bairros vizinhos: o nome vai para um lado do ponto, para um não cobrir o outro.
 const LADO = {
@@ -20,11 +41,9 @@ const LADO = {
   'Caucaia do Alto': 'abaixo',
 };
 
-const dataBR =(d) => d.split('-').reverse().join('/');
-
 function balao(r) {
   return `<strong>${ROTULO[r.categoria]} · nível ${NIVEIS[r.nivel]}</strong><br>
-    ${r.bairro} · ${dataBR(r.data)}<br>${STATUS[r.status]}${r.protocolo ? `<br>Protocolo ${r.protocolo}` : ''}`;
+    ${r.bairro} · ${dataBR(r.data)}<br>${STATUS[r.status]}${r.resolvido_em ? ` em ${dataBR(r.resolvido_em)}` : ''}${r.protocolo ? `<br>Protocolo ${r.protocolo}` : ''}`;
 }
 
 export default function Mapa({ relatos, bairros, foco }) {
@@ -36,12 +55,13 @@ export default function Mapa({ relatos, bairros, foco }) {
 
   useEffect(() => {
     const m = L.map(caixa.current, { scrollWheelZoom: false, zoomSnap: 0.25 });
-    m.fitBounds(L.latLngBounds(bairros.map((b) => [b.lat, b.lon])).pad(0.08));
+    enquadrar(m);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
-      attribution: '© colaboradores do OpenStreetMap',
+      attribution: '© colaboradores do OpenStreetMap · Limite: IBGE',
       className: 'mapa-fundo',
     }).addTo(m);
+    destacarCotia(m);
     // Nomes dos bairros: continuam situando o mapa mesmo sem internet.
     for (const b of bairros) {
       L.marker([b.lat, b.lon], {
@@ -75,7 +95,7 @@ export default function Mapa({ relatos, bairros, foco }) {
     return () => { camada.current.remove(); };
   }, [relatos, modo, bairros]);
 
-  // Relato escolhido na fila de atendimento.
+  // Relato escolhido na fila de atendimento ou na lista de resolvidos.
   useEffect(() => {
     if (!foco) return undefined;
     const m = mapa.current;
@@ -87,8 +107,6 @@ export default function Mapa({ relatos, bairros, foco }) {
     return () => { destaque.current.remove(); };
   }, [foco, bairros]);
 
-  const verCidade = () => mapa.current.fitBounds(L.latLngBounds(bairros.map((b) => [b.lat, b.lon])).pad(0.08));
-
   return (
     <section className="cartao cartao--mapa">
       <div className="cartao__topo">
@@ -99,7 +117,7 @@ export default function Mapa({ relatos, bairros, foco }) {
           </p>
         </div>
         <div className="botoes">
-          <button type="button" className="botao" onClick={verCidade}>Ver cidade</button>
+          <button type="button" className="botao" onClick={() => enquadrar(mapa.current)}>Ver cidade</button>
           <div className="alternar" role="group" aria-label="Tipo de mapa">
             {[['calor', 'Calor'], ['pontos', 'Pontos']].map(([id, nome]) => (
               <button key={id} type="button" aria-pressed={modo === id} onClick={() => setModo(id)}>{nome}</button>

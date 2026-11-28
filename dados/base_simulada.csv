@@ -4,7 +4,7 @@ R0002,AVS-2025-00002,buraco,2,Portão,-23.59757,-46.90018,2025-12-05,15,resolvid
 R0003,AVS-2025-00003,descarte_irregular,1,Centro,-23.60212,-46.91644,2025-12-05,15,resolvido,ia,1,2026-01-04
 R0004,AVS-2025-00004,desmatamento,2,Ressaca,-23.6786,-46.90106,2025-12-05,15,resolvido,vizinhos,4,2026-01-07
 R0005,AVS-2025-00005,desmatamento,1,Jardim Japão,-23.6709,-47.077,2025-12-06,15,resolvido,ia,2,2025-12-22
-R0006,AVS-2025-00006,descarte_irregular,2,Ressaca,-23.68031,-46.8859,2025-12-07,26,resolvido,vizinhos,4,2026-01-04
+R0006,AVS-2025-00006,descarte_irregular,2,Ressaca,-23.6806,-46.8966,2025-12-07,26,resolvido,vizinhos,4,2026-01-04
 R0007,AVS-2025-00007,buraco,1,Água Espraiada,-23.68403,-47.03351,2025-12-11,46,resolvido,ia,2,2025-12-27
 R0008,AVS-2025-00008,buraco,2,Granja Viana,-23.59979,-46.85583,2025-12-12,48,resolvido,vizinhos,5,2025-12-29
 R0009,,descarte_irregular,3,Centro,-23.60338,-46.91585,2025-12-12,48,rejeitado,,0,
@@ -21,7 +21,7 @@ R0019,AVS-2025-00018,esgoto,1,Centro,-23.5988,-46.923,2025-12-22,36,resolvido,ia
 R0020,,buraco,1,Centro,-23.59869,-46.92114,2025-12-23,53,rejeitado,,0,
 R0021,AVS-2025-00019,buraco,2,Jardim Japão,-23.67087,-47.07182,2025-12-23,53,resolvido,vizinhos,5,2026-01-15
 R0022,AVS-2025-00020,descarte_irregular,1,Água Espraiada,-23.67604,-47.03771,2025-12-23,53,resolvido,ia,2,2026-01-19
-R0023,AVS-2025-00021,esgoto,3,Ressaca,-23.68032,-46.88898,2025-12-23,53,resolvido,ia,2,2026-01-30
+R0023,AVS-2025-00021,esgoto,3,Ressaca,-23.6806,-46.8966,2025-12-23,53,resolvido,ia,2,2026-01-30
 R0024,AVS-2025-00022,buraco,2,Atalaia,-23.61728,-46.93834,2025-12-25,84,resolvido,ia,2,2026-02-02
 R0025,AVS-2025-00023,buraco,1,Água Espraiada,-23.68092,-47.03188,2025-12-25,84,resolvido,vizinhos,5,2026-01-16
 R0026,AVS-2025-00024,esgoto,3,Centro,-23.6013,-46.91157,2025-12-25,84,resolvido,vizinhos,5,2026-01-08
@@ -34,11 +34,11 @@ R0032,AVS-2025-00030,descarte_irregular,1,Água Espraiada,-23.68051,-47.04375,20
 R0033,AVS-2026-00031,buraco,1,Portão,-23.60604,-46.90633,2026-01-01,41,resolvido,vizinhos,4,2026-01-23
 R0034,AVS-2026-00032,desmatamento,1,Caucaia do Alto,-23.68417,-47.01628,2026-01-01,41,resolvido,ia,0,2026-02-04
 R0035,AVS-2026-00033,descarte_irregular,1,Água Espraiada,-23.67754,-47.0324,2026-01-04,65,resolvido,ia,1,2026-02-06
-R0036,AVS-2026-00034,esgoto,3,Ressaca,-23.67873,-46.89276,2026-01-04,65,resolvido,vizinhos,4,2026-01-25
+R0036,AVS-2026-00034,esgoto,3,Ressaca,-23.6806,-46.8966,2026-01-04,65,resolvido,vizinhos,4,2026-01-25
 R0037,AVS-2026-00035,buraco,3,Parque Miguel Mirizola,-23.57713,-46.91953,2026-01-07,53,resolvido,vizinhos,6,2026-01-13
 R0038,,buraco,1,Portão,-23.60447,-46.91215,2026-01-07,53,rejeitado,,0,
 R0039,AVS-2026-00036,esgoto,2,Portão,-23.60545,-46.90397,2026-01-07,53,resolvido,vizinhos,6,2026-02-20
-R0040,AVS-2026-00037,descarte_irregular,1,Ressaca,-23.67508,-46.89369,2026-01-08,64,resolvido,vizinhos,3,2026-02-03
+R0040,AVS-2026-00037,descarte_irregular,1,Ressaca,-23.6806,-46.8966,2026-01-08,64,resolvido,vizinhos,3,2026-02-03
 R0041,AVS-2026-00038,esgoto,2,Parque Miguel Mirizola,-23.57653,-46.91644,2026-01-08,64,resolvido,vizinhos,3,2026-02-19
 R0042,AVS-2026-00039,buraco,3,Parque Miguel Mirizola,-23.58064,-46.9144,2026-01-09,64,resolvido,vizinhos,6,2026-01-19
 R0043,AVS-2026-00040,buraco,1,Caucaia do Alto,-23.68775,-47.02151,2026-01-10,40,resolvido,vizinhos,4,2026-02-23
@@ -74,7 +74,7 @@ R0072,,desmatamento,3,Caucaia do Alto,-23.68799,-47.01867,2026-02-03,107,rejeita
 R0073,AVS-2026-00069,descarte_irregular,2,Água Espraiada,-23.68446,-47.05108,2026-02-05,103,resolvido,ia,1,2026-02-17
 R0074,AVS-2026-00070,buraco,2,Portão,-23.60416,-46.90663,2026-02-06,103,resolvido,ia,0,2026-02-21
 R0075,AVS-2026-00071,buraco,3,Granja Viana,-23.59946,-46.85756,2026-02-07,121,resolvido,vizinhos,5,2026-02-24
-R0076,AVS-2026-00072,esgoto,2,Ressaca,-23.68098,-46.8916,2026-02-07,121,resolvido,vizinhos,3,2026-03-11
+R0076,AVS-2026-00072,esgoto,2,Ressaca,-23.6806,-46.8966,2026-02-07,121,resolvido,vizinhos,3,2026-03-11
 R0077,,esgoto,3,Jardim Japão,-23.66053,-47.07361,2026-02-07,121,rejeitado,,0,
 R0078,AVS-2026-00073,esgoto,2,Caucaia do Alto,-23.68204,-47.02215,2026-02-07,121,resolvido,vizinhos,4,2026-03-24
 R0079,AVS-2026-00074,buraco,3,Centro,-23.60657,-46.92194,2026-02-08,119,resolvido,ia,1,2026-02-17
@@ -108,12 +108,12 @@ R0106,AVS-2026-00099,descarte_irregular,3,Ressaca,-23.67551,-46.9006,2026-03-08,
 R0107,AVS-2026-00100,descarte_irregular,3,Jardim Sandra,-23.63109,-46.94203,2026-03-09,8,resolvido,ia,1,2026-03-18
 R0108,AVS-2026-00101,desmatamento,2,Atalaia,-23.60696,-46.93813,2026-03-10,20,resolvido,vizinhos,4,2026-03-31
 R0109,AVS-2026-00102,esgoto,2,Jardim Sandra,-23.63757,-46.94506,2026-03-11,20,resolvido,vizinhos,5,2026-04-18
-R0110,AVS-2026-00103,desmatamento,1,Ressaca,-23.68219,-46.89713,2026-03-12,17,resolvido,ia,0,2026-04-07
+R0110,AVS-2026-00103,desmatamento,1,Ressaca,-23.681,-46.89673,2026-03-12,17,resolvido,ia,0,2026-04-07
 R0111,AVS-2026-00104,descarte_irregular,1,Jardim da Glória,-23.60002,-46.84955,2026-03-13,23,resolvido,ia,2,2026-04-09
 R0112,AVS-2026-00105,esgoto,1,Granja Viana,-23.60018,-46.85138,2026-03-13,23,resolvido,vizinhos,3,2026-05-13
 R0113,AVS-2026-00106,descarte_irregular,2,Caucaia do Alto,-23.68716,-47.01553,2026-03-14,25,resolvido,ia,1,2026-04-07
 R0114,AVS-2026-00107,esgoto,2,Jardim Sandra,-23.63428,-46.94898,2026-03-16,33,resolvido,vizinhos,4,2026-05-18
-R0115,AVS-2026-00108,buraco,1,Ressaca,-23.68618,-46.89373,2026-03-20,27,resolvido,ia,2,2026-06-27
+R0115,AVS-2026-00108,buraco,1,Ressaca,-23.6806,-46.8966,2026-03-20,27,resolvido,ia,2,2026-06-27
 R0116,AVS-2026-00109,esgoto,2,Parque Miguel Mirizola,-23.58205,-46.92078,2026-03-22,48,resolvido,ia,2,2026-04-02
 R0117,AVS-2026-00110,buraco,1,Granja Viana,-23.60437,-46.8529,2026-03-24,38,resolvido,ia,1,2026-09-03
 R0118,AVS-2026-00111,buraco,1,Centro,-23.60654,-46.91731,2026-03-27,81,resolvido,ia,1,2026-06-22
@@ -195,10 +195,10 @@ R0193,AVS-2026-00185,buraco,2,Parque Rincão,-23.57887,-46.88103,2026-06-14,3,re
 R0194,AVS-2026-00186,descarte_irregular,1,Portão,-23.60244,-46.90237,2026-06-14,3,resolvido,vizinhos,6,2026-07-10
 R0195,AVS-2026-00187,buraco,3,Portão,-23.60014,-46.91226,2026-06-17,26,resolvido,ia,1,2026-06-25
 R0196,AVS-2026-00188,buraco,2,Jardim Sandra,-23.62983,-46.95065,2026-06-17,26,resolvido,ia,0,2026-08-10
-R0197,AVS-2026-00189,esgoto,3,Ressaca,-23.68477,-46.89618,2026-06-17,26,resolvido,vizinhos,5,2026-07-23
+R0197,AVS-2026-00189,esgoto,3,Ressaca,-23.6806,-46.8966,2026-06-17,26,resolvido,vizinhos,5,2026-07-23
 R0198,AVS-2026-00190,descarte_irregular,1,Granja Viana,-23.59823,-46.84692,2026-06-18,55,resolvido,vizinhos,6,2026-07-11
 R0199,AVS-2026-00191,esgoto,3,Atalaia,-23.6125,-46.94414,2026-06-19,55,resolvido,ia,2,2026-06-28
-R0200,AVS-2026-00192,descarte_irregular,2,Ressaca,-23.68102,-46.88643,2026-06-20,53,resolvido,vizinhos,6,2026-07-07
+R0200,AVS-2026-00192,descarte_irregular,2,Ressaca,-23.6806,-46.8966,2026-06-20,53,resolvido,vizinhos,6,2026-07-07
 R0201,AVS-2026-00193,esgoto,3,Atalaia,-23.6136,-46.9402,2026-06-20,53,resolvido,vizinhos,6,2026-06-25
 R0202,AVS-2026-00194,desmatamento,1,Caucaia do Alto,-23.6903,-47.01429,2026-06-21,53,resolvido,vizinhos,5,2026-07-19
 R0203,AVS-2026-00195,desmatamento,2,Caucaia do Alto,-23.6914,-47.02246,2026-06-22,53,resolvido,ia,1,2026-07-04
@@ -236,7 +236,7 @@ R0234,,desmatamento,1,Caucaia do Alto,-23.68292,-47.02789,2026-07-31,0,rejeitado
 R0235,AVS-2026-00221,descarte_irregular,3,Granja Viana,-23.59511,-46.84863,2026-08-01,0,resolvido,vizinhos,3,2026-08-11
 R0236,AVS-2026-00222,desmatamento,1,Caucaia do Alto,-23.68268,-47.02615,2026-08-01,0,confirmado,vizinhos,5,
 R0237,AVS-2026-00223,desmatamento,1,Caucaia do Alto,-23.68799,-47.01282,2026-08-02,0,resolvido,ia,0,2026-09-04
-R0238,AVS-2026-00224,desmatamento,1,Ressaca,-23.68489,-46.89246,2026-08-04,0,resolvido,ia,2,2026-09-18
+R0238,AVS-2026-00224,desmatamento,1,Ressaca,-23.6806,-46.8966,2026-08-04,0,resolvido,ia,2,2026-09-18
 R0239,AVS-2026-00225,buraco,1,Atalaia,-23.60491,-46.94889,2026-08-05,0,resolvido,vizinhos,5,2026-10-27
 R0240,AVS-2026-00226,buraco,2,Jardim Sandra,-23.63554,-46.94454,2026-08-06,30,resolvido,ia,0,2026-08-21
 R0241,AVS-2026-00227,descarte_irregular,2,Atalaia,-23.6072,-46.94217,2026-08-07,30,confirmado,vizinhos,5,
@@ -244,13 +244,13 @@ R0242,AVS-2026-00228,descarte_irregular,1,Centro,-23.60499,-46.92106,2026-08-07,
 R0243,AVS-2026-00229,esgoto,3,Atalaia,-23.60881,-46.94599,2026-08-08,30,resolvido,vizinhos,4,2026-08-26
 R0244,AVS-2026-00230,desmatamento,3,Parque Miguel Mirizola,-23.58868,-46.91685,2026-08-08,30,confirmado,vizinhos,3,
 R0245,,desmatamento,1,Jardim Japão,-23.66665,-47.07059,2026-08-08,30,rejeitado,,0,
-R0246,AVS-2026-00231,buraco,1,Ressaca,-23.67815,-46.89603,2026-08-09,30,resolvido,vizinhos,4,2026-10-04
+R0246,AVS-2026-00231,buraco,1,Ressaca,-23.67938,-46.89631,2026-08-09,30,resolvido,vizinhos,4,2026-10-04
 R0247,,descarte_irregular,1,Ressaca,-23.68351,-46.89944,2026-08-09,30,rejeitado,,0,
 R0248,AVS-2026-00232,esgoto,2,Jardim da Glória,-23.59842,-46.83749,2026-08-09,30,resolvido,vizinhos,4,2026-08-30
 R0249,AVS-2026-00233,descarte_irregular,3,Atalaia,-23.61507,-46.94927,2026-08-13,0,resolvido,vizinhos,4,2026-09-10
 R0250,AVS-2026-00234,esgoto,2,Jardim Japão,-23.67534,-47.06919,2026-08-13,0,confirmado,ia,1,
 R0251,AVS-2026-00235,desmatamento,3,Caucaia do Alto,-23.68708,-47.02226,2026-08-14,0,resolvido,vizinhos,4,2026-09-16
-R0252,AVS-2026-00236,desmatamento,1,Ressaca,-23.68478,-46.89729,2026-08-16,0,resolvido,vizinhos,3,2026-09-05
+R0252,AVS-2026-00236,desmatamento,1,Ressaca,-23.6806,-46.8966,2026-08-16,0,resolvido,vizinhos,3,2026-09-05
 R0253,AVS-2026-00237,desmatamento,2,Água Espraiada,-23.6766,-47.03508,2026-08-17,0,resolvido,vizinhos,4,2026-08-28
 R0254,AVS-2026-00238,buraco,2,Atalaia,-23.61834,-46.93705,2026-08-19,0,resolvido,vizinhos,3,2026-09-22
 R0255,AVS-2026-00239,descarte_irregular,2,Portão,-23.59681,-46.90319,2026-08-19,0,em_atendimento,vizinhos,4,
@@ -262,7 +262,7 @@ R0260,AVS-2026-00244,buraco,2,Centro,-23.60615,-46.92429,2026-08-27,8,resolvido,
 R0261,AVS-2026-00245,buraco,1,Atalaia,-23.60879,-46.94526,2026-08-27,8,resolvido,ia,0,2026-09-18
 R0262,AVS-2026-00246,descarte_irregular,1,Caucaia do Alto,-23.68351,-47.02179,2026-09-01,8,resolvido,vizinhos,3,2026-09-19
 R0263,AVS-2026-00247,desmatamento,2,Portão,-23.60561,-46.9134,2026-09-02,0,resolvido,vizinhos,3,2026-11-26
-R0264,AVS-2026-00248,desmatamento,2,Ressaca,-23.67987,-46.89536,2026-09-03,5,resolvido,vizinhos,3,2026-11-17
+R0264,AVS-2026-00248,desmatamento,2,Ressaca,-23.68023,-46.89598,2026-09-03,5,resolvido,vizinhos,3,2026-11-17
 R0265,AVS-2026-00249,esgoto,2,Portão,-23.59402,-46.90216,2026-09-07,5,resolvido,ia,1,2026-10-04
 R0266,AVS-2026-00250,desmatamento,1,Jardim Japão,-23.65724,-47.07559,2026-09-07,5,resolvido,vizinhos,3,2026-10-18
 R0267,AVS-2026-00251,descarte_irregular,2,Parque Rincão,-23.5801,-46.88894,2026-09-08,5,confirmado,ia,0,
@@ -277,7 +277,7 @@ R0275,AVS-2026-00259,descarte_irregular,3,Caucaia do Alto,-23.68934,-47.02365,20
 R0276,AVS-2026-00260,desmatamento,1,Água Espraiada,-23.68515,-47.03818,2026-09-17,4,confirmado,vizinhos,3,
 R0277,AVS-2026-00261,descarte_irregular,1,Jardim Sandra,-23.63168,-46.94562,2026-09-18,4,confirmado,ia,1,
 R0278,AVS-2026-00262,buraco,1,Centro,-23.60304,-46.92318,2026-09-19,4,resolvido,ia,2,2026-10-20
-R0279,AVS-2026-00263,descarte_irregular,2,Ressaca,-23.6803,-46.89274,2026-09-19,4,resolvido,ia,1,2026-10-08
+R0279,AVS-2026-00263,descarte_irregular,2,Ressaca,-23.6806,-46.8966,2026-09-19,4,resolvido,ia,1,2026-10-08
 R0280,AVS-2026-00264,descarte_irregular,1,Centro,-23.60446,-46.91396,2026-09-21,8,resolvido,vizinhos,3,2026-11-09
 R0281,AVS-2026-00265,esgoto,2,Jardim Japão,-23.67007,-47.08083,2026-09-21,8,resolvido,vizinhos,3,2026-11-06
 R0282,AVS-2026-00266,buraco,1,Portão,-23.59615,-46.90986,2026-09-22,8,resolvido,vizinhos,3,2026-10-15
@@ -294,7 +294,7 @@ R0292,AVS-2026-00274,desmatamento,3,Jardim Sandra,-23.63258,-46.94894,2026-09-30
 R0293,AVS-2026-00275,buraco,2,Parque Rincão,-23.58028,-46.89151,2026-10-01,54,resolvido,ia,2,2026-10-11
 R0294,AVS-2026-00276,buraco,2,Granja Viana,-23.60197,-46.86687,2026-10-01,54,confirmado,vizinhos,5,
 R0295,AVS-2026-00277,buraco,1,Parque Miguel Mirizola,-23.58699,-46.91488,2026-10-02,51,em_atendimento,ia,0,
-R0296,AVS-2026-00278,esgoto,3,Ressaca,-23.67913,-46.89493,2026-10-02,51,resolvido,ia,1,2026-10-13
+R0296,AVS-2026-00278,esgoto,3,Ressaca,-23.67987,-46.89577,2026-10-02,51,resolvido,ia,1,2026-10-13
 R0297,AVS-2026-00279,buraco,2,Centro,-23.61123,-46.91249,2026-10-03,50,em_atendimento,ia,0,
 R0298,AVS-2026-00280,buraco,3,Caucaia do Alto,-23.68356,-47.02494,2026-10-04,50,confirmado,ia,2,
 R0299,AVS-2026-00281,esgoto,3,Jardim Sandra,-23.64006,-46.93762,2026-10-06,50,resolvido,ia,1,2026-10-17

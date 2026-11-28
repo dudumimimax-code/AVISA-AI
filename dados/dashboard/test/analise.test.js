@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CATEGORIAS, FILTROS_INICIAIS, STATUS,
-  fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, porMes, prever, regressao,
+  fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, porMes, prever, regressao, resolvidos,
 } from '../src/analise.js';
+import { anelDoLimite, dentro } from '../../limite/geometria.mjs';
 
 const base = JSON.parse(readFileSync(new URL('../../base_simulada.json', import.meta.url), 'utf8'));
 const hoje = base.gerado_para;
@@ -72,4 +73,25 @@ test('os três insights batem com o texto', () => {
   assert.match(chuva.texto, /foi [1-9]\d*% maior/);
   assert.match(seca.texto, /ficaram [1-9]\d*% acima/);
   assert.match(onde.texto, /lideram os \d+ relatos urgentes/);
+});
+
+test('painel de resolvidos fecha com os indicadores', () => {
+  const recorte = filtrarRecorte(base.relatos, FILTROS_INICIAIS, hoje);
+  const r = resolvidos(recorte, hoje);
+  const k = indicadores(recorte);
+  assert.equal(r.lista.length, k.resolvidos);
+  assert.equal(r.medianaDias, k.medianaDias);
+  assert.ok(r.lista.every((x) => x.status === 'resolvido' && x.dias > 0));
+  for (let i = 1; i < r.lista.length; i++) assert.ok(r.lista[i - 1].resolvido_em >= r.lista[i].resolvido_em);
+  for (const grupo of [r.porCategoria, r.porNivel]) {
+    assert.equal(grupo.reduce((s, g) => s + g.resolvidos, 0), r.lista.length);
+    assert.equal(grupo.reduce((s, g) => s + g.validados, 0), r.validados);
+  }
+  assert.equal(resolvidos([], hoje).medianaDias, null);
+});
+
+test('bairros e relatos ficam dentro do limite de Cotia', () => {
+  const anel = anelDoLimite(JSON.parse(readFileSync(new URL('../../limite/cotia_limite.geojson', import.meta.url), 'utf8')));
+  assert.ok(!dentro(-23.5505, -46.6333, anel), 'o centro de São Paulo não é Cotia');
+  for (const p of [...base.bairros, ...base.relatos]) assert.ok(dentro(p.lat, p.lon, anel), p.id ?? p.nome);
 });

@@ -47,12 +47,40 @@ export function filtrar(relatos, filtros, hoje) {
   return filtrarRecorte(relatos, filtros, hoje).filter((r) => aceitos.includes(r.status));
 }
 
+/** Mediana de uma lista de números; null se estiver vazia. */
+export function mediana(valores) {
+  if (valores.length === 0) return null;
+  const ordem = [...valores].sort((a, b) => a - b);
+  const meio = Math.floor(ordem.length / 2);
+  return ordem.length % 2 ? ordem[meio] : (ordem[meio - 1] + ordem[meio]) / 2;
+}
+
+/** Resolvidos do recorte, do conserto mais recente para o mais antigo, com o prazo e o resumo. */
+export function resolvidos(recorte, hoje) {
+  const validados = recorte.filter((r) => SITUACOES.validados.status.includes(r.status));
+  const lista = validados
+    .filter((r) => r.status === 'resolvido')
+    .map((r) => ({ ...r, dias: diasEntre(r.data, r.resolvido_em) }))
+    .sort((a, b) => b.resolvido_em.localeCompare(a.resolvido_em) || b.data.localeCompare(a.data));
+  const resumir = (campo, valor) => {
+    const dele = lista.filter((r) => r[campo] === valor);
+    const total = validados.filter((r) => r[campo] === valor).length;
+    return { id: valor, resolvidos: dele.length, validados: total, medianaDias: mediana(dele.map((r) => r.dias)) };
+  };
+  return {
+    lista,
+    validados: validados.length,
+    ultimos30: lista.filter((r) => diasEntre(r.resolvido_em, hoje) < 30).length,
+    medianaDias: mediana(lista.map((r) => r.dias)),
+    porCategoria: CATEGORIAS.map((c) => resumir('categoria', c.id)),
+    porNivel: Object.keys(NIVEIS).map((n) => resumir('nivel', Number(n))),
+  };
+}
+
 export function indicadores(recorte) {
   const validados = recorte.filter((r) => SITUACOES.validados.status.includes(r.status));
   const abertos = validados.filter((r) => r.status !== 'resolvido');
   const resolvidos = validados.filter((r) => r.status === 'resolvido');
-  const prazos = resolvidos.map((r) => diasEntre(r.data, r.resolvido_em)).sort((a, b) => a - b);
-  const meio = Math.floor(prazos.length / 2);
   return {
     recebidos: recorte.length,
     validados: validados.length,
@@ -60,7 +88,7 @@ export function indicadores(recorte) {
     abertos: abertos.length,
     urgentes: abertos.filter((r) => r.nivel === 3).length,
     resolvidos: resolvidos.length,
-    medianaDias: prazos.length === 0 ? null : prazos.length % 2 ? prazos[meio] : (prazos[meio - 1] + prazos[meio]) / 2,
+    medianaDias: mediana(resolvidos.map((r) => diasEntre(r.data, r.resolvido_em))),
   };
 }
 
