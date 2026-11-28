@@ -64,9 +64,9 @@ export const http = {
     return { cpfCadastrado: true };
   },
 
-  async criarRelato({ foto, categoria, localizacao }) {
+  async criarRelato({ fotos, categoria, localizacao }) {
     const form = new FormData();
-    form.append('foto', foto);
+    fotos.forEach((f) => form.append('fotos', f)); // o campo se repete, na ordem das fotos
     form.append('categoria', API_CATEGORIA_IDS[categoria] || categoria);
     if (localizacao?.lat != null) form.append('lat', localizacao.lat);
     if (localizacao?.lng != null) {
@@ -80,12 +80,15 @@ export const http = {
     // (sem crypto.randomUUID: ele não existe no celular abrindo o app por http://IP:5173)
     const idRelato = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     form.append('id_relato', idRelato);
-    const relato = normalizarRelato(await request(ENDPOINTS.criarRelato, { body: form }));
+    const resposta = await request(ENDPOINTS.criarRelato, { body: form });
+    const relato = normalizarRelato(resposta);
+    // a IA diz qual foto mostra melhor o problema (conta a partir de 1)
+    const principal = fotos[(resposta?.ia?.foto_principal ?? 1) - 1] || fotos[0];
     return {
       ...relato,
       id: relato.id || idRelato,
       categoria: relato.categoria || categoria, // IA disse "outro": mostra a que o morador escolheu
-      fotoUrl: relato.fotoUrl || URL.createObjectURL(foto),
+      fotoUrl: relato.fotoUrl || URL.createObjectURL(principal),
     };
   },
 

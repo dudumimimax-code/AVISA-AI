@@ -31,7 +31,7 @@ Entrada (`multipart/form-data`):
 
 | Campo | Observação |
 |---|---|
-| `foto` | arquivo da imagem |
+| `fotos` | de 1 a 5 arquivos, repetindo o campo, na ordem: de longe, de perto, com escala, outros ângulos |
 | `categoria` | `buraco`, `descarte_irregular`, `esgoto`, `desmatamento` |
 | `lat`, `lng` | quando houver localização |
 | `lon` | mesmo valor de `lng` (nome que a IA lê); **ausente** se a posição for só aproximada |
@@ -46,9 +46,11 @@ Resposta (o backend pode repassar o JSON da IA e acrescentar `id` e `protocolo`)
   "protocolo": "COTIA-2026-000001",
   "decisao": "precisa_vizinhos",
   "motivo": "Vizinhos precisam confirmar: ...",
-  "ia": { "categoria": "buraco", "nivel": "II", "confianca": 0.72 }
+  "ia": { "categoria": "buraco", "nivel": "II", "confianca": 0.72, "foto_principal": 2 }
 }
 ```
+
+`ia.foto_principal` (a partir de 1) é a foto que o app mostra no resultado. Se o backend devolver `foto_url`, ela tem prioridade.
 
 `decisao`: `confirmado_ia`, `precisa_vizinhos` ou `rejeitado`. `ia` pode ser `null`. Se mandar `status` (`confirmado`, `aguardando_confirmacao`, `rejeitado`), ele tem prioridade sobre `decisao`.
 

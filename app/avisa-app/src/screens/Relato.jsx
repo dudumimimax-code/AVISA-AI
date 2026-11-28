@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Screen from '../components/Screen';
-import PhotoCapture from '../components/PhotoCapture';
+import PhotoCapture, { Miniatura } from '../components/PhotoCapture';
 import CategoryPicker from '../components/CategoryPicker';
 import { IconCheck } from '../components/Icons';
-import { CATEGORIAS } from '../config';
+import { CATEGORIAS, CONFIG } from '../config';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
 import { guardarProtocolo } from '../services/protocolos';
@@ -12,19 +12,20 @@ import { formatarCep } from '../services/location';
 
 const PASSOS = ['Fotografe o problema', 'Que problema você fotografou?', 'Confira e envie'];
 
-// Um assunto por tela: (1) foto  (2) tipo  (3) revisão e envio.
+// Um assunto por tela: (1) fotos  (2) tipo  (3) revisão e envio.
 export default function Relato() {
   const { usuario, atualizarPontos } = useApp();
   const nav = useNavigate();
   const [passo, setPasso] = useState(0);
-  const [foto, setFoto] = useState(null);
+  const [fotos, setFotos] = useState([]);
   const [categoria, setCategoria] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
 
   const local = usuario.localizacao || {};
   const onde = local.endereco || (local.cep ? `CEP ${formatarCep(local.cep)}` : 'Localização do aparelho');
-  const podeSeguir = [foto, categoria, foto && categoria][passo];
+  const temFoto = fotos.length > 0;
+  const podeSeguir = [temFoto, categoria, temFoto && categoria][passo];
   const ultimo = passo === PASSOS.length - 1;
 
   async function enviar() {
@@ -33,7 +34,7 @@ export default function Relato() {
     try {
       const relato = await api.criarRelato({
         usuarioId: usuario.id,
-        foto,
+        fotos,
         categoria,
         localizacao: usuario.localizacao,
       });
@@ -51,7 +52,7 @@ export default function Relato() {
       barra="Novo relato"
       voltar={() => (passo === 0 ? nav('/inicio') : !enviando && setPasso(passo - 1))}
       titulo={PASSOS[passo]}
-      subtitulo={`Passo ${passo + 1} de ${PASSOS.length}.`}
+      subtitulo={`Passo ${passo + 1} de ${PASSOS.length}.${passo === 0 ? ` Uma foto basta; com até ${CONFIG.FOTOS_MAXIMO} a análise fica melhor.` : ''}`}
       topo={
         <ol className="etapas" aria-label="Etapas do relato">
           {PASSOS.map((nome, i) => (
@@ -70,12 +71,12 @@ export default function Relato() {
             disabled={!podeSeguir || enviando}
             onClick={ultimo ? enviar : () => setPasso(passo + 1)}
           >
-            {!ultimo ? 'Continuar' : enviando ? 'A IA está analisando a foto…' : 'Enviar relato'}
+            {!ultimo ? 'Continuar' : enviando ? 'A IA está analisando…' : 'Enviar relato'}
           </button>
         </>
       }
     >
-      {passo === 0 && <PhotoCapture arquivo={foto} onChange={setFoto} />}
+      {passo === 0 && <PhotoCapture fotos={fotos} onChange={setFotos} />}
 
       {passo === 1 && (
         <>
@@ -86,11 +87,16 @@ export default function Relato() {
 
       {ultimo && (
         <>
-          <PhotoCapture arquivo={foto} onChange={setFoto} />
+          <div className="photo__grade">
+            {fotos.map((arquivo, i) => (
+              <Miniatura key={i} arquivo={arquivo} alt={`Foto ${i + 1} do problema`} />
+            ))}
+          </div>
           <div className="card">
             <div className="card__body">
               <h2>{CATEGORIAS.find((c) => c.id === categoria)?.rotulo}</h2>
               <p className="meta">{onde}</p>
+              <p className="meta">{fotos.length === 1 ? '1 foto' : `${fotos.length} fotos`}</p>
             </div>
           </div>
         </>

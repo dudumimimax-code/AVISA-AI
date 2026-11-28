@@ -97,7 +97,7 @@ export const mock = {
     return { cpfCadastrado: true };
   },
 
-  async criarRelato({ usuarioId, foto, categoria, localizacao }) {
+  async criarRelato({ usuarioId, fotos, categoria, localizacao }) {
     await wait(); // "a IA está analisando"
     const d = db();
     d.seq += 1;
@@ -110,7 +110,7 @@ export const mock = {
       protocolo: `COTIA-2026-${String(d.seq).padStart(6, '0')}`,
       confirmacoes: 0,
       endereco: localizacao?.endereco || 'Próximo a você',
-      fotoUrl: foto ? URL.createObjectURL(foto) : null,
+      fotoUrl: fotos?.[0] ? URL.createObjectURL(fotos[0]) : null,
     });
     d.pontos[usuarioId] = (d.pontos[usuarioId] || 0) + CONFIG.PONTOS_POR_RELATO;
     persist(d);
