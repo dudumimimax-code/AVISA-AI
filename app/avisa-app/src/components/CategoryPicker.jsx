@@ -1,12 +1,12 @@
 import { CATEGORIAS } from '../config';
-import { ICONES_CATEGORIA } from './Icons';
+import { ICONES_CATEGORIA, IconCheck } from './Icons';
 
 export default function CategoryPicker({ value, onChange }) {
   return (
     <div className="cats" role="radiogroup" aria-label="Tipo de problema">
       {CATEGORIAS.map((c) => {
-        const Icone = ICONES_CATEGORIA[c.id];
         const ativo = value === c.id;
+        const Icone = ativo ? IconCheck : ICONES_CATEGORIA[c.id];
         return (
           <button
             key={c.id}
@@ -16,7 +16,7 @@ export default function CategoryPicker({ value, onChange }) {
             className={'cat' + (ativo ? ' is-active' : '')}
             onClick={() => onChange(c.id)}
           >
-            <Icone width={36} height={36} />
+            <Icone width={22} height={22} />
             <span>{c.rotulo}</span>
           </button>
         );

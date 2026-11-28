@@ -28,6 +28,9 @@ export const CONFIG = {
   PONTOS_POR_RELATO: 1,
   PONTOS_POR_CONFIRMACAO: 1,
 
+  // Painel de dados (dados/dashboard), que roda como um app separado. Sem a variável: mesma máquina, porta 5180.
+  DASHBOARD_URL: env.VITE_DASHBOARD_URL || `http://${globalThis.location?.hostname || 'localhost'}:5180`,
+
   MOCK_LATENCY_MS: 900,
   CENTRO_COTIA: { lat: -23.6032, lng: -46.919 },
 };
@@ -37,7 +40,7 @@ export const CATEGORIAS = [
   { id: 'buraco', rotulo: 'Buraco na rua' },
   { id: 'descarte', rotulo: 'Lixo jogado' },
   { id: 'esgoto', rotulo: 'Esgoto aberto' },
-  { id: 'desmatamento', rotulo: 'Desmatamento' },
+  { id: 'desmatamento', rotulo: 'Desmatamento ou queimada' },
 ];
 
 // app -> backend (envio). Ex.: descarte: 'descarte_irregular'

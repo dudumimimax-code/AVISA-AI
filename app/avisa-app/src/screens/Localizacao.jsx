@@ -23,7 +23,7 @@ export default function Localizacao() {
     try {
       const localizacao = await obterLocalizacao({ cep });
       atualizarUsuario({ localizacao });
-      nav('/relatar', { replace: true });
+      nav('/inicio', { replace: true });
     } catch (err) {
       setErro(err.message || 'Não foi possível pegar a localização.');
       setEnviando(false);

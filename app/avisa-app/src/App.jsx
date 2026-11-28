@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useApp } from './state/AppContext';
 import BottomNav from './components/BottomNav';
 import Cadastro from './screens/Cadastro';
@@ -8,6 +8,10 @@ import Relato from './screens/Relato';
 import Resultado from './screens/Resultado';
 import Tasks from './screens/Tasks';
 import Pontos from './screens/Pontos';
+import Inicio from './screens/Inicio';
+import Painel from './screens/Painel';
+import Protocolos from './screens/Protocolos';
+import Protocolo from './screens/Protocolo';
 
 function Protegida({ children }) {
   const { usuario } = useApp();
@@ -19,17 +23,22 @@ function Protegida({ children }) {
 
 export default function App() {
   const { usuario } = useApp();
+  const { pathname } = useLocation();
   return (
-    <div className="app">
+    <div className={'app' + (pathname === '/painel' ? ' app--largo' : '')}>
       <Routes>
-        <Route path="/cadastro" element={usuario ? <Navigate to="/relatar" replace /> : <Cadastro />} />
-        <Route path="/completar-cadastro" element={!usuario ? <Navigate to="/cadastro" replace /> : usuario.cpfCadastrado ? <Navigate to="/relatar" replace /> : <CompletarCadastro />} />
-        <Route path="/localizacao" element={!usuario ? <Navigate to="/cadastro" replace /> : !usuario.cpfCadastrado ? <Navigate to="/completar-cadastro" replace /> : usuario.localizacao ? <Navigate to="/relatar" replace /> : <Localizacao />} />
+        <Route path="/cadastro" element={usuario ? <Navigate to="/inicio" replace /> : <Cadastro />} />
+        <Route path="/completar-cadastro" element={!usuario ? <Navigate to="/cadastro" replace /> : usuario.cpfCadastrado ? <Navigate to="/inicio" replace /> : <CompletarCadastro />} />
+        <Route path="/localizacao" element={!usuario ? <Navigate to="/cadastro" replace /> : !usuario.cpfCadastrado ? <Navigate to="/completar-cadastro" replace /> : usuario.localizacao ? <Navigate to="/inicio" replace /> : <Localizacao />} />
+        <Route path="/inicio" element={<Protegida><Inicio /></Protegida>} />
+        <Route path="/painel" element={<Protegida><Painel /></Protegida>} />
+        <Route path="/protocolos" element={<Protegida><Protocolos /></Protegida>} />
+        <Route path="/protocolos/:id" element={<Protegida><Protocolo /></Protegida>} />
         <Route path="/relatar" element={<Protegida><Relato /></Protegida>} />
         <Route path="/resultado" element={<Protegida><Resultado /></Protegida>} />
         <Route path="/tasks" element={<Protegida><Tasks /></Protegida>} />
         <Route path="/pontos" element={<Protegida><Pontos /></Protegida>} />
-        <Route path="*" element={<Navigate to="/relatar" replace />} />
+        <Route path="*" element={<Navigate to="/inicio" replace />} />
       </Routes>
       {usuario?.cpfCadastrado && usuario?.localizacao && <BottomNav />}
     </div>

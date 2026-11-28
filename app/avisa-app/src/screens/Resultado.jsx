@@ -9,6 +9,7 @@ const MENSAGENS = {
     `Seu relato foi aceito. Agora vizinhos vão confirmar (${r.confirmacoes}/${r.confirmacoesNecessarias}) e só depois ele segue para a prefeitura.`,
   // Esta tela aparece logo após o envio: um relato já confirmado aqui foi aprovado pela IA, não pelos vizinhos.
   confirmado: () => 'A IA confirmou seu relato. Ele não precisa da confirmação dos vizinhos.',
+  em_atendimento: () => 'A equipe responsável já está cuidando deste problema.',
   resolvido: () => 'Esse problema já foi resolvido.',
   analisando: () => 'A IA ainda está analisando. Volte em instantes.',
   rejeitado: (r) => r.motivo || 'A IA não conseguiu identificar o problema na foto. Tente fotografar mais de perto.',
@@ -30,6 +31,7 @@ export default function Resultado() {
       rodape={
         <>
           <Link className="btn btn--primary" to="/relatar">{rejeitado ? 'Tentar de novo' : 'Fazer outro relato'}</Link>
+          {!rejeitado && relato.id && <Link className="btn btn--ghost" to={`/protocolos/${relato.id}`}>Acompanhar relato</Link>}
           <Link className="btn btn--ghost" to="/tasks">Ajudar a confirmar relatos</Link>
         </>
       }

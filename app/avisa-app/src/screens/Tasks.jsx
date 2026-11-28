@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Screen from '../components/Screen';
 import LevelBadge from '../components/LevelBadge';
 import Resolvidos from '../components/Resolvidos';
@@ -50,7 +50,10 @@ export default function Tasks() {
   const [tasks, setTasks] = useState(null);
   const [estados, setEstados] = useState({});
   const [erro, setErro] = useState('');
-  const [aba, setAba] = useState('pendentes');
+  // a aba vem do endereço, para o início poder abrir direto em "Resolvidos"
+  const [params, setParams] = useSearchParams();
+  const aba = params.get('aba') === 'resolvidos' ? 'resolvidos' : 'pendentes';
+  const setAba = (id) => setParams(id === 'resolvidos' ? { aba: id } : {}, { replace: true });
 
   const carregar = useCallback(async () => {
     setErro('');
