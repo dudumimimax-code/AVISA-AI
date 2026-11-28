@@ -1,0 +1,63 @@
+# Publica no GitHub Pages: o app do cidadão na raiz e o painel da secretaria em /painel/.
+# Antes, em Settings > Secrets and variables > Actions > Variables, crie:
+#   AVISA_API_URL       = URL pública da API da IA (o container), ex.: https://avisa-ia.onrender.com
+#   AVISA_PLANILHA_URL  = URL do App da Web da planilha (termina em /exec)
+#   AVISA_PLANILHA_LEITURA = CHAVE_LEITURA mostrada pelo setup() da planilha
+# E em Settings > Pages, escolha Source: GitHub Actions.
+name: App no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/avisa-app/**', 'dados/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            app/avisa-app/package-lock.json
+            dados/dashboard/package-lock.json
+      - name: App do cidadão
+        working-directory: app/avisa-app
+        run: npm ci && npm run build
+        env:
+          VITE_API_MODE: hibrido
+          VITE_API_REAL: relato
+          VITE_API_FALLBACK_MOCK: 'false'
+          VITE_API_URL: ${{ vars.AVISA_API_URL }}
+          VITE_DASHBOARD_URL: ./painel/
+      - name: Painel da secretaria
+        working-directory: dados/dashboard
+        run: npm ci && npm run build && cp -r dist ../../app/avisa-app/dist/painel
+        env:
+          VITE_PLANILHA_URL: ${{ vars.AVISA_PLANILHA_URL }}
+          VITE_PLANILHA_CHAVE: ${{ vars.AVISA_PLANILHA_LEITURA }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/avisa-app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

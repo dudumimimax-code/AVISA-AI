@@ -6,7 +6,11 @@ import dashboardJunto from './vite.dashboard';
 // Se o backend do grupo estiver em outra porta, mude VITE_PROXY_TARGET no .env
 export default defineConfig(({ mode }) => ({
   plugins: [react(), dashboardJunto()],
+  // Caminhos relativos: o build funciona no GitHub Pages (https://usuario.github.io/AVISA-AI/).
+  base: './',
   server: {
+    // Libera o link do túnel (cloudflared) para testar no celular fora da rede local.
+    allowedHosts: ['.trycloudflare.com'],
     proxy: {
       '/api': {
         target: process.env.VITE_PROXY_TARGET || 'http://localhost:8000',

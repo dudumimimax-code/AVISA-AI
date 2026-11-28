@@ -3,6 +3,7 @@
 // SEGURANÇA: quem é o usuário vem do TOKEN de sessão (Authorization), nunca de um id enviado pelo app.
 import { CONFIG, ENDPOINTS, API_CATEGORIA_IDS } from '../../config';
 import { load } from '../storage';
+import { chaveLancamento } from '../chave';
 import { normalizarRelato, normalizarPontos, normalizarUsuario, normalizarLista } from '../mappers';
 
 export class ApiError extends Error {
@@ -19,6 +20,8 @@ async function request(endpoint, { arg, query, body, publico = false } = {}) {
   const headers = {};
   const token = publico ? null : load('token', null);
   if (token) headers.Authorization = `Bearer ${token}`;
+  const chave = chaveLancamento();
+  if (chave) headers['X-Avisa-Chave'] = chave;
   const init = { method: endpoint.method, headers };
   if (body instanceof FormData) init.body = body;
   else if (body) {
