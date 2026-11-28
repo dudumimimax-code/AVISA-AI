@@ -1,0 +1,1221 @@
+{
+  "fonte": "https://claude.ai/artifact/QJupZnkkDwhPQtr1F8xtrg",
+  "exportado_em": "2026-11-28",
+  "meta": {
+    "order": [
+      "e27",
+      "e33",
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5",
+      "e6",
+      "e7",
+      "e8",
+      "e9",
+      "e10",
+      "e11",
+      "e12",
+      "e13",
+      "e14",
+      "e15",
+      "e16",
+      "e17",
+      "e18",
+      "e19",
+      "e20",
+      "e21",
+      "e22",
+      "e23",
+      "e24",
+      "e25",
+      "e26",
+      "e28",
+      "e29",
+      "e30",
+      "e31",
+      "e32",
+      "e34",
+      "e35",
+      "e36",
+      "e37",
+      "e38",
+      "e39",
+      "e40",
+      "e41",
+      "e42",
+      "e43",
+      "e44",
+      "e45",
+      "e46",
+      "e47",
+      "e48",
+      "e49",
+      "e50",
+      "e51",
+      "e100",
+      "e101",
+      "e102",
+      "e103",
+      "e104",
+      "e105",
+      "e106",
+      "e107",
+      "e108",
+      "e109",
+      "e110",
+      "e111",
+      "e112",
+      "e113",
+      "e114",
+      "e115",
+      "e116",
+      "e117",
+      "e118",
+      "e119",
+      "e120",
+      "e52",
+      "e53",
+      "e54",
+      "e55",
+      "e56",
+      "e57",
+      "e58",
+      "e59",
+      "e60",
+      "e61",
+      "e62",
+      "e63",
+      "e64",
+      "e65",
+      "e66",
+      "e67",
+      "e68",
+      "e69",
+      "e70",
+      "e71",
+      "e72",
+      "e73",
+      "e74",
+      "e75",
+      "e76",
+      "e77",
+      "e78",
+      "e79",
+      "e80",
+      "e81",
+      "e82",
+      "e83",
+      "e84",
+      "e85",
+      "e86",
+      "e87",
+      "e88",
+      "e89",
+      "e90",
+      "e91",
+      "e92",
+      "e93",
+      "e94",
+      "e95",
+      "e96",
+      "e97",
+      "e98",
+      "e99",
+      "mx0eriyu-0me2j"
+    ],
+    "title": "Grafo AVISA.AÍ",
+    "v": 1
+  },
+  "elements": {
+    "e27": {
+      "color": "yellow",
+      "h": 544,
+      "text": "Ideias novas · votem aqui",
+      "type": "container",
+      "w": 380,
+      "x": 1300,
+      "y": 0
+    },
+    "e33": {
+      "color": "white",
+      "h": 158,
+      "text": "Fase 2 · depois do hackathon",
+      "type": "container",
+      "w": 1200,
+      "x": 0,
+      "y": 700
+    },
+    "e1": {
+      "size": "title",
+      "text": "AVISA.AÍ",
+      "type": "text",
+      "x": -280,
+      "y": -280
+    },
+    "e2": {
+      "size": "large",
+      "text": "População fotografa, IA valida, prefeitura age.",
+      "type": "text",
+      "x": -280,
+      "y": -205
+    },
+    "e3": {
+      "color": "green",
+      "h": 28,
+      "kind": "rounded",
+      "text": "",
+      "type": "shape",
+      "w": 36,
+      "x": 520,
+      "y": -276
+    },
+    "e4": {
+      "size": "small",
+      "text": "Aprovado · núcleo do projeto (travado)",
+      "type": "text",
+      "x": 570,
+      "y": -272
+    },
+    "e5": {
+      "color": "yellow",
+      "h": 28,
+      "kind": "rounded",
+      "text": "",
+      "type": "shape",
+      "w": 36,
+      "x": 520,
+      "y": -232
+    },
+    "e6": {
+      "size": "small",
+      "text": "Ideia nova · aguardando votos",
+      "type": "text",
+      "x": 570,
+      "y": -228
+    },
+    "e7": {
+      "color": "white",
+      "h": 28,
+      "kind": "rounded",
+      "text": "",
+      "type": "shape",
+      "w": 36,
+      "x": 520,
+      "y": -188
+    },
+    "e8": {
+      "size": "small",
+      "text": "Fase 2 · fora da demo",
+      "type": "text",
+      "x": 570,
+      "y": -184
+    },
+    "e9": {
+      "size": "small",
+      "text": "**Como editar**\n1. Ideia nova: bloco amarelo em \"Ideias novas\", com seu nome.\n2. Vote colando um sticker de rosto na ideia.\n3. Maioria da equipe aprovou? Mova para o fluxo e pinte de verde.\n4. Blocos verdes estão travados: só destrave combinando no grupo.",
+      "type": "text",
+      "wrap": 440,
+      "x": 960,
+      "y": -280
+    },
+    "e10": {
+      "size": "large",
+      "text": "1 · Relato",
+      "type": "text",
+      "x": -280,
+      "y": 24
+    },
+    "e11": {
+      "size": "small",
+      "text": "o cidadão no app",
+      "type": "text",
+      "x": -280,
+      "y": 70
+    },
+    "e12": {
+      "size": "large",
+      "text": "2 · Validação",
+      "type": "text",
+      "x": -280,
+      "y": 254
+    },
+    "e13": {
+      "size": "small",
+      "text": "IA + comunidade",
+      "type": "text",
+      "x": -280,
+      "y": 300
+    },
+    "e14": {
+      "size": "large",
+      "text": "3 · Ação",
+      "type": "text",
+      "x": -280,
+      "y": 484
+    },
+    "e15": {
+      "size": "small",
+      "text": "prefeitura",
+      "type": "text",
+      "x": -280,
+      "y": 530
+    },
+    "e16": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "Cadastro + localização pelo CEP",
+      "type": "shape",
+      "w": 240,
+      "x": 0,
+      "y": 0
+    },
+    "e17": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "Foto + categoria\n(buraco, descarte irregular, esgoto, desmatamento)",
+      "type": "shape",
+      "w": 240,
+      "x": 320,
+      "y": 0
+    },
+    "e18": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "Ganha pontos por task\n5/5 = cesta básica",
+      "type": "shape",
+      "w": 240,
+      "x": 640,
+      "y": 0
+    },
+    "e19": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "**IA** analisa foto + categoria: veracidade e gravidade (nível I, II, III)",
+      "type": "shape",
+      "w": 240,
+      "x": 0,
+      "y": 230
+    },
+    "e20": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "App cria tasks para pessoas próximas confirmarem",
+      "type": "shape",
+      "w": 240,
+      "x": 320,
+      "y": 230
+    },
+    "e21": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "Vizinhos confirmam com nova foto",
+      "type": "shape",
+      "w": 240,
+      "x": 640,
+      "y": 230
+    },
+    "e22": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "Validação por volume: várias confirmações = relato confirmado",
+      "type": "shape",
+      "w": 240,
+      "x": 960,
+      "y": 230
+    },
+    "e23": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "Dados validados enviados ao poder público",
+      "type": "shape",
+      "w": 240,
+      "x": 0,
+      "y": 460
+    },
+    "e24": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "Protocolo digital gerado",
+      "type": "shape",
+      "w": 240,
+      "x": 320,
+      "y": 460
+    },
+    "e25": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "Dashboard da secretaria: mapa de calor por categoria e nível",
+      "type": "shape",
+      "w": 240,
+      "x": 640,
+      "y": 460
+    },
+    "e26": {
+      "color": "green",
+      "h": 110,
+      "kind": "rounded",
+      "locked": true,
+      "text": "Modelo preditivo: **IA** aponta onde os problemas vão surgir",
+      "type": "shape",
+      "w": 240,
+      "x": 960,
+      "y": 460
+    },
+    "e28": {
+      "color": "yellow",
+      "h": 80,
+      "kind": "rounded",
+      "text": "Localização por GPS da foto, não só CEP (o CEP cobre a rua toda)\n*por Claude*",
+      "type": "shape",
+      "w": 332,
+      "x": 1324,
+      "y": 24
+    },
+    "e29": {
+      "color": "yellow",
+      "h": 80,
+      "kind": "rounded",
+      "text": "IA antifraude: barra foto repetida, da internet ou fora do tema\n*por Claude*",
+      "type": "shape",
+      "w": 332,
+      "x": 1324,
+      "y": 128
+    },
+    "e30": {
+      "color": "yellow",
+      "h": 80,
+      "kind": "rounded",
+      "text": "Cidadão acompanha o protocolo até \"resolvido\"\n*por Claude*",
+      "type": "shape",
+      "w": 332,
+      "x": 1324,
+      "y": 232
+    },
+    "e31": {
+      "color": "yellow",
+      "h": 80,
+      "kind": "rounded",
+      "text": "IA confirma o conserto pela foto do local resolvido\n*por Claude*",
+      "type": "shape",
+      "w": 332,
+      "x": 1324,
+      "y": 336
+    },
+    "e32": {
+      "color": "yellow",
+      "h": 80,
+      "kind": "rounded",
+      "text": "Sua ideia aqui\n*por (seu nome)*",
+      "type": "shape",
+      "w": 332,
+      "x": 1324,
+      "y": 440
+    },
+    "e34": {
+      "color": "white",
+      "h": 110,
+      "kind": "rounded",
+      "text": "Portal de notícias: matérias geradas pelos dados + IA e notícias de parceiros e patrocinadores",
+      "type": "shape",
+      "w": 460,
+      "x": 24,
+      "y": 724
+    },
+    "e35": {
+      "groups": [
+        "q1"
+      ],
+      "size": "large",
+      "text": "Perguntas em aberto",
+      "type": "text",
+      "x": 1300,
+      "y": 640
+    },
+    "e36": {
+      "groups": [
+        "q1"
+      ],
+      "text": "Quem paga a cesta básica?",
+      "type": "text",
+      "wrap": 380,
+      "x": 1300,
+      "y": 700
+    },
+    "e37": {
+      "groups": [
+        "q1"
+      ],
+      "placeholder": "Mercados parceiros de Cotia, em troca de divulgação no app",
+      "text": "",
+      "type": "text",
+      "wrap": 380,
+      "x": 1300,
+      "y": 726
+    },
+    "e38": {
+      "groups": [
+        "q1"
+      ],
+      "text": "Quantas confirmações validam um relato?",
+      "type": "text",
+      "wrap": 380,
+      "x": 1300,
+      "y": 790
+    },
+    "e39": {
+      "groups": [
+        "q1"
+      ],
+      "placeholder": "3 confirmações de vizinhos",
+      "text": "",
+      "type": "text",
+      "wrap": 380,
+      "x": 1300,
+      "y": 816
+    },
+    "e40": {
+      "groups": [
+        "q1"
+      ],
+      "text": "De onde vêm os números (33% sem saneamento, 3 guardas)?",
+      "type": "text",
+      "wrap": 380,
+      "x": 1300,
+      "y": 856
+    },
+    "e41": {
+      "groups": [
+        "q1"
+      ],
+      "placeholder": "IBGE / SNIS e site da prefeitura",
+      "text": "",
+      "type": "text",
+      "wrap": 380,
+      "x": 1300,
+      "y": 910
+    },
+    "e42": {
+      "from": "e16",
+      "fromSide": "right",
+      "to": "e17",
+      "toSide": "left",
+      "type": "arrow"
+    },
+    "e43": {
+      "from": "e17",
+      "fromSide": "bottom",
+      "to": "e19",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e44": {
+      "from": "e19",
+      "fromSide": "right",
+      "to": "e20",
+      "toSide": "left",
+      "type": "arrow"
+    },
+    "e45": {
+      "from": "e20",
+      "fromSide": "right",
+      "to": "e21",
+      "toSide": "left",
+      "type": "arrow"
+    },
+    "e46": {
+      "from": "e21",
+      "fromSide": "top",
+      "to": "e18",
+      "toSide": "bottom",
+      "type": "arrow"
+    },
+    "e47": {
+      "from": "e21",
+      "fromSide": "right",
+      "to": "e22",
+      "toSide": "left",
+      "type": "arrow"
+    },
+    "e48": {
+      "from": "e22",
+      "fromSide": "bottom",
+      "to": "e23",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e49": {
+      "from": "e23",
+      "fromSide": "right",
+      "to": "e24",
+      "toSide": "left",
+      "type": "arrow"
+    },
+    "e50": {
+      "from": "e24",
+      "fromSide": "right",
+      "to": "e25",
+      "toSide": "left",
+      "type": "arrow"
+    },
+    "e51": {
+      "from": "e25",
+      "fromSide": "right",
+      "to": "e26",
+      "toSide": "left",
+      "type": "arrow"
+    },
+    "e100": {
+      "from": "e70",
+      "fromSide": "bottom",
+      "to": "e71",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e101": {
+      "from": "e72",
+      "fromSide": "bottom",
+      "to": "e73",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e102": {
+      "from": "e73",
+      "fromSide": "bottom",
+      "to": "e74",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e103": {
+      "from": "e74",
+      "fromSide": "bottom",
+      "to": "e75",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e104": {
+      "from": "e75",
+      "fromSide": "bottom",
+      "to": "e76",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e105": {
+      "from": "e77",
+      "fromSide": "bottom",
+      "to": "e78",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e106": {
+      "from": "e78",
+      "fromSide": "bottom",
+      "to": "e79",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e107": {
+      "from": "e79",
+      "fromSide": "bottom",
+      "to": "e80",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e108": {
+      "from": "e80",
+      "fromSide": "bottom",
+      "to": "e81",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e109": {
+      "from": "e82",
+      "fromSide": "bottom",
+      "to": "e83",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e110": {
+      "from": "e83",
+      "fromSide": "bottom",
+      "to": "e84",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e111": {
+      "from": "e84",
+      "fromSide": "bottom",
+      "to": "e85",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e112": {
+      "from": "e85",
+      "fromSide": "bottom",
+      "to": "e86",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e113": {
+      "from": "e87",
+      "fromSide": "bottom",
+      "to": "e88",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e114": {
+      "from": "e88",
+      "fromSide": "bottom",
+      "to": "e89",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e115": {
+      "from": "e89",
+      "fromSide": "bottom",
+      "to": "e90",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e116": {
+      "from": "e90",
+      "fromSide": "bottom",
+      "to": "e91",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e117": {
+      "from": "e92",
+      "fromSide": "bottom",
+      "to": "e93",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e118": {
+      "from": "e93",
+      "fromSide": "bottom",
+      "to": "e94",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e119": {
+      "from": "e94",
+      "fromSide": "bottom",
+      "to": "e95",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e120": {
+      "from": "e95",
+      "fromSide": "bottom",
+      "to": "e96",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e52": {
+      "color": "blue",
+      "h": 28,
+      "kind": "rounded",
+      "text": "",
+      "type": "shape",
+      "w": 36,
+      "x": 520,
+      "y": -144
+    },
+    "e53": {
+      "size": "small",
+      "text": "Tarefas de cada integrante",
+      "type": "text",
+      "x": 570,
+      "y": -140
+    },
+    "e54": {
+      "color": "blue",
+      "h": 392,
+      "text": "Equipe e tarefas · Sabado é pra valer",
+      "type": "container",
+      "w": 1944,
+      "x": -280,
+      "y": 1040
+    },
+    "e55": {
+      "color": "blue",
+      "h": 344,
+      "kind": "rounded",
+      "text": "**Carlos · Uso de IA**\n*Ideia: o esqueleto do AVISA.AÍ*\n- Definir o fluxo da IA: categoria, veracidade e nível I/II/III\n- Escrever com a Maria as regras e prompts de classificação\n- Ligar a resposta da IA ao protocolo e ao dashboard\n- Guardião do verde: decide o que entra no fluxo",
+      "textAlign": "left",
+      "type": "shape",
+      "w": 296,
+      "x": -256,
+      "y": 1064
+    },
+    "e56": {
+      "color": "blue",
+      "h": 344,
+      "kind": "rounded",
+      "text": "**Felipe Vieira · Dev e UX**\n*Ajuda o Carlos no esqueleto*\n- Telas: cadastro, foto + categoria, tasks de confirmação, pontos\n- Acessibilidade: poucos passos, botões grandes, bom contraste\n- Deixar o fluxo completo rodando para a demo",
+      "textAlign": "left",
+      "type": "shape",
+      "w": 296,
+      "x": 64,
+      "y": 1064
+    },
+    "e57": {
+      "color": "blue",
+      "h": 344,
+      "kind": "rounded",
+      "text": "**Maria · Especialista em IA**\n*Integração da IA no projeto*\n- Escolher e integrar o modelo de visão (API)\n- Testar com fotos reais de Cotia: buraco, lixo, esgoto\n- Antifraude e duplicatas, se aprovados\n- Separar fotos de teste reserva para a demo não falhar",
+      "textAlign": "left",
+      "type": "shape",
+      "w": 296,
+      "x": 384,
+      "y": 1064
+    },
+    "e58": {
+      "color": "blue",
+      "h": 344,
+      "kind": "rounded",
+      "text": "**João Marcos · Insights e preditivo**\n*Ideia: insights por IA via modelo preditivo*\n- Montar base simulada de relatos por bairro de Cotia\n- Mapa de calor + previsão simples de onde surgem problemas\n- Gerar textos de insight que alimentam o portal de notícias",
+      "textAlign": "left",
+      "type": "shape",
+      "w": 296,
+      "x": 704,
+      "y": 1064
+    },
+    "e59": {
+      "color": "blue",
+      "h": 344,
+      "kind": "rounded",
+      "text": "**Grubisich · Portal de notícias**\n*Ideia: o portal de notícias*\n- Definir o formato: matérias dos dados + IA e espaço de patrocinadores\n- Mockup de 1 tela do portal para o pitch\n- Alinhar com o João os insights que viram notícia e com o Deyvis os patrocinadores",
+      "textAlign": "left",
+      "type": "shape",
+      "w": 296,
+      "x": 1024,
+      "y": 1064
+    },
+    "e60": {
+      "color": "blue",
+      "h": 344,
+      "kind": "rounded",
+      "text": "**Deyvis · Pitch e financiamento**\n*Ideias: bonificação, patrocínio, melhorias*\n- Roteiro: problema com fontes, solução, demo, impacto\n- Modelo de financiamento: cesta básica e patrocinadores no portal\n- Responder as perguntas em aberto\n- Montar os slides",
+      "textAlign": "left",
+      "type": "shape",
+      "w": 296,
+      "x": 1344,
+      "y": 1064
+    },
+    "e61": {
+      "color": "blue",
+      "h": 854,
+      "text": "Plano · Carlos",
+      "type": "container",
+      "w": 296,
+      "x": -256,
+      "y": 1512
+    },
+    "e62": {
+      "color": "blue",
+      "h": 854,
+      "text": "Plano · Felipe Vieira",
+      "type": "container",
+      "w": 296,
+      "x": 64,
+      "y": 1512
+    },
+    "e63": {
+      "color": "blue",
+      "h": 854,
+      "text": "Plano · Maria",
+      "type": "container",
+      "w": 296,
+      "x": 384,
+      "y": 1512
+    },
+    "e64": {
+      "color": "blue",
+      "h": 854,
+      "text": "Plano · João Marcos",
+      "type": "container",
+      "w": 296,
+      "x": 704,
+      "y": 1512
+    },
+    "e65": {
+      "color": "blue",
+      "h": 854,
+      "text": "Plano · Grubisich",
+      "type": "container",
+      "w": 296,
+      "x": 1024,
+      "y": 1512
+    },
+    "e66": {
+      "color": "blue",
+      "h": 854,
+      "text": "Plano · Deyvis",
+      "type": "container",
+      "w": 296,
+      "x": 1344,
+      "y": 1512
+    },
+    "e67": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Desenvolvimento do Esqueleto**",
+      "type": "shape",
+      "w": 248,
+      "x": -232,
+      "y": 1536
+    },
+    "e68": {
+      "color": "blue",
+      "h": 161.07954545454547,
+      "kind": "rounded",
+      "text": "**Prompt de classificação**\nfoto + categoria entram; sai JSON com categoria, veracidade, nível ; buraco, descarte, esgoto, desmatamento · I leve, II médio, III urgente",
+      "type": "shape",
+      "w": 248,
+      "x": -232,
+      "y": 1658.9204545454545
+    },
+    "e69": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Regra de veracidade**\nconfiança baixa → vira task para vizinhos confirmarem",
+      "type": "shape",
+      "w": 248,
+      "x": -232,
+      "y": 1884
+    },
+    "e70": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Ligar ao protocolo**\nrelato validado gera nº de protocolo e ponto no mapa de calor",
+      "type": "shape",
+      "w": 248,
+      "x": -232,
+      "y": 2058
+    },
+    "e71": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "stroke": "ink",
+      "text": "**Entrega**\nfoto entra, IA responde em segundos na demo",
+      "type": "shape",
+      "w": 248,
+      "x": -232,
+      "y": 2232
+    },
+    "e72": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Desenvolvimento do Esqueleto focado em experiência do Usuari**",
+      "type": "shape",
+      "w": 248,
+      "x": 88,
+      "y": 1536
+    },
+    "e73": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Pensar no funcionamento e estrutura do aplicativo**",
+      "type": "shape",
+      "w": 248,
+      "x": 88,
+      "y": 1710
+    },
+    "e74": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Tela de relato**\nbotão grande \"Tirar foto\", categorias com ícones, envio em 3 toques",
+      "type": "shape",
+      "w": 248,
+      "x": 88,
+      "y": 1884
+    },
+    "e75": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Tela de tasks**\nlista de relatos próximos para confirmar com nova foto",
+      "type": "shape",
+      "w": 248,
+      "x": 88,
+      "y": 2058
+    },
+    "e76": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "stroke": "ink",
+      "text": "**Tela de pontos**\nbarra de progresso 3/5 até a cesta básica",
+      "type": "shape",
+      "w": 248,
+      "x": 88,
+      "y": 2232
+    },
+    "e77": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Especialista em IA**",
+      "type": "shape",
+      "w": 248,
+      "x": 408,
+      "y": 1536
+    },
+    "e78": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Base de teste**\n5 fotos por categoria + algumas falsas ou fora do tema",
+      "type": "shape",
+      "w": 248,
+      "x": 408,
+      "y": 1710
+    },
+    "e79": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Medir acertos**\nquantas a IA acertou? ajustar o prompt com o Carlos",
+      "type": "shape",
+      "w": 248,
+      "x": 408,
+      "y": 1884
+    },
+    "e80": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Antifraude**\nfoto repetida (hash da imagem) e foto fora do tema",
+      "type": "shape",
+      "w": 248,
+      "x": 408,
+      "y": 2058
+    },
+    "e81": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "stroke": "ink",
+      "text": "**Entrega**\nIA integrada + fotos reserva se a internet falhar",
+      "type": "shape",
+      "w": 248,
+      "x": 408,
+      "y": 2232
+    },
+    "e82": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Dashboard com**\n**Insights e preditivo**",
+      "type": "shape",
+      "w": 248,
+      "x": 728,
+      "y": 1536
+    },
+    "e83": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Base simulada**\n~300 relatos com bairro, categoria, nível, data e chuva",
+      "type": "shape",
+      "w": 248,
+      "x": 728,
+      "y": 1710
+    },
+    "e84": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Mapa de calor**\npontos por categoria no mapa (ex.: Leaflet + heatmap)",
+      "type": "shape",
+      "w": 248,
+      "x": 728,
+      "y": 1884
+    },
+    "e85": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Previsão simples**\nmais chuva + histórico de buracos = bairros em risco no mês",
+      "type": "shape",
+      "w": 248,
+      "x": 728,
+      "y": 2058
+    },
+    "e86": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "stroke": "ink",
+      "text": "**Entrega**\n3 insights em texto gerados por IA para dashboard e portal",
+      "type": "shape",
+      "w": 248,
+      "x": 728,
+      "y": 2232
+    },
+    "e87": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Portal de Noticias**",
+      "type": "shape",
+      "w": 248,
+      "x": 1048,
+      "y": 1536
+    },
+    "e88": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Pauta automática**\ninsight do Dashboard vira manchete da semana",
+      "type": "shape",
+      "w": 248,
+      "x": 1048,
+      "y": 1710
+    },
+    "e89": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Formato da matéria**\ntítulo, mapa, números do mês, o que a prefeitura resolveu",
+      "type": "shape",
+      "w": 248,
+      "x": 1048,
+      "y": 1884
+    },
+    "e90": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Espaço de patrocinadores**\nbanner dos mercados parceiros que doam as cestas",
+      "type": "shape",
+      "w": 248,
+      "x": 1048,
+      "y": 2058
+    },
+    "e91": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "stroke": "ink",
+      "text": "**Entrega**\ntela do portal pronta para o slide de Fase 2",
+      "type": "shape",
+      "w": 248,
+      "x": 1048,
+      "y": 2232
+    },
+    "e92": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Pitch e financiamento**",
+      "type": "shape",
+      "w": 248,
+      "x": 1368,
+      "y": 1536
+    },
+    "e93": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Financiamento**\nPatrocinadores",
+      "type": "shape",
+      "w": 248,
+      "x": 1368,
+      "y": 1710
+    },
+    "e94": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Roteiro de 5 min**\nproblema → solução → demo ao vivo → impacto → próximos passos",
+      "type": "shape",
+      "w": 248,
+      "x": 1368,
+      "y": 1884
+    },
+    "e95": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "text": "**Perguntas da banca**\nfraude, custo, quem mantém, privacidade dos dados",
+      "type": "shape",
+      "w": 248,
+      "x": 1368,
+      "y": 2058
+    },
+    "e96": {
+      "color": "blue",
+      "h": 110,
+      "kind": "rounded",
+      "stroke": "ink",
+      "text": "**Entrega**\nslides + ensaio cronometrado domingo de manhã",
+      "type": "shape",
+      "w": 248,
+      "x": 1368,
+      "y": 2232
+    },
+    "e97": {
+      "from": "e67",
+      "fromSide": "bottom",
+      "to": "e68",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e98": {
+      "from": "e68",
+      "fromSide": "bottom",
+      "to": "e69",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "e99": {
+      "from": "e69",
+      "fromSide": "bottom",
+      "to": "e70",
+      "toSide": "top",
+      "type": "arrow"
+    },
+    "mx0eriyu-0me2j": {
+      "color": "white",
+      "h": 110,
+      "kind": "rounded",
+      "size": "body",
+      "text": "Login pelo GOV - Requer solicitação Formal",
+      "type": "shape",
+      "w": 460,
+      "x": 532,
+      "y": 724
+    }
+  }
+}

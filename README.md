@@ -55,4 +55,8 @@ Um app em que o cidadão fotografa e relata problemas. A IA analisa cada relato,
 
 ## Grafo do projeto
 
-O planejamento vivo (fluxo, ideias em votação e plano de cada integrante) está no quadro compartilhado da equipe.
+O planejamento vivo (fluxo, ideias em votação e plano de cada integrante) está no [quadro compartilhado da equipe](https://claude.ai/artifact/QJupZnkkDwhPQtr1F8xtrg). Uma cópia de 28/11/2026 fica em [docs/grafo/](docs/grafo/README.md).
+
+## Roadmap
+
+Sprints do hackathon e do piloto em [docs/roadmap.md](docs/roadmap.md). A versão viva, com o status das tarefas, é o [documento do roadmap](https://claude.ai/artifact/Vw1mrht9PsUXWwVcp9LkxY).
