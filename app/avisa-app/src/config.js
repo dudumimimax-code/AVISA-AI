@@ -27,6 +27,7 @@ export const CONFIG = {
   PONTOS_META: Number(env.VITE_PONTOS_META || 5),
   PONTOS_POR_RELATO: 1,
   PONTOS_POR_CONFIRMACAO: 1,
+  FOTOS_MINIMO: 3, // exigência do app (a API aceita a partir de 1)
   FOTOS_MAXIMO: 5, // limite da API da IA
 
   // Painel de dados (dados/dashboard), que roda como um app separado. Sem a variável: mesma máquina, porta 5180.

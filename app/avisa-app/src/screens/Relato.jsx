@@ -10,9 +10,9 @@ import { api } from '../services/api';
 import { guardarProtocolo } from '../services/protocolos';
 import { formatarCep } from '../services/location';
 
-const PASSOS = ['Fotografe o problema', 'Que problema você fotografou?', 'Confira e envie'];
+const PASSOS = ['Qual é o problema?', 'Fotografe o problema', 'Confira e envie'];
 
-// Um assunto por tela: (1) fotos  (2) tipo  (3) revisão e envio.
+// Um assunto por tela: (1) tipo  (2) fotos  (3) revisão e envio.
 export default function Relato() {
   const { usuario, atualizarPontos } = useApp();
   const nav = useNavigate();
@@ -24,8 +24,10 @@ export default function Relato() {
 
   const local = usuario.localizacao || {};
   const onde = local.endereco || (local.cep ? `CEP ${formatarCep(local.cep)}` : 'Localização do aparelho');
-  const temFoto = fotos.length > 0;
-  const podeSeguir = [temFoto, categoria, temFoto && categoria][passo];
+  const faltam = Math.max(CONFIG.FOTOS_MINIMO - fotos.length, 0);
+  const podeSeguir = [categoria, faltam === 0, categoria && faltam === 0][passo];
+  const ajuda = passo === 1 ? ` Tire pelo menos ${CONFIG.FOTOS_MINIMO} fotos (no máximo ${CONFIG.FOTOS_MAXIMO}).` : '';
+  const avancar = passo === 1 && faltam > 0 ? (faltam === 1 ? 'Falta 1 foto' : `Faltam ${faltam} fotos`) : 'Continuar';
   const ultimo = passo === PASSOS.length - 1;
 
   async function enviar() {
@@ -52,7 +54,7 @@ export default function Relato() {
       barra="Novo relato"
       voltar={() => (passo === 0 ? nav('/inicio') : !enviando && setPasso(passo - 1))}
       titulo={PASSOS[passo]}
-      subtitulo={`Passo ${passo + 1} de ${PASSOS.length}.${passo === 0 ? ` Uma foto basta; com até ${CONFIG.FOTOS_MAXIMO} a análise fica melhor.` : ''}`}
+      subtitulo={`Passo ${passo + 1} de ${PASSOS.length}.${ajuda}`}
       topo={
         <ol className="etapas" aria-label="Etapas do relato">
           {PASSOS.map((nome, i) => (
@@ -71,19 +73,19 @@ export default function Relato() {
             disabled={!podeSeguir || enviando}
             onClick={ultimo ? enviar : () => setPasso(passo + 1)}
           >
-            {!ultimo ? 'Continuar' : enviando ? 'A IA está analisando…' : 'Enviar relato'}
+            {!ultimo ? avancar : enviando ? 'A IA está analisando…' : 'Enviar relato'}
           </button>
         </>
       }
     >
-      {passo === 0 && <PhotoCapture fotos={fotos} onChange={setFotos} />}
-
-      {passo === 1 && (
+      {passo === 0 && (
         <>
           <CategoryPicker value={categoria} onChange={setCategoria} />
           <a className="alerta" href="tel:193">Fogo agora? Ligue 193 antes de relatar.</a>
         </>
       )}
+
+      {passo === 1 && <PhotoCapture fotos={fotos} onChange={setFotos} />}
 
       {ultimo && (
         <>
@@ -96,7 +98,7 @@ export default function Relato() {
             <div className="card__body">
               <h2>{CATEGORIAS.find((c) => c.id === categoria)?.rotulo}</h2>
               <p className="meta">{onde}</p>
-              <p className="meta">{fotos.length === 1 ? '1 foto' : `${fotos.length} fotos`}</p>
+              <p className="meta">{fotos.length} fotos</p>
             </div>
           </div>
         </>

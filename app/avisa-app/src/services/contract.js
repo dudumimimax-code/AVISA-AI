@@ -45,7 +45,7 @@
  *   entrar({ email, senha })                                 -> Usuario + token
  *   loginGoogle({ credencial })                              -> Usuario + token
  *   definirCpf({ cpf })                                      -> { cpfCadastrado: true }
- *   criarRelato({ fotos: File[], categoria, localizacao })   -> Relato   (1 a 5 fotos)
+ *   criarRelato({ fotos: File[], categoria, localizacao })   -> Relato   (o app envia de 3 a 5 fotos)
  *   listarTasks({ lat, lng })                                -> Relato[]
  *   listarResolvidos({ lat, lng })                           -> Relato[] (status 'resolvido')
  *   confirmarRelato({ relatoId, foto: File })                -> { relato: Relato, pontos: Pontos|null }

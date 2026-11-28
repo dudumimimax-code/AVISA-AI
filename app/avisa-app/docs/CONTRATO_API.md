@@ -31,7 +31,7 @@ Entrada (`multipart/form-data`):
 
 | Campo | Observação |
 |---|---|
-| `fotos` | de 1 a 5 arquivos, repetindo o campo, na ordem: de longe, de perto, com escala, outros ângulos |
+| `fotos` | de 1 a 5 arquivos, repetindo o campo, na ordem: de longe, de perto, com escala, outros ângulos. O app exige pelo menos 3 |
 | `categoria` | `buraco`, `descarte_irregular`, `esgoto`, `desmatamento` |
 | `lat`, `lng` | quando houver localização |
 | `lon` | mesmo valor de `lng` (nome que a IA lê); **ausente** se a posição for só aproximada |

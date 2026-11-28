@@ -68,7 +68,7 @@ Detalhes e exemplos de JSON em **`docs/CONTRATO_API.md`**.
 
 | Endpoint | Entrada | Saída mínima |
 |---|---|---|
-| `POST /relatos` (multipart) | `fotos` (1 a 5), `categoria, lat, lng, cep` | `{id, categoria, nivel, veracidade, status, protocolo}` |
+| `POST /relatos` (multipart) | `fotos` (o app envia de 3 a 5), `categoria, lat, lng, cep` | `{id, categoria, nivel, veracidade, status, protocolo}` |
 | `GET /tasks?lat=&lng=` | | lista de relatos com `confirmacoes`, `distancia_m`, `endereco` |
 | `POST /relatos/{id}/confirmacoes` (multipart) | `foto` | relato atualizado (+ `pontos`, opcional) |
 | `GET /tasks?status=resolvido` | | relatos consertados, com `resolvido_em` |
