@@ -25,7 +25,7 @@ export default function Painel() {
       {estado === 'fora' && (
         <div className="vazio" role="alert">
           <p>O painel não está disponível agora.</p>
-          <p className="meta">Para a equipe: rode o app de dados/dashboard ({url}).</p>
+          <p className="meta">Para a equipe: confira se dados/dashboard está instalado (npm install) e no ar em {url}.</p>
           <button type="button" className="btn btn--primary" onClick={procurar}>Tentar de novo</button>
         </div>
       )}

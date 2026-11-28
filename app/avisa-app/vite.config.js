@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import dashboardJunto from './vite.dashboard';
 
 // O proxy evita problema de CORS: o app chama /api/... e o Vite repassa ao backend.
 // Se o backend do grupo estiver em outra porta, mude VITE_PROXY_TARGET no .env
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [react(), dashboardJunto()],
   server: {
     proxy: {
       '/api': {

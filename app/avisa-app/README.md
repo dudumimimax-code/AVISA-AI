@@ -13,15 +13,13 @@ npm run dev        # abra no celular: http://IP-DO-SEU-PC:5173
 
 ## Aba "Painel" (dashboard de dados)
 
-A aba mostra o app de `dados/dashboard`, com **dados fictícios**, dentro de um quadro. Ele precisa estar rodando em outro terminal:
+A aba mostra o app de `dados/dashboard`, com **dados fictícios**, dentro de um quadro. O `npm run dev` do app já sobe o painel na porta 5180. Só na primeira vez, instale as dependências dele:
 
 ```bash
-cd ../../dados/dashboard
-npm install
-npm run dev -- --host   # --host permite abrir pelo celular
+npm install --prefix ../../dados/dashboard
 ```
 
-Outro endereço: `VITE_DASHBOARD_URL` no `.env`.
+Isso vale para o `npm run dev`; no `npm run preview` o painel precisa ser iniciado à parte. Para usar um painel em outro endereço, defina `VITE_DASHBOARD_URL` no `.env` (aí o app não sobe o local).
 
 ## Como o app se adapta às ferramentas dos outros
 
@@ -70,7 +68,7 @@ Detalhes e exemplos de JSON em **`docs/CONTRATO_API.md`**.
 
 | Endpoint | Entrada | Saída mínima |
 |---|---|---|
-| `POST /relatos` (multipart) | `foto, categoria, lat, lng, cep` | `{id, categoria, nivel, veracidade, status, protocolo}` |
+| `POST /relatos` (multipart) | `fotos` (1 a 5), `categoria, lat, lng, cep` | `{id, categoria, nivel, veracidade, status, protocolo}` |
 | `GET /tasks?lat=&lng=` | | lista de relatos com `confirmacoes`, `distancia_m`, `endereco` |
 | `POST /relatos/{id}/confirmacoes` (multipart) | `foto` | relato atualizado (+ `pontos`, opcional) |
 | `GET /tasks?status=resolvido` | | relatos consertados, com `resolvido_em` |
