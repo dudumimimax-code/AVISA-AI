@@ -11,6 +11,12 @@ export default defineConfig(({ mode }) => ({
         target: process.env.VITE_PROXY_TARGET || 'http://localhost:8000',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
+        // Backend desligado: avisa o app, para o VITE_API_FALLBACK_MOCK funcionar também pelo proxy.
+        configure: (proxy) => {
+          proxy.on('error', (_erro, _req, res) => {
+            if (res.writeHead && !res.headersSent) res.writeHead(503, { 'x-avisa-sem-backend': '1' }).end();
+          });
+        },
       },
     },
   },

@@ -38,6 +38,7 @@ export function normalizarStatus(v) {
   // confirmado_ia / precisa_vizinhos: campo `decisao` da API da IA
   if (['confirmado', 'confirmado_ia', 'validado', 'aprovado'].includes(s)) return 'confirmado';
   if (['rejeitado', 'recusado', 'falso', 'invalido', 'inválido'].includes(s)) return 'rejeitado';
+  if (['resolvido', 'concluido', 'concluído', 'finalizado'].includes(s)) return 'resolvido';
   if (['analisando', 'em_analise', 'processando'].includes(s)) return 'analisando';
   return 'aguardando_confirmacao';
 }
@@ -65,6 +66,8 @@ export function normalizarRelato(raw) {
     endereco: pick(r, 'endereco', 'address', 'local') ?? null,
     distanciaM: pick(r, 'distanciaM', 'distancia_m', 'distancia') ?? null,
     motivo: pick(r, 'motivo', 'reason', 'justificativa') ?? null,
+    resolvidoEm: pick(r, 'resolvidoEm', 'resolvido_em', 'resolved_at') ?? null,
+    fotoDepoisUrl: pick(r, 'fotoDepoisUrl', 'foto_depois_url', 'foto_depois') ?? null,
   };
 }
 

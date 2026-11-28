@@ -1,8 +1,19 @@
 // ÚNICO lugar para ajustar decisões do grupo. Nada disso fica espalhado pelas telas.
 const env = import.meta.env;
 
+// Grupos de rotas que podem ir para o backend de verdade, um de cada vez, no modo 'hibrido'.
+export const GRUPOS_API = {
+  auth: ['registrar', 'entrar', 'loginGoogle', 'definirCpf'],
+  relato: ['criarRelato'],
+  tasks: ['listarTasks', 'confirmarRelato'],
+  resolvidos: ['listarResolvidos'],
+  pontos: ['obterPontos'],
+};
+
 export const CONFIG = {
-  API_MODE: env.VITE_API_MODE || 'mock', // 'mock' | 'http'
+  API_MODE: env.VITE_API_MODE || 'mock', // 'mock' | 'hibrido' | 'http'
+  // Só vale no modo 'hibrido': grupos que já existem no backend (o resto fica no mock). Hoje só a IA.
+  API_REAL: (env.VITE_API_REAL || 'relato').split(',').map((s) => s.trim()).filter(Boolean),
   API_URL: env.VITE_API_URL || '/api',
   API_FALLBACK_MOCK: (env.VITE_API_FALLBACK_MOCK ?? 'true') === 'true',
 
@@ -54,5 +65,6 @@ export const ENDPOINTS = {
   criarRelato: { method: 'POST', path: () => '/analisar' },
   listarTasks: { method: 'GET', path: () => '/tasks' },
   confirmarRelato: { method: 'POST', path: (id) => `/relatos/${id}/confirmacoes` },
+  listarResolvidos: { method: 'GET', path: () => '/tasks' }, // com ?status=resolvido
   obterPontos: { method: 'GET', path: () => '/pontos/me' }, // quem é o usuário vem do token, não da URL
 };

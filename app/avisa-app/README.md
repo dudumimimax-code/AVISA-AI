@@ -16,6 +16,7 @@ npm run dev        # abra no celular: http://IP-DO-SEU-PC:5173
 | Se o grupo decidir... | Você muda só... |
 |---|---|
 | Backend em Python, Node, etc. | `VITE_API_MODE=http` no `.env` |
+| Só parte do backend pronta | `VITE_API_MODE=hibrido` e `VITE_API_REAL` (veja `docs/CONTRATO_API.md`) |
 | Rotas com outros nomes | `ENDPOINTS` em `src/config.js` |
 | JSON com outros nomes de campo (`gravidade`, `protocol`...) | `src/services/mappers.js` |
 | Categorias com outros ids (`descarte_irregular`) | `API_CATEGORIA_IDS` em `src/config.js` |
@@ -53,11 +54,14 @@ Tudo o que o backend precisa implementar está em **`docs/CONTRATO_AUTH.md`**. M
 
 ## Contrato dos demais endpoints
 
+Detalhes e exemplos de JSON em **`docs/CONTRATO_API.md`**.
+
 | Endpoint | Entrada | Saída mínima |
 |---|---|---|
 | `POST /relatos` (multipart) | `foto, categoria, lat, lng, cep` | `{id, categoria, nivel, veracidade, status, protocolo}` |
 | `GET /tasks?lat=&lng=` | | lista de relatos com `confirmacoes`, `distancia_m`, `endereco` |
 | `POST /relatos/{id}/confirmacoes` (multipart) | `foto` | relato atualizado (+ `pontos`, opcional) |
+| `GET /tasks?status=resolvido` | | relatos consertados, com `resolvido_em` |
 | `GET /pontos/me` | | `{total, meta}` |
 
 Todas as chamadas levam `Authorization: Bearer <token>`. O usuário é identificado pelo token.

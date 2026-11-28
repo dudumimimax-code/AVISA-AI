@@ -17,6 +17,13 @@ const SEED_TASKS = [
   { id: 'r-105', categoria: 'buraco', nivel: 1, veracidade: 0.93, confirmacoes: 2, endereco: 'Rua Dona Ana, 45', distanciaM: 1200 },
 ].map((r) => ({ ...r, status: 'aguardando_confirmacao', protocolo: `COTIA-2026-${r.id.slice(2).padStart(6, '0')}` }));
 
+// Exemplos fixos para a aba "Resolvidos" (no backend real, quem marca é a prefeitura).
+const SEED_RESOLVIDOS = [
+  { id: 'r-090', categoria: 'buraco', nivel: 3, endereco: 'Rua José Félix, 210', distanciaM: 420, resolvidoEm: '2026-11-26' },
+  { id: 'r-087', categoria: 'descarte', nivel: 2, endereco: 'Rua das Palmeiras, 58', distanciaM: 750, resolvidoEm: '2026-11-23' },
+  { id: 'r-081', categoria: 'esgoto', nivel: 3, endereco: 'Travessa São João, 12', distanciaM: 1400, resolvidoEm: '2026-11-19' },
+].map((r) => ({ ...r, status: 'resolvido', protocolo: `COTIA-2026-${r.id.slice(2).padStart(6, '0')}` }));
+
 const NIVEL_POR_CATEGORIA = { buraco: 2, descarte: 1, esgoto: 3, desmatamento: 3 };
 
 function db() {
@@ -107,7 +114,14 @@ export const mock = {
     });
     d.pontos[usuarioId] = (d.pontos[usuarioId] || 0) + CONFIG.PONTOS_POR_RELATO;
     persist(d);
-    return relato;
+    return { ...relato, simulado: true };
+  },
+
+  // Usado pela fachada no modo híbrido (relato real, pontos ainda falsos).
+  async creditarPonto(usuarioId, quantidade) {
+    const d = db();
+    d.pontos[usuarioId] = (d.pontos[usuarioId] || 0) + quantidade;
+    persist(d);
   },
 
   async listarTasks({ usuarioId }) {
@@ -115,6 +129,12 @@ export const mock = {
     const d = db();
     const feitas = d.confirmadas[usuarioId] || [];
     return normalizarLista(d.tasks.filter((t) => t.status !== 'confirmado' && !feitas.includes(t.id)));
+  },
+
+  async listarResolvidos() {
+    await wait(300);
+    // `simulado` faz a tela avisar que são dados de demonstração
+    return normalizarLista(SEED_RESOLVIDOS).map((r) => ({ ...r, simulado: true }));
   },
 
   async confirmarRelato({ usuarioId, relatoId }) {
