@@ -1,0 +1,10 @@
+{
+  "name": "AVISA.AÍ",
+  "short_name": "AVISA.AÍ",
+  "description": "População fotografa, IA valida, prefeitura age.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F4F1",
+  "theme_color": "#FFC20E",
+  "lang": "pt-BR"
+}

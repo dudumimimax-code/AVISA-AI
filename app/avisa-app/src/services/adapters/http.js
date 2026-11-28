@@ -1,0 +1,92 @@
+// Fala com o backend real (FastAPI, Node, o que o grupo escolher).
+// Caminhos: config.js (ENDPOINTS). Nomes de campos: mappers.js.
+// SEGURANÇA: quem é o usuário vem do TOKEN de sessão (Authorization), nunca de um id enviado pelo app.
+import { CONFIG, ENDPOINTS, API_CATEGORIA_IDS } from '../../config';
+import { load } from '../storage';
+import { normalizarRelato, normalizarPontos, normalizarUsuario, normalizarLista } from '../mappers';
+
+export class ApiError extends Error {
+  constructor(message, status = 0) {
+    super(message);
+    this.status = status; // 0 = sem conexão
+  }
+}
+
+// publico: rotas de login/cadastro, que não levam token e cujo 401 significa "dados errados", não "sessão vencida"
+async function request(endpoint, { arg, query, body, publico = false } = {}) {
+  const qs = query ? '?' + new URLSearchParams(Object.entries(query).filter(([, v]) => v != null)) : '';
+  const url = CONFIG.API_URL + endpoint.path(arg) + qs;
+  const headers = {};
+  const token = publico ? null : load('token', null);
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const init = { method: endpoint.method, headers };
+  if (body instanceof FormData) init.body = body;
+  else if (body) {
+    headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+  let res;
+  try {
+    res = await fetch(url, init);
+  } catch {
+    throw new ApiError('Sem conexão com o servidor', 0);
+  }
+  if (!res.ok) {
+    let detalhe = '';
+    try {
+      const j = await res.json();
+      detalhe = j.detail || j.message || '';
+    } catch {}
+    if (res.status === 401 && token) window.dispatchEvent(new Event('avisa:sessao-expirada'));
+    throw new ApiError(typeof detalhe === 'string' && detalhe ? detalhe : `Erro ${res.status}`, res.status);
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+export const http = {
+  async registrar({ nome, email, cpf, senha }) {
+    return normalizarUsuario(await request(ENDPOINTS.registrar, { body: { nome, email, cpf, senha }, publico: true }));
+  },
+
+  async entrar({ email, senha }) {
+    return normalizarUsuario(await request(ENDPOINTS.entrar, { body: { email, senha }, publico: true }));
+  },
+
+  // Envia o id_token do Google; o BACKEND confere com o Google e devolve a sessão.
+  async loginGoogle({ credencial }) {
+    return normalizarUsuario(await request(ENDPOINTS.loginGoogle, { body: { id_token: credencial }, publico: true }));
+  },
+
+  async definirCpf({ cpf }) {
+    await request(ENDPOINTS.definirCpf, { body: { cpf } });
+    return { cpfCadastrado: true };
+  },
+
+  async criarRelato({ foto, categoria, localizacao }) {
+    const form = new FormData();
+    form.append('foto', foto);
+    form.append('categoria', API_CATEGORIA_IDS[categoria] || categoria);
+    if (localizacao?.lat != null) form.append('lat', localizacao.lat);
+    if (localizacao?.lng != null) form.append('lng', localizacao.lng);
+    if (localizacao?.cep) form.append('cep', localizacao.cep);
+    const relato = normalizarRelato(await request(ENDPOINTS.criarRelato, { body: form }));
+    return { ...relato, fotoUrl: relato.fotoUrl || URL.createObjectURL(foto) };
+  },
+
+  async listarTasks({ lat, lng }) {
+    return normalizarLista(await request(ENDPOINTS.listarTasks, { query: { lat, lng } }));
+  },
+
+  async confirmarRelato({ relatoId, foto }) {
+    const form = new FormData();
+    form.append('foto', foto);
+    const raw = await request(ENDPOINTS.confirmarRelato, { arg: relatoId, body: form });
+    const relato = normalizarRelato(raw.relato || raw);
+    const pontos = raw.pontos != null ? normalizarPontos(raw.pontos) : await this.obterPontos();
+    return { relato, pontos };
+  },
+
+  async obterPontos() {
+    return normalizarPontos(await request(ENDPOINTS.obterPontos));
+  },
+};

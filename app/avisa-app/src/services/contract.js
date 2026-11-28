@@ -1,0 +1,53 @@
+/**
+ * CONTRATO DO FRONT
+ * Estes são os formatos que as TELAS esperam. O backend pode devolver nomes
+ * diferentes: o arquivo mappers.js traduz tudo para cá. Telas nunca leem
+ * a resposta crua da API.
+ *
+ * @typedef {Object} Localizacao
+ * @property {number|null} lat
+ * @property {number|null} lng
+ * @property {string} [cep]
+ * @property {string} [endereco]
+ * @property {'cep'|'gps'|'aproximada'} origem
+ *
+ * @typedef {Object} Usuario
+ * @property {string} id
+ * @property {string} nome
+ * @property {string|null} foto
+ * @property {string|null} email
+ * @property {boolean} cpfCadastrado  (false em contas Google novas: o app pede o CPF)
+ * @property {Localizacao|null} localizacao  (preenchida na tela /localizacao)
+ *
+ * @typedef {Object} Relato
+ * @property {string} id
+ * @property {'buraco'|'descarte'|'esgoto'|'desmatamento'} categoria
+ * @property {1|2|3|null} nivel
+ * @property {number|null} veracidade  0 a 1
+ * @property {'analisando'|'aguardando_confirmacao'|'confirmado'|'rejeitado'} status
+ * @property {string|null} protocolo
+ * @property {number} confirmacoes
+ * @property {number} confirmacoesNecessarias
+ * @property {string|null} fotoUrl
+ * @property {string|null} endereco
+ * @property {number|null} distanciaM   (so em tasks)
+ * @property {string|null} motivo       (por que a IA rejeitou, se rejeitou)
+ *
+ * @typedef {Object} Pontos
+ * @property {number} total
+ * @property {number} meta
+ * @property {boolean} cestaLiberada
+ *
+ * FUNÇÕES QUE TODO ADAPTER (mock e http) IMPLEMENTA:
+ *   registrar({ nome, email, cpf, senha })                   -> Usuario + token
+ *   entrar({ email, senha })                                 -> Usuario + token
+ *   loginGoogle({ credencial })                              -> Usuario + token
+ *   definirCpf({ cpf })                                      -> { cpfCadastrado: true }
+ *   criarRelato({ foto: File, categoria, localizacao })      -> Relato
+ *   listarTasks({ lat, lng })                                -> Relato[]
+ *   confirmarRelato({ relatoId, foto: File })                -> { relato: Relato, pontos: Pontos }
+ *   obterPontos()                                            -> Pontos
+ *
+ * Quem é o usuário vem sempre do token (Authorization: Bearer), nunca de um id enviado pelo app.
+ */
+export {};

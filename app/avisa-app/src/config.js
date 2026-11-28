@@ -1,0 +1,56 @@
+// ÚNICO lugar para ajustar decisões do grupo. Nada disso fica espalhado pelas telas.
+const env = import.meta.env;
+
+export const CONFIG = {
+  API_MODE: env.VITE_API_MODE || 'mock', // 'mock' | 'http'
+  API_URL: env.VITE_API_URL || '/api',
+  API_FALLBACK_MOCK: (env.VITE_API_FALLBACK_MOCK ?? 'true') === 'true',
+
+  LOCATION_MODE: env.VITE_LOCATION_MODE || 'cep', // 'cep' | 'gps'
+
+  // Login com Google. Sem client id, o app mostra um botão de DEMO (só funciona com mock).
+  GOOGLE_CLIENT_ID: env.VITE_GOOGLE_CLIENT_ID || '',
+
+  // Perguntas em aberto do grafo
+  CONFIRMACOES_NECESSARIAS: Number(env.VITE_CONFIRMACOES || 3),
+  PONTOS_META: Number(env.VITE_PONTOS_META || 5),
+  PONTOS_POR_RELATO: 1,
+  PONTOS_POR_CONFIRMACAO: 1,
+
+  MOCK_LATENCY_MS: 900,
+  CENTRO_COTIA: { lat: -23.6032, lng: -46.919 },
+};
+
+// ids usados no app. Se o backend usar outros nomes, ajuste em API_CATEGORIA_IDS.
+export const CATEGORIAS = [
+  { id: 'buraco', rotulo: 'Buraco na rua' },
+  { id: 'descarte', rotulo: 'Lixo jogado' },
+  { id: 'esgoto', rotulo: 'Esgoto aberto' },
+  { id: 'desmatamento', rotulo: 'Desmatamento' },
+];
+
+// app -> backend (envio). Ex.: descarte: 'descarte_irregular'
+export const API_CATEGORIA_IDS = {
+  buraco: 'buraco',
+  descarte: 'descarte',
+  esgoto: 'esgoto',
+  desmatamento: 'desmatamento',
+};
+
+export const NIVEIS = {
+  1: { rotulo: 'Nível I', descricao: 'leve' },
+  2: { rotulo: 'Nível II', descricao: 'médio' },
+  3: { rotulo: 'Nível III', descricao: 'urgente' },
+};
+
+// Rotas do backend. Se o FastAPI/Node do grupo usar outros caminhos, mude só aqui.
+export const ENDPOINTS = {
+  registrar: { method: 'POST', path: () => '/auth/registro' },
+  entrar: { method: 'POST', path: () => '/auth/login' },
+  loginGoogle: { method: 'POST', path: () => '/auth/google' },
+  definirCpf: { method: 'POST', path: () => '/usuarios/me/cpf' }, // quem entrou com Google completa o CPF
+  criarRelato: { method: 'POST', path: () => '/relatos' },
+  listarTasks: { method: 'GET', path: () => '/tasks' },
+  confirmarRelato: { method: 'POST', path: (id) => `/relatos/${id}/confirmacoes` },
+  obterPontos: { method: 'GET', path: () => '/pontos/me' }, // quem é o usuário vem do token, não da URL
+};

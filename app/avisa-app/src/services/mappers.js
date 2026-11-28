@@ -1,0 +1,90 @@
+// Traduz QUALQUER formato razoável de resposta do backend para o contrato do front.
+// Se o time de IA/back devolver nomes diferentes, ajuste só aqui.
+import { CONFIG } from '../config';
+
+const pick = (obj, ...keys) => {
+  for (const k of keys) if (obj && obj[k] !== undefined && obj[k] !== null) return obj[k];
+  return undefined;
+};
+const unwrap = (raw) => (raw && raw.data && typeof raw.data === 'object' ? raw.data : raw);
+
+const CATEGORIAS_ALIAS = {
+  buraco: 'buraco',
+  buracos: 'buraco',
+  descarte: 'descarte',
+  descarte_irregular: 'descarte',
+  lixo: 'descarte',
+  esgoto: 'esgoto',
+  esgoto_ceu_aberto: 'esgoto',
+  desmatamento: 'desmatamento',
+};
+
+export function normalizarCategoria(v) {
+  const s = String(v || '').toLowerCase().trim().replace(/\s+/g, '_');
+  return CATEGORIAS_ALIAS[s] || null;
+}
+
+export function normalizarNivel(v) {
+  if (typeof v === 'number') return v >= 1 && v <= 3 ? v : null;
+  const s = String(v ?? '').trim().toUpperCase();
+  if (['I', '1', 'LEVE'].includes(s)) return 1;
+  if (['II', '2', 'MEDIO', 'MÉDIO'].includes(s)) return 2;
+  if (['III', '3', 'URGENTE', 'GRAVE'].includes(s)) return 3;
+  return null;
+}
+
+export function normalizarStatus(v) {
+  const s = String(v || '').toLowerCase().trim();
+  if (['confirmado', 'validado', 'aprovado'].includes(s)) return 'confirmado';
+  if (['rejeitado', 'recusado', 'falso', 'invalido', 'inválido'].includes(s)) return 'rejeitado';
+  if (['analisando', 'em_analise', 'processando'].includes(s)) return 'analisando';
+  return 'aguardando_confirmacao';
+}
+
+export function normalizarRelato(raw) {
+  const r = unwrap(raw) || {};
+  const veracidade = pick(r, 'veracidade', 'confianca', 'confidence', 'score');
+  return {
+    id: String(pick(r, 'id', 'relato_id', '_id') ?? ''),
+    categoria: normalizarCategoria(pick(r, 'categoria', 'category', 'tipo')),
+    nivel: normalizarNivel(pick(r, 'nivel', 'gravidade', 'level', 'severity')),
+    veracidade: typeof veracidade === 'number' ? (veracidade > 1 ? veracidade / 100 : veracidade) : null,
+    status: normalizarStatus(pick(r, 'status', 'situacao')),
+    protocolo: pick(r, 'protocolo', 'protocol', 'numero_protocolo') ?? null,
+    confirmacoes: Number(pick(r, 'confirmacoes', 'confirmations', 'total_confirmacoes') ?? 0),
+    confirmacoesNecessarias: Number(
+      pick(r, 'confirmacoesNecessarias', 'confirmacoes_necessarias') ?? CONFIG.CONFIRMACOES_NECESSARIAS
+    ),
+    fotoUrl: pick(r, 'fotoUrl', 'foto_url', 'foto', 'image_url') ?? null,
+    endereco: pick(r, 'endereco', 'address', 'local') ?? null,
+    distanciaM: pick(r, 'distanciaM', 'distancia_m', 'distancia') ?? null,
+    motivo: pick(r, 'motivo', 'reason', 'justificativa') ?? null,
+  };
+}
+
+export function normalizarPontos(raw) {
+  const r = unwrap(raw) || {};
+  const total = Number(pick(r, 'total', 'pontos', 'points') ?? 0);
+  const meta = Number(pick(r, 'meta', 'goal') ?? CONFIG.PONTOS_META);
+  return { total, meta, cestaLiberada: Boolean(pick(r, 'cestaLiberada', 'cesta_liberada')) || total >= meta };
+}
+
+export function normalizarUsuario(raw, fallback = {}) {
+  const r = unwrap(raw) || {};
+  return {
+    id: String(pick(r, 'id', 'usuario_id', '_id') ?? fallback.id ?? ''),
+    nome: pick(r, 'nome', 'name') ?? fallback.nome ?? '',
+    email: pick(r, 'email') ?? null,
+    foto: pick(r, 'foto', 'picture', 'avatar') ?? null,
+    // true quando a conta já tem CPF. Contas criadas com Google começam com false.
+    cpfCadastrado: Boolean(pick(r, 'cpfCadastrado', 'cpf_cadastrado', 'cpf_verificado')),
+    token: pick(r, 'token', 'access_token') ?? null, // sessão emitida pelo BACKEND
+    localizacao: fallback.localizacao ?? null,
+  };
+}
+
+export function normalizarLista(raw) {
+  const r = unwrap(raw);
+  const arr = Array.isArray(r) ? r : r?.items || r?.tasks || r?.relatos || [];
+  return arr.map(normalizarRelato);
+}
