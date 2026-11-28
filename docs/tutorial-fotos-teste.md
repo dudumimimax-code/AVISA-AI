@@ -63,7 +63,7 @@ Exemplo: `buraco__disse_esgoto/` é a **foto de um buraco** que o morador **marc
 
 ## 4. Como mandar as fotos
 
-As fotos não vão para o GitHub (a pasta `fotos_teste/` fica de fora por tamanho e privacidade).
+A base `fotos_teste/` fica no GitHub, para rodar a avaliação em qualquer PC (como o da FATEC). O repositório é público, então evite fotos com rosto, placa de carro ou endereço de alguém sem autorização, e apague o GPS antes de subir.
 
 1. Crie no Google Drive uma pasta `fotos_teste` com a mesma estrutura do passo 1.
 2. Compartilhe com o Carlos.

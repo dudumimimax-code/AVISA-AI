@@ -77,7 +77,7 @@ Depois rode:
 .venv\Scripts\python avaliar.py fotos_teste
 ```
 
-Cada foto é uma chamada paga: cerca de US$ 0,01 a 0,02 por foto no Opus 5.5. As pastas `fotos_teste/` e `dados_locais/` não vão para o Git.
+Cada foto é uma chamada paga: cerca de US$ 0,01 a 0,02 por foto no Opus 5.5. A base `fotos_teste/` está no repositório para rodar em qualquer PC; `dados_locais/` e `fotos_internet/` não vão para o Git. O repositório é público: não coloque fotos com rosto, placa ou endereço sem autorização.
 
 ## Testes
 
