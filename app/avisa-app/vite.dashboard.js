@@ -17,6 +17,8 @@ export default function dashboardJunto() {
       if (!server.httpServer) return;
 
       server.httpServer.once('listening', () => {
+        // o Vite reinicia sozinho quando a configuração muda: o painel que já está no ar continua
+        if (globalThis.avisaPainel) return;
         const log = server.config.logger;
         if (!existsSync(VITE)) {
           log.warn('Painel não iniciado: rode "npm install" em dados/dashboard e suba o app de novo.');
@@ -30,19 +32,15 @@ export default function dashboardJunto() {
         });
         let erro = '';
         painel.stderr.on('data', (d) => (erro += d));
+        globalThis.avisaPainel = painel;
         painel.on('exit', (codigo) => {
+          globalThis.avisaPainel = null;
           if (!codigo) return;
           if (/already in use/i.test(erro)) log.info('Painel: a porta 5180 já está em uso, usando o que está aberto.');
           else log.warn('Painel parou com erro:\n' + erro);
         });
         log.info('Painel iniciando junto do app (porta 5180).');
-
-        const parar = () => painel.kill();
-        process.once('exit', parar);
-        server.httpServer.once('close', () => {
-          process.off('exit', parar);
-          parar();
-        });
+        process.once('exit', () => painel.kill());
       });
     },
   };
