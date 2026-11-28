@@ -28,7 +28,7 @@ export const SITUACOES = {
 
 export const PERIODOS = { 30: 'Últimos 30 dias', 90: 'Últimos 90 dias', 365: 'Últimos 12 meses' };
 
-export const FILTROS_INICIAIS = { periodo: '365', categoria: '', nivel: '', bairro: '', situacao: 'validados' };
+export const FILTROS_INICIAIS = { periodo: '365', categorias: [], niveis: [], bairro: '', situacao: 'validados' };
 
 const DIA = 86400000;
 export const diasEntre = (de, ate) => Math.round((Date.parse(ate) - Date.parse(de)) / DIA);
@@ -37,8 +37,8 @@ export const diasEntre = (de, ate) => Math.round((Date.parse(ate) - Date.parse(d
 export function filtrarRecorte(relatos, filtros, hoje) {
   return relatos.filter((r) =>
     diasEntre(r.data, hoje) < Number(filtros.periodo)
-    && (!filtros.categoria || r.categoria === filtros.categoria)
-    && (!filtros.nivel || r.nivel === Number(filtros.nivel))
+    && (!filtros.categorias.length || filtros.categorias.includes(r.categoria))
+    && (!filtros.niveis.length || filtros.niveis.includes(r.nivel))
     && (!filtros.bairro || r.bairro === filtros.bairro));
 }
 
@@ -47,12 +47,39 @@ export function filtrar(relatos, filtros, hoje) {
   return filtrarRecorte(relatos, filtros, hoje).filter((r) => aceitos.includes(r.status));
 }
 
+/** Mediana de uma lista de números; null se estiver vazia. */
+export function mediana(valores) {
+  if (valores.length === 0) return null;
+  const ordem = [...valores].sort((a, b) => a - b);
+  const meio = Math.floor(ordem.length / 2);
+  return ordem.length % 2 ? ordem[meio] : (ordem[meio - 1] + ordem[meio]) / 2;
+}
+
+/** Resumo do que já foi resolvido no recorte: total, prazos e divisão por categoria e nível. */
+export function resolvidos(recorte, hoje) {
+  const validados = recorte.filter((r) => SITUACOES.validados.status.includes(r.status));
+  const lista = validados
+    .filter((r) => r.status === 'resolvido')
+    .map((r) => ({ ...r, dias: diasEntre(r.data, r.resolvido_em) }));
+  const resumir = (campo, valor) => {
+    const dele = lista.filter((r) => r[campo] === valor);
+    const total = validados.filter((r) => r[campo] === valor).length;
+    return { id: valor, resolvidos: dele.length, validados: total, medianaDias: mediana(dele.map((r) => r.dias)) };
+  };
+  return {
+    total: lista.length,
+    validados: validados.length,
+    ultimos30: lista.filter((r) => diasEntre(r.resolvido_em, hoje) < 30).length,
+    medianaDias: mediana(lista.map((r) => r.dias)),
+    porCategoria: CATEGORIAS.map((c) => resumir('categoria', c.id)),
+    porNivel: Object.keys(NIVEIS).map((n) => resumir('nivel', Number(n))),
+  };
+}
+
 export function indicadores(recorte) {
   const validados = recorte.filter((r) => SITUACOES.validados.status.includes(r.status));
   const abertos = validados.filter((r) => r.status !== 'resolvido');
   const resolvidos = validados.filter((r) => r.status === 'resolvido');
-  const prazos = resolvidos.map((r) => diasEntre(r.data, r.resolvido_em)).sort((a, b) => a - b);
-  const meio = Math.floor(prazos.length / 2);
   return {
     recebidos: recorte.length,
     validados: validados.length,
@@ -60,18 +87,8 @@ export function indicadores(recorte) {
     abertos: abertos.length,
     urgentes: abertos.filter((r) => r.nivel === 3).length,
     resolvidos: resolvidos.length,
-    medianaDias: prazos.length === 0 ? null : prazos.length % 2 ? prazos[meio] : (prazos[meio - 1] + prazos[meio]) / 2,
+    medianaDias: mediana(resolvidos.map((r) => diasEntre(r.data, r.resolvido_em))),
   };
-}
-
-export function porMes(relatos, chuvaMensal, periodo, hoje) {
-  return chuvaMensal
-    .filter((m) => diasEntre(`${m.mes}-${String(m.dias).padStart(2, '0')}`, hoje) < Number(periodo))
-    .map((m) => {
-      const doMes = relatos.filter((r) => r.data.startsWith(m.mes));
-      const contagem = Object.fromEntries(CATEGORIAS.map((c) => [c.id, doMes.filter((r) => r.categoria === c.id).length]));
-      return { ...m, ...contagem, total: doMes.length };
-    });
 }
 
 export function porBairro(relatos, bairros) {

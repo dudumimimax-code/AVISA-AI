@@ -1,10 +1,14 @@
 // Gera a base SIMULADA de relatos de Cotia. Nada aqui é dado real.
 // Rodar:  node dados/gerar_base.mjs
 // A semente é fixa: rodar de novo produz exatamente os mesmos arquivos.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { anelDoLimite, dentro, maisProximo } from './limite/geometria.mjs';
+import { FLORESTAS } from './limite/florestas.mjs';
 
 const SEMENTE = 2026;
+const RAIO_KM = 3; // quanto os relatos se afastam do centro do bairro
+const FRACAO_NA_MATA = 0.9; // parte do desmatamento que cai em área de floresta
 const HOJE = '2026-11-28';
 const INICIO = '2025-12-01';
 
@@ -43,20 +47,60 @@ const CHANCE_NIVEL = {
   desmatamento: [0.3, 0.38, 0.32],
 };
 
-// mulberry32: aleatório com semente
-let estado = SEMENTE;
-function acaso() {
-  estado = (estado + 0x6d2b79f5) | 0;
-  let t = Math.imul(estado ^ (estado >>> 15), 1 | estado);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
+const acaso = criarSorteio(SEMENTE);
 const inteiro = (a, b) => a + Math.floor(acaso() * (b - a + 1));
-const normal = () => Math.sqrt(-2 * Math.log(1 - acaso())) * Math.cos(2 * Math.PI * acaso());
 function sortear(itens, peso) {
   let r = acaso() * itens.reduce((s, i) => s + peso(i), 0);
   for (const i of itens) if ((r -= peso(i)) <= 0) return i;
   return itens.at(-1);
+}
+
+// mulberry32: aleatório com semente
+function criarSorteio(semente) {
+  let estado = semente;
+  return () => {
+    estado = (estado + 0x6d2b79f5) | 0;
+    let t = Math.imul(estado ^ (estado >>> 15), 1 | estado);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const LIMITE = anelDoLimite(JSON.parse(readFileSync(new URL('limite/cotia_limite.geojson', import.meta.url), 'utf8')));
+
+// Posições usam sorteios próprios, para mexer nelas sem mudar o resto da base.
+const acasoPosicao = criarSorteio(SEMENTE + 1);
+const acasoMata = criarSorteio(SEMENTE + 2);
+
+// Ponto aleatório (uniforme) num círculo.
+function noCirculo(centro, raioKm, sorteio) {
+  const distancia = raioKm * Math.sqrt(sorteio());
+  const angulo = 2 * Math.PI * sorteio();
+  return {
+    lat: Number((centro.lat + (distancia * Math.sin(angulo)) / 111).toFixed(5)),
+    lon: Number((centro.lon + (distancia * Math.cos(angulo)) / 102).toFixed(5)),
+  };
+}
+
+// Sorteia um ponto numa área de mata (as maiores recebem mais) e diz qual é o bairro mais próximo.
+function pontoNaMata() {
+  for (let tentativa = 0; tentativa < 1000; tentativa++) {
+    let r = acasoMata() * FLORESTAS.reduce((s, f) => s + f.raioKm ** 2, 0);
+    const area = FLORESTAS.find((f) => (r -= f.raioKm ** 2) <= 0) ?? FLORESTAS.at(-1);
+    const { lat, lon } = noCirculo(area, area.raioKm, acasoMata);
+    if (dentro(lat, lon, LIMITE)) return { bairro: maisProximo(lat, lon, BAIRROS), lat, lon };
+  }
+  throw new Error('Não achei um ponto de mata dentro de Cotia.');
+}
+
+// Sorteia um ponto espalhado pela área do bairro: até RAIO_KM do centro, dentro de
+// Cotia e mais perto deste centro do que dos outros.
+function pontoNoBairro(bairro) {
+  for (let tentativa = 0; tentativa < 1000; tentativa++) {
+    const { lat, lon } = noCirculo(bairro, RAIO_KM, acasoPosicao);
+    if (dentro(lat, lon, LIMITE) && maisProximo(lat, lon, BAIRROS) === bairro.nome) return { lat, lon };
+  }
+  throw new Error(`Não achei um ponto dentro de Cotia para ${bairro.nome}.`);
 }
 
 const DIA = 86400000;
@@ -101,18 +145,24 @@ for (const [i, { chave, dias }] of meses.entries()) {
       const data = sortear(dias, (d) => (categoria === 'buraco' || categoria === 'esgoto' ? 5 + chuva7d(d) / 4 : 1));
       const nivel = sortear([1, 2, 3], (v) => CHANCE_NIVEL[categoria][v - 1]);
       const idade = Math.round((ms(HOJE) - ms(data)) / DIA);
+      for (let n4 = 0; n4 < 4; n4++) acaso(); // reservados: não remover, senão a base inteira muda
       relatos.push({
         categoria,
         nivel,
         bairro: bairro.nome,
-        lat: Number((bairro.lat + normal() * 0.0042).toFixed(5)),
-        lon: Number((bairro.lon + normal() * 0.0048).toFixed(5)),
+        ...posicao(categoria, bairro),
         data,
         chuva_mm_7d: chuva7d(data),
         ...situacao(data, idade, nivel),
       });
     }
   }
+}
+
+// Desmatamento vai quase todo para a mata; as outras categorias ficam nos bairros.
+function posicao(categoria, bairro) {
+  const urbana = pontoNoBairro(bairro);
+  return categoria === 'desmatamento' && acasoMata() < FRACAO_NA_MATA ? pontoNaMata() : urbana;
 }
 
 function situacao(data, idade, nivel) {

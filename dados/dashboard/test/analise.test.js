@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CATEGORIAS, FILTROS_INICIAIS, STATUS,
-  fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, porMes, prever, regressao,
+  fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, prever, regressao, resolvidos,
 } from '../src/analise.js';
+import { anelDoLimite, dentro, maisProximo } from '../../limite/geometria.mjs';
+import { FLORESTAS } from '../../limite/florestas.mjs';
 
 const base = JSON.parse(readFileSync(new URL('../../base_simulada.json', import.meta.url), 'utf8'));
 const hoje = base.gerado_para;
@@ -25,11 +27,20 @@ test('a base é coerente', () => {
 });
 
 test('filtros respeitam período, categoria e situação', () => {
-  const f = { ...FILTROS_INICIAIS, periodo: '30', categoria: 'esgoto' };
+  const f = { ...FILTROS_INICIAIS, periodo: '30', categorias: ['esgoto'] };
   const lista = filtrar(base.relatos, f, hoje);
   assert.ok(lista.length > 0);
   assert.ok(lista.every((r) => r.categoria === 'esgoto' && r.data > '2026-10-29'));
   assert.ok(lista.every((r) => !['rejeitado', 'aguardando'].includes(r.status)));
+});
+
+test('categorias e gravidades aceitam várias escolhas', () => {
+  const f = { ...FILTROS_INICIAIS, categorias: ['esgoto', 'buraco'], niveis: [2, 3] };
+  const lista = filtrar(base.relatos, f, hoje);
+  assert.deepEqual([...new Set(lista.map((r) => r.categoria))].sort(), ['buraco', 'esgoto']);
+  assert.deepEqual([...new Set(lista.map((r) => r.nivel))].sort(), [2, 3]);
+  const soma = (categorias) => filtrar(base.relatos, { ...f, categorias }, hoje).length;
+  assert.equal(lista.length, soma(['esgoto']) + soma(['buraco']));
 });
 
 test('indicadores e somas fecham', () => {
@@ -38,7 +49,6 @@ test('indicadores e somas fecham', () => {
   assert.equal(k.recebidos, base.relatos.length);
   assert.equal(k.validados, k.abertos + k.resolvidos);
   const validos = filtrar(base.relatos, FILTROS_INICIAIS, hoje);
-  assert.equal(porMes(validos, base.chuva_mensal, '365', hoje).reduce((s, m) => s + m.total, 0), validos.length);
   assert.equal(porBairro(validos, base.bairros).reduce((s, b) => s + b.total, 0), validos.length);
 });
 
@@ -72,4 +82,43 @@ test('os três insights batem com o texto', () => {
   assert.match(chuva.texto, /foi [1-9]\d*% maior/);
   assert.match(seca.texto, /ficaram [1-9]\d*% acima/);
   assert.match(onde.texto, /lideram os \d+ relatos urgentes/);
+});
+
+test('painel de resolvidos fecha com os indicadores', () => {
+  const recorte = filtrarRecorte(base.relatos, FILTROS_INICIAIS, hoje);
+  const r = resolvidos(recorte, hoje);
+  const k = indicadores(recorte);
+  assert.equal(r.total, k.resolvidos);
+  assert.equal(r.medianaDias, k.medianaDias);
+  for (const grupo of [r.porCategoria, r.porNivel]) {
+    assert.equal(grupo.reduce((s, g) => s + g.resolvidos, 0), r.total);
+    assert.equal(grupo.reduce((s, g) => s + g.validados, 0), r.validados);
+  }
+  assert.equal(resolvidos([], hoje).medianaDias, null);
+});
+
+test('bairros e relatos ficam dentro do limite de Cotia', () => {
+  const anel = anelDoLimite(JSON.parse(readFileSync(new URL('../../limite/cotia_limite.geojson', import.meta.url), 'utf8')));
+  assert.ok(!dentro(-23.5505, -46.6333, anel), 'o centro de São Paulo não é Cotia');
+  for (const p of [...base.bairros, ...base.relatos]) assert.ok(dentro(p.lat, p.lon, anel), p.id ?? p.nome);
+});
+
+test('relatos se espalham pelo bairro sem trocar de bairro', () => {
+  for (const r of base.relatos) assert.equal(maisProximo(r.lat, r.lon, base.bairros), r.bairro, r.id);
+  for (const categoria of CATEGORIAS) {
+    // Pontos distintos em grade de ~1 km: cada categoria precisa cobrir boa parte da cidade.
+    const celulas = new Set(base.relatos.filter((r) => r.categoria === categoria.id)
+      .map((r) => `${r.lat.toFixed(2)},${r.lon.toFixed(2)}`));
+    assert.ok(celulas.size >= 35, `${categoria.id}: ${celulas.size} células`);
+  }
+});
+
+test('o desmatamento se concentra nas áreas de mata', () => {
+  const naMata = (r) => FLORESTAS.some((f) => Math.hypot((r.lat - f.lat) * 111, (r.lon - f.lon) * 102) <= f.raioKm + 0.01);
+  const fracao = (categoria) => {
+    const lista = base.relatos.filter((r) => r.categoria === categoria);
+    return lista.filter(naMata).length / lista.length;
+  };
+  assert.ok(fracao('desmatamento') >= 0.85, `desmatamento: ${fracao('desmatamento')}`);
+  for (const c of ['buraco', 'descarte_irregular', 'esgoto']) assert.ok(fracao(c) < 0.4, `${c}: ${fracao(c)}`);
 });
