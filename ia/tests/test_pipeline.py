@@ -115,9 +115,12 @@ def test_claude_json_invalido_vira_erro():
         ClassificadorClaude(client=cliente).classificar("AAAA", Categoria.BURACO)
 
 
-def test_claude_sem_chave_vira_erro(monkeypatch):
-    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+def test_claude_sem_chave_vira_erro(monkeypatch, tmp_path):
+    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE", "ANTHROPIC_CONFIG_DIR"):
         monkeypatch.delenv(var, raising=False)
+    # Pasta de usuário vazia, para o teste não achar o login da CLI `ant` deste PC.
+    for var in ("APPDATA", "XDG_CONFIG_HOME", "HOME", "USERPROFILE"):
+        monkeypatch.setenv(var, str(tmp_path))
     cliente = anthropic.Anthropic(api_key=None, auth_token=None, max_retries=0)
     cliente.api_key = None
     cliente.auth_token = None
