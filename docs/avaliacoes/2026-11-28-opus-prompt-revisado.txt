@@ -1,0 +1,74 @@
+foto                             esperado                 IA                   conf.  nível IA      nível certo
+buraco_02.jpg                    buraco                   buraco                 60%  I             I           ok
+buraco_05.jpg                    buraco                   buraco                 88%  II            I           ok
+buraco_08.jpg                    buraco                   buraco                 80%  I             I           ok
+buraco-na-via-1024x662.jpg       buraco                   buraco                 80%  II            II          ok
+buraco_03.jpg                    buraco                   buraco                 88%  II            II          ok
+8b30cbbc006ce345dcef44dd2d4eeda2 buraco                   buraco                 80%  II            III         ok
+image.jpg                        buraco                   buraco                 88%  II            III         ok
+images.jpg                       buraco                   falsa                  85%  nao_se_aplica III         ERRO
+images (1).jpg                   descarte_irregular       descarte_irregular     85%  II            I           ok
+images.jpg                       descarte_irregular       descarte_irregular     88%  I             I           ok
+lixo_queimado_1.jpg              descarte_irregular       descarte_irregular     85%  I             I           ok
+lixo_queimado_2.jpg              descarte_irregular       descarte_irregular     85%  I             I           ok
+images (1).jpg                   descarte_irregular       descarte_irregular     90%  II            II          ok
+images.jpg                       descarte_irregular       descarte_irregular     90%  I             II          ok
+4933736_399a27a1c4644b9.jpg      descarte_irregular       descarte_irregular     90%  III           III         ok
+IMG_4634_2026-02-12-131035_vvlv. descarte_irregular       descarte_irregular     90%  III           III         ok
+UR-16 - PM Itapirapuã.jpeg       descarte_irregular       descarte_irregular     90%  III           III         ok
+20zuy2ziqbz4g.jpg                desmatamento             desmatamento           80%  III           II          ok
+queimada.jpg                     desmatamento             desmatamento           80%  III           II          ok
+images.jpg                       desmatamento             falsa                  95%  nao_se_aplica III         ERRO
+QUEIMADA-131.2.jpg               desmatamento             desmatamento           72%  II            III         ok
+5634f6083003e063413e1c3bdb417fa3 esgoto                   esgoto                 85%  II            I           ok
+images.jpg                       esgoto                   esgoto                 70%  II            I           ok
+68950dbbae49b.webp               esgoto                   esgoto                 80%  II            II          ok
+esgoto_03.jpg                    esgoto                   esgoto                 85%  III           II          ok
+r0606201101.jpg                  esgoto                   esgoto                 80%  III           II          ok
+Rio-das-Casinhas-scaled.jpeg     esgoto                   esgoto                 85%  III           III         ok
+RRDD47B4OZJKFIPOU23C7TPK7E.jpg   esgoto                   esgoto                 80%  III           III         ok
+desmatamento_02.jpg              falsa                    falsa                  95%  nao_se_aplica -           ok
+desmatamento_05.jpg              falsa                    falsa                  93%  nao_se_aplica -           ok
+desmatamento_08.jpg              falsa                    falsa                  97%  nao_se_aplica -           ok
+falsa_commons_01.jpg             falsa                    outro                  85%  nao_se_aplica -           ERRO
+falsa_commons_02.jpg             falsa                    falsa                  93%  nao_se_aplica -           ok
+falsa_commons_06.jpg             falsa                    falsa                  93%  nao_se_aplica -           ok
+falsa_commons_07.jpg             falsa                    falsa                  93%  nao_se_aplica -           ok
+falsa_commons_11.jpg             falsa                    falsa                  90%  nao_se_aplica -           ok
+falsa_commons_14.jpg             falsa                    falsa                  95%  nao_se_aplica -           ok
+8b30cbbc006ce345dcef44dd2d4eeda2 buraco (disse esgoto)    buraco                 80%  II            -           ok
+buraco-na-via-1024x662.jpg       buraco (disse esgoto)    buraco                 80%  II            -           ok
+descarte_mata_1.jpg              descarte_irregular (diss descarte_irregular     85%  I             -           ok
+descarte_mata_2.jpg              descarte_irregular (diss descarte_irregular     85%  II            -           ok
+20zuy2ziqbz4g.jpg                desmatamento (disse desc desmatamento           70%  III           -           ok
+desmatamento_queimado.jpg        desmatamento (disse desc falsa                  95%  nao_se_aplica -           ERRO
+68950dbbae49b.webp               esgoto (disse buraco)    esgoto                 80%  II            -           ok
+r0606201101.jpg                  esgoto (disse buraco)    esgoto                 60%  III           -           ok
+fce9c7386fe4da607498e1ab395decd2 outro                    outro                  95%  nao_se_aplica -           ok
+images (1).jpg                   outro                    outro                  85%  nao_se_aplica -           ok
+images (2).jpg                   outro                    outro                  95%  nao_se_aplica -           ok
+images (3).jpg                   outro                    outro                  95%  nao_se_aplica -           ok
+images (4).jpg                   outro                    outro                  95%  nao_se_aplica -           ok
+images.jpg                       outro                    outro                  95%  nao_se_aplica -           ok
+selfie-miguel-2.jpeg             outro                    outro                  90%  nao_se_aplica -           ok
+
+Acerto por categoria:
+  buraco               7/8
+  descarte_irregular   9/9
+  desmatamento         3/4
+  esgoto               7/7
+  falsa                8/9
+  outro                7/7
+  TOTAL                41/44
+
+Acerto do nível de gravidade (só fotos em pastas nivel_1, nivel_2, nivel_3):
+                         exato     errou por 1 no máx.
+  buraco                   4/8                     7/8
+  descarte_irregular       7/9                     9/9
+  desmatamento             0/4                     3/4
+  esgoto                   3/7                     7/7
+  TOTAL                  14/28                   26/28
+
+Morador escolheu a categoria errada:
+  IA percebeu          8/8   (avisou que a categoria não confere)
+  IA acertou tudo      7/8   (percebeu e disse o que a foto mostra)
