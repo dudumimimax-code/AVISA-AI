@@ -65,7 +65,11 @@ Os limiares mudam por variável de ambiente: `AVISA_IA_LIMIAR_CONFIRMAR` (padrã
 
 ## Medir acertos com fotos reais
 
-Coloque as fotos em `fotos_teste/<categoria>/` (veja as pastas aceitas no topo de [avaliar.py](avaliar.py)) e rode:
+Coloque as fotos em `fotos_teste/<categoria>/` (veja as pastas aceitas no topo de [avaliar.py](avaliar.py)). O nome da pasta é o gabarito e também a categoria que o "morador" escolheu, então não misture fotos de outra categoria nessas pastas.
+
+Para testar se a IA percebe quando o morador escolhe a categoria errada, use `fotos_teste/morador_errou/<o que a foto mostra>__disse_<o que o morador escolheu>/`, por exemplo `esgoto__disse_buraco/`. A IA recebe a categoria errada e acerta se disser o que a foto mostra e avisar que a categoria não confere. O resultado sai num placar separado.
+
+Depois rode:
 
 ```powershell
 .venv\Scripts\python avaliar.py fotos_teste
