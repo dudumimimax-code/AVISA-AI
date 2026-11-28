@@ -4,7 +4,7 @@
 import { CONFIG, ENDPOINTS, API_CATEGORIA_IDS } from '../../config';
 import { load } from '../storage';
 import { chaveLancamento } from '../chave';
-import { normalizarRelato, normalizarPontos, normalizarUsuario, normalizarLista } from '../mappers';
+import { normalizarRelato, normalizarPontos, normalizarUsuario, normalizarLista, normalizarListaBlog, normalizarRelatorioIA } from '../mappers';
 
 export class ApiError extends Error {
   constructor(message, status = 0) {
@@ -118,5 +118,13 @@ export const http = {
 
   async obterPontos() {
     return normalizarPontos(await request(ENDPOINTS.obterPontos));
+  },
+
+  async listarBlog() {
+    return normalizarListaBlog(await request(ENDPOINTS.listarBlog));
+  },
+
+  async obterRelatorioIA() {
+    return normalizarRelatorioIA(await request(ENDPOINTS.obterRelatorioIA));
   },
 };

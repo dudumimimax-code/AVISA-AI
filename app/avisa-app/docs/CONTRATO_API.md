@@ -13,6 +13,7 @@ No `.env` do app, use `VITE_API_MODE=hibrido` e acrescente o grupo em `VITE_API_
 | `tasks` | `GET /tasks`, `POST /relatos/{id}/confirmacoes` | falta |
 | `resolvidos` | `GET /tasks?status=resolvido` | falta |
 | `pontos` | `GET /pontos/me` | falta |
+| `blog` | `GET /blog/noticias`, `GET /blog/relatorio` | falta |
 
 - Ligue `auth` antes (ou junto) de `tasks` e `pontos`: sem ele o app manda um token falso (`mock-...`), e um `401` faz logout.
 - Enquanto `tasks` é mock, relatos reais não aparecem na lista de tasks.
@@ -98,3 +99,40 @@ Ainda falta definir como a prefeitura marca um relato como resolvido (rota e tel
 ## Pontos
 
 `GET /pontos/me` → `{ "total": 3, "meta": 5, "cesta_liberada": false }`
+
+## Aba Blog
+
+`GET /blog/noticias` → lista (ou `{ "items": [...] }`). O app mostra os itens com `destaque: true` no carrossel do topo e os demais em "Mais notícias".
+
+```json
+[
+  { "id": "b-1", "tipo": "noticia", "destaque": true, "titulo": "Mutirão de manutenção de vias começa na próxima semana", "fonte": "Prefeitura de Cotia", "data": "2026-11-27", "url": "https://..." },
+  { "id": "b-2", "tipo": "patrocinador", "destaque": true, "titulo": "Junte 5 pontos e retire sua cesta básica", "fonte": "Mercado Parceiro", "data": "2026-11-26" },
+  { "id": "b-3", "tipo": "avisa", "selo": "Resolvido", "destaque": true, "titulo": "Resolvido no Portão: buraco fechado 14 dias depois do relato", "fonte": "AVISA.AÍ", "data": "2025-12-19" }
+]
+```
+
+- `tipo`: `noticia` (terceiros), `patrocinador` ou `avisa` (destaques do AVISA.AÍ).
+- **Patrocinador sempre aparece com o selo "Patrocinado"**: o app força o selo, não depende do que a API mandar.
+- **No máximo 1 patrocinador a cada 3 cards do carrossel** (conta também a volta do último para o primeiro). O app aplica a regra (`src/services/blog.js`): o patrocinador que não cabe desce para "Mais notícias". O backend pode mandar a ordem que quiser.
+- `url` é opcional e só vale `http`/`https`. Com `url`, o card abre a notícia em outra aba.
+- O carrossel troca sozinho a cada 5 s (`CONFIG.BLOG_INTERVALO_MS`) e pausa com mouse, foco do teclado ou toque. Quem usa "reduzir movimento" no aparelho só navega pelas setas.
+
+`GET /blog/relatorio` → resumo e relatório de IA (a tela completa é `src/screens/RelatorioIA.jsx`).
+
+```json
+{
+  "chamada": "Como está Cotia este mês",
+  "titulo": "8 em cada 10 problemas relatados em Cotia já foram resolvidos",
+  "resumo": "Buraco segue como o problema mais relatado...",
+  "periodo": "dez 2025 a nov 2026",
+  "total": 343, "resolvidos": 270, "urgentes": 84, "em_atendimento": 13,
+  "percepcoes": [{ "icone": "buraco", "texto": "Buraco é o problema mais relatado: 123 dos 343 relatos (36%)." }],
+  "categorias": [{ "rotulo": "Buraco", "total": 123 }],
+  "bairros": [{ "nome": "Caucaia do Alto", "total": 61 }],
+  "patrocinio": "Relatório apoiado pelo Mercado Parceiro, que doa as cestas básicas"
+}
+```
+
+`percepcoes[].icone`: `buraco`, `local`, `alerta` ou `info`; `alerta: true` pinta o item em laranja. O percentual de resolvidos o app calcula (`resolvidos / total`). Enquanto o grupo `blog` é mock, os números vêm de `dados/base_simulada.csv` e as notícias são exemplos.
+

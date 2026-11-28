@@ -108,6 +108,36 @@ export const IconDocumento = (p) => (
   </I>
 );
 
+export const IconJornal = (p) => (
+  <I {...p}>
+    <path d="M5 6h18v20H7a2 2 0 0 1-2-2z" />
+    <path d="M23 11h4v13a2 2 0 0 1-4 0" />
+    <path d="M9 11h10M9 16h10M9 21h6" />
+  </I>
+);
+export const IconSetaEsq = (p) => (
+  <I {...p}>
+    <path d="M20 7l-9 9 9 9" />
+  </I>
+);
+export const IconIA = (p) => (
+  <I {...p}>
+    <path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" />
+  </I>
+);
+export const IconLocal = (p) => (
+  <I {...p}>
+    <path d="M16 29s9-9 9-16a9 9 0 0 0-18 0c0 7 9 16 9 16z" />
+    <circle cx="16" cy="13" r="3" />
+  </I>
+);
+export const IconAlerta = (p) => (
+  <I {...p}>
+    <path d="M16 5l12 22H4z" />
+    <path d="M16 13v6M16 23v.5" />
+  </I>
+);
+
 export const ICONES_CATEGORIA = {
   buraco: IconBuraco,
   descarte: IconLixo,

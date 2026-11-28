@@ -1,10 +1,11 @@
 import { NavLink } from 'react-router-dom';
-import { IconCamera, IconCasa, IconPessoas, IconEstrela, IconGrafico } from './Icons';
+import { IconCamera, IconCasa, IconPessoas, IconEstrela, IconGrafico, IconJornal } from './Icons';
 
 const ITENS = [
   { to: '/inicio', rotulo: 'Início', Icone: IconCasa },
   { to: '/tasks', rotulo: 'Tasks', Icone: IconPessoas },
   { to: '/relatar', rotulo: 'Relatar', Icone: IconCamera, destaque: true },
+  { to: '/blog', rotulo: 'Blog', Icone: IconJornal },
   { to: '/pontos', rotulo: 'Pontos', Icone: IconEstrela },
   { to: '/painel', rotulo: 'Painel', Icone: IconGrafico },
 ];

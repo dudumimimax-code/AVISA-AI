@@ -12,6 +12,8 @@ import Inicio from './screens/Inicio';
 import Painel from './screens/Painel';
 import Protocolos from './screens/Protocolos';
 import Protocolo from './screens/Protocolo';
+import Blog from './screens/Blog';
+import RelatorioIA from './screens/RelatorioIA';
 
 function Protegida({ children }) {
   const { usuario } = useApp();
@@ -37,6 +39,8 @@ export default function App() {
         <Route path="/relatar" element={<Protegida><Relato /></Protegida>} />
         <Route path="/resultado" element={<Protegida><Resultado /></Protegida>} />
         <Route path="/tasks" element={<Protegida><Tasks /></Protegida>} />
+        <Route path="/blog" element={<Protegida><Blog /></Protegida>} />
+        <Route path="/blog/relatorio" element={<Protegida><RelatorioIA /></Protegida>} />
         <Route path="/pontos" element={<Protegida><Pontos /></Protegida>} />
         <Route path="*" element={<Navigate to="/inicio" replace />} />
       </Routes>

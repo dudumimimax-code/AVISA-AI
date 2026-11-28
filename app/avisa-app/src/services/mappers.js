@@ -98,3 +98,80 @@ export function normalizarLista(raw) {
   const arr = Array.isArray(r) ? r : r?.items || r?.tasks || r?.relatos || [];
   return arr.map(normalizarRelato);
 }
+
+// ---------- Aba Blog ----------
+const TIPOS_BLOG = {
+  noticia: 'noticia',
+  noticias: 'noticia',
+  externa: 'noticia',
+  patrocinador: 'patrocinador',
+  patrocinado: 'patrocinador',
+  patrocinio: 'patrocinador',
+  sponsor: 'patrocinador',
+  avisa: 'avisa',
+  interna: 'avisa',
+};
+
+export function normalizarTipoBlog(v) {
+  return TIPOS_BLOG[String(v || '').toLowerCase().trim()] || 'noticia';
+}
+
+// Só http(s). Um "javascript:..." vindo de terceiros nunca vira link.
+const urlSegura = (u) => {
+  try {
+    const x = new URL(String(u));
+    return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : null;
+  } catch {
+    return null;
+  }
+};
+
+export function normalizarNoticia(raw) {
+  const r = unwrap(raw) || {};
+  return {
+    id: String(pick(r, 'id', '_id') ?? ''),
+    tipo: normalizarTipoBlog(pick(r, 'tipo', 'type', 'categoria')),
+    titulo: String(pick(r, 'titulo', 'title') ?? '').trim(),
+    fonte: String(pick(r, 'fonte', 'source', 'autor') ?? '').trim(),
+    data: pick(r, 'data', 'publicadoEm', 'publicado_em', 'date') ?? null, // ISO: 2026-11-27
+    url: urlSegura(pick(r, 'url', 'link')),
+    destaque: Boolean(pick(r, 'destaque', 'carrossel', 'featured')), // true = entra no carrossel
+    selo: pick(r, 'selo', 'badge') ?? null, // só vale para tipo 'avisa'; os outros têm selo fixo
+  };
+}
+
+export function normalizarListaBlog(raw) {
+  const r = unwrap(raw);
+  const arr = Array.isArray(r) ? r : r?.items || r?.noticias || [];
+  return arr
+    .map(normalizarNoticia)
+    .filter((n) => n.titulo)
+    .map((n, i) => ({ ...n, id: n.id || `b-${i}` }));
+}
+
+export function normalizarRelatorioIA(raw) {
+  const r = unwrap(raw) || {};
+  const n = (...k) => Number(pick(r, ...k) ?? 0);
+  const lista = (v) => (Array.isArray(v) ? v : []);
+  const total = n('total', 'relatos');
+  const resolvidos = n('resolvidos');
+  return {
+    chamada: pick(r, 'chamada') ?? 'Relatório de IA',
+    titulo: pick(r, 'titulo', 'title') ?? '',
+    resumo: pick(r, 'resumo', 'summary') ?? '',
+    periodo: pick(r, 'periodo', 'period') ?? '',
+    total,
+    resolvidos,
+    urgentes: n('urgentes'),
+    emAtendimento: n('emAtendimento', 'em_atendimento'),
+    percentualResolvidos: total ? Math.round((resolvidos / total) * 100) : 0,
+    percepcoes: lista(pick(r, 'percepcoes', 'insights')).map((p) => ({
+      icone: p.icone || 'info', // buraco | local | alerta | info
+      alerta: Boolean(p.alerta),
+      texto: String(p.texto ?? ''),
+    })),
+    categorias: lista(r.categorias).map((c) => ({ rotulo: String(c.rotulo ?? c.nome ?? ''), total: Number(c.total ?? 0) })),
+    bairros: lista(r.bairros).map((b) => ({ nome: String(b.nome ?? b.rotulo ?? ''), total: Number(b.total ?? 0) })),
+    patrocinio: pick(r, 'patrocinio', 'patrocinador') ?? null, // texto do selo "Patrocinado"
+  };
+}

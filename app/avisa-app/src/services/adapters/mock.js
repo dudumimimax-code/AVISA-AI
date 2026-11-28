@@ -2,7 +2,7 @@
 // sem internet (demo segura) e serve de "especificação viva" do contrato.
 import { CONFIG, CATEGORIAS } from '../../config';
 import { load, save } from '../storage';
-import { normalizarRelato, normalizarPontos, normalizarLista, normalizarUsuario } from '../mappers';
+import { normalizarRelato, normalizarPontos, normalizarLista, normalizarUsuario, normalizarListaBlog, normalizarRelatorioIA } from '../mappers';
 import { ApiError } from './http';
 import { cpfValido, soDigitos } from '../cpf';
 import { senhaValida } from '../validacao';
@@ -23,6 +23,48 @@ const SEED_RESOLVIDOS = [
   { id: 'r-087', categoria: 'descarte', nivel: 2, endereco: 'Rua das Palmeiras, 58', distanciaM: 750, resolvidoEm: '2026-11-23' },
   { id: 'r-081', categoria: 'esgoto', nivel: 3, endereco: 'Travessa São João, 12', distanciaM: 1400, resolvidoEm: '2026-11-19' },
 ].map((r) => ({ ...r, status: 'resolvido', protocolo: `COTIA-2026-${r.id.slice(2).padStart(6, '0')}` }));
+
+// Aba Blog. Títulos de exemplo. `destaque: true` entra no carrossel; o resto vai em "Mais notícias".
+// Os números do relatório vêm de dados/base_simulada.csv (343 relatos, dez/2025 a nov/2026).
+const SEED_BLOG = [
+  { id: 'b-1', tipo: 'noticia', destaque: true, titulo: 'Mutirão de manutenção de vias começa na próxima semana', fonte: 'Prefeitura de Cotia', data: '2026-11-27' },
+  { id: 'b-2', tipo: 'patrocinador', destaque: true, titulo: 'Junte 5 pontos e retire sua cesta básica no Mercado Parceiro', fonte: 'Mercado Parceiro', data: '2026-11-26' },
+  { id: 'b-3', tipo: 'avisa', selo: 'Resolvido', destaque: true, titulo: 'Resolvido no Portão: buraco fechado 14 dias depois do relato', fonte: 'AVISA.AÍ', data: '2025-12-19' },
+  { id: 'b-4', tipo: 'noticia', destaque: true, titulo: 'Alerta de chuva forte: evite áreas alagáveis no fim de semana', fonte: 'Defesa Civil de Cotia', data: '2026-11-28' },
+  { id: 'b-5', tipo: 'noticia', titulo: 'Coleta de volumosos tem novo calendário por bairro', fonte: 'Prefeitura de Cotia', data: '2026-11-25' },
+  { id: 'b-6', tipo: 'patrocinador', titulo: 'Mercado Parceiro doa 50 cestas para quem relata', fonte: 'Mercado Parceiro', data: '2026-11-24' },
+  { id: 'b-7', tipo: 'avisa', titulo: '270 problemas resolvidos desde dezembro', fonte: 'AVISA.AÍ', data: '2026-11-28' },
+];
+
+const SEED_RELATORIO = {
+  chamada: 'Como está Cotia este mês',
+  titulo: '8 em cada 10 problemas relatados em Cotia já foram resolvidos',
+  resumo: 'Buraco segue como o problema mais relatado, e Caucaia do Alto concentra quase o dobro de relatos do segundo bairro.',
+  periodo: 'dez 2025 a nov 2026',
+  total: 343,
+  resolvidos: 270,
+  urgentes: 84,
+  em_atendimento: 13,
+  percepcoes: [
+    { icone: 'buraco', texto: 'Buraco é o problema mais relatado: 123 dos 343 relatos (36%).' },
+    { icone: 'local', texto: 'Caucaia do Alto concentra 61 relatos, quase o dobro de Ressaca, o segundo bairro (37).' },
+    { icone: 'alerta', alerta: true, texto: '1 em cada 4 relatos é urgente (nível III) e precisa de resposta rápida da prefeitura.' },
+  ],
+  categorias: [
+    { rotulo: 'Buraco', total: 123 },
+    { rotulo: 'Descarte irregular', total: 92 },
+    { rotulo: 'Esgoto', total: 68 },
+    { rotulo: 'Desmatamento e queimadas', total: 60 },
+  ],
+  bairros: [
+    { nome: 'Caucaia do Alto', total: 61 },
+    { nome: 'Ressaca', total: 37 },
+    { nome: 'Portão', total: 36 },
+    { nome: 'Jardim Sandra', total: 35 },
+    { nome: 'Parque Miguel Mirizola', total: 35 },
+  ],
+  patrocinio: 'Relatório apoiado pelo Mercado Parceiro, que doa as cestas básicas',
+};
 
 const NIVEL_POR_CATEGORIA = { buraco: 2, descarte: 1, esgoto: 3, desmatamento: 3 };
 
@@ -153,6 +195,17 @@ export const mock = {
   async obterPontos(usuarioId) {
     await wait(150);
     return pontosDe(db(), usuarioId);
+  },
+
+  async listarBlog() {
+    await wait(300);
+    // `simulado` faz a tela avisar que são notícias de exemplo
+    return normalizarListaBlog(SEED_BLOG).map((n) => ({ ...n, simulado: true }));
+  },
+
+  async obterRelatorioIA() {
+    await wait(300);
+    return { ...normalizarRelatorioIA(SEED_RELATORIO), simulado: true };
   },
 };
 

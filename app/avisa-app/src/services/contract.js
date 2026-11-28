@@ -40,6 +40,16 @@
  * @property {number} meta
  * @property {boolean} cestaLiberada
  *
+ * @typedef {Object} Noticia   (aba Blog)
+ * @property {string} id
+ * @property {'noticia'|'patrocinador'|'avisa'} tipo   noticia = terceiros (Prefeitura, Defesa Civil, jornais)
+ * @property {string} titulo
+ * @property {string} fonte
+ * @property {string|null} data      (ISO, ex.: 2026-11-27)
+ * @property {string|null} url       (só http/https; sem url o card não é link)
+ * @property {boolean} destaque      (true = entra no carrossel; false = lista "Mais notícias")
+ * @property {string|null} selo      (só para tipo 'avisa', ex.: "Resolvido"; os outros têm selo fixo)
+ *
  * FUNÇÕES QUE TODO ADAPTER (mock e http) IMPLEMENTA:
  *   registrar({ nome, email, cpf, senha })                   -> Usuario + token
  *   entrar({ email, senha })                                 -> Usuario + token
@@ -50,6 +60,8 @@
  *   listarResolvidos({ lat, lng })                           -> Relato[] (status 'resolvido')
  *   confirmarRelato({ relatoId, foto: File })                -> { relato: Relato, pontos: Pontos|null }
  *   obterPontos()                                            -> Pontos
+ *   listarBlog()                                             -> Noticia[]
+ *   obterRelatorioIA()                                       -> relatório de IA (ver docs/CONTRATO_API.md)
  *
  * Quem é o usuário vem sempre do token (Authorization: Bearer), nunca de um id enviado pelo app.
  */

@@ -8,6 +8,7 @@ export const GRUPOS_API = {
   tasks: ['listarTasks', 'confirmarRelato'],
   resolvidos: ['listarResolvidos'],
   pontos: ['obterPontos'],
+  blog: ['listarBlog', 'obterRelatorioIA'], // aba Blog: carrossel, notícias e relatório de IA
 };
 
 export const CONFIG = {
@@ -29,6 +30,10 @@ export const CONFIG = {
   PONTOS_POR_CONFIRMACAO: 1,
   FOTOS_MINIMO: 3, // exigência do app (a API aceita a partir de 1)
   FOTOS_MAXIMO: 5, // limite da API da IA
+
+  // Aba Blog
+  BLOG_INTERVALO_MS: 5000, // o carrossel troca sozinho a cada 5 s
+  BLOG_JANELA_PATROCINIO: 3, // no máximo 1 card patrocinado a cada 3 do carrossel
 
   // Painel de dados (dados/dashboard), que roda como um app separado. Sem a variável: mesma máquina, porta 5180.
   DASHBOARD_URL: env.VITE_DASHBOARD_URL || `http://${globalThis.location?.hostname || 'localhost'}:5180`,
@@ -72,4 +77,6 @@ export const ENDPOINTS = {
   confirmarRelato: { method: 'POST', path: (id) => `/relatos/${id}/confirmacoes` },
   listarResolvidos: { method: 'GET', path: () => '/tasks' }, // com ?status=resolvido
   obterPontos: { method: 'GET', path: () => '/pontos/me' }, // quem é o usuário vem do token, não da URL
+  listarBlog: { method: 'GET', path: () => '/blog/noticias' },
+  obterRelatorioIA: { method: 'GET', path: () => '/blog/relatorio' },
 };
