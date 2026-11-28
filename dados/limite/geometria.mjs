@@ -11,3 +11,9 @@ export function dentro(lat, lon, anel) {
   }
   return sim;
 }
+
+/** Nome do lugar mais próximo do ponto (distância aproximada, boa na escala de uma cidade). */
+export function maisProximo(lat, lon, lugares) {
+  const distancia = (l) => (l.lat - lat) ** 2 + ((l.lon - lon) * 0.916) ** 2;
+  return lugares.reduce((a, b) => (distancia(b) < distancia(a) ? b : a)).nome;
+}

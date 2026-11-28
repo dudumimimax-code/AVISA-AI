@@ -8,9 +8,6 @@ import { anelDoLimite } from '../../limite/geometria.mjs';
 
 const COR = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.cor]));
 const ROTULO = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.rotulo]));
-// Um só matiz, do claro ao escuro: mais escuro = mais concentração/gravidade.
-const CALOR = { 0.2: '#f9c9a8', 0.45: '#f08a52', 0.7: '#d6491f', 1: '#7a1f0a' };
-
 // Limite oficial de Cotia (IBGE), convertido para a ordem [lat, lon] do Leaflet.
 const COTIA = anelDoLimite(JSON.parse(limiteTexto)).map(([lon, lat]) => [lat, lon]);
 const MUNDO = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
@@ -81,10 +78,15 @@ export default function Mapa({ relatos, bairros, foco }) {
   useEffect(() => {
     const m = mapa.current;
     if (modo === 'calor') {
-      camada.current = L.heatLayer(
-        relatos.map((r) => [r.lat, r.lon, r.nivel / 3]),
-        { radius: 22, blur: 20, maxZoom: 14, minOpacity: 0.3, gradient: CALOR },
-      );
+      // Uma camada de calor por categoria, na mesma cor dos pontos.
+      camada.current = L.layerGroup(CATEGORIAS.flatMap((c) => {
+        const dela = relatos.filter((r) => r.categoria === c.id);
+        if (!dela.length) return [];
+        return L.heatLayer(
+          dela.map((r) => [r.lat, r.lon, r.nivel / 3]),
+          { radius: 13, blur: 11, maxZoom: 12, minOpacity: 0.35, gradient: { 0: c.cor, 1: c.cor } },
+        );
+      }));
     } else {
       camada.current = L.layerGroup(relatos.map((r) =>
         L.circleMarker([r.lat, r.lon], {
@@ -95,7 +97,7 @@ export default function Mapa({ relatos, bairros, foco }) {
     return () => { camada.current.remove(); };
   }, [relatos, modo, bairros]);
 
-  // Relato escolhido na fila de atendimento ou na lista de resolvidos.
+  // Relato escolhido na fila de atendimento.
   useEffect(() => {
     if (!foco) return undefined;
     const m = mapa.current;
@@ -113,7 +115,7 @@ export default function Mapa({ relatos, bairros, foco }) {
         <div>
           <h2>{modo === 'calor' ? 'Mapa de calor' : 'Relatos no mapa'}</h2>
           <p className="sub">
-            {modo === 'calor' ? 'Mais escuro: mais relatos e mais graves.' : 'Cor: categoria. Tamanho: nível de gravidade.'}
+            {modo === 'calor' ? 'Cor: categoria. Mais forte: mais relatos e mais graves.' : 'Cor: categoria. Tamanho: nível de gravidade.'}
           </p>
         </div>
         <div className="botoes">
@@ -126,13 +128,9 @@ export default function Mapa({ relatos, bairros, foco }) {
         </div>
       </div>
       <div ref={caixa} className="mapa" />
-      {modo === 'calor' ? (
-        <div className="legenda"><span>Menos</span><i className="legenda__rampa" /><span>Mais</span></div>
-      ) : (
-        <ul className="legenda">
-          {CATEGORIAS.map((c) => <li key={c.id}><i style={{ background: c.cor }} />{c.rotulo}</li>)}
-        </ul>
-      )}
+      <ul className="legenda">
+        {CATEGORIAS.map((c) => <li key={c.id}><i style={{ background: c.cor }} />{c.rotulo}</li>)}
+      </ul>
     </section>
   );
 }
