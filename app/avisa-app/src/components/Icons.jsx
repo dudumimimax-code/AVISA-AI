@@ -65,6 +65,49 @@ export const IconPlus = (p) => (
   </I>
 );
 
+export const IconCasa = (p) => (
+  <I {...p}>
+    <path d="M4 15L16 5l12 10M8 13v14h16V13" />
+  </I>
+);
+export const IconPessoas = (p) => (
+  <I {...p}>
+    <circle cx="12" cy="10" r="5" />
+    <path d="M3 27c0-12 18-12 18 0M21 6c6 0 6 9 0 9M24 19c4 1 5 4 5 8" />
+  </I>
+);
+export const IconEstrela = (p) => (
+  <I {...p}>
+    <path d="M16 4l3.7 7.6 8.3 1.2-6 5.9 1.4 8.3-7.4-3.9L8.6 27 10 18.7l-6-5.9 8.3-1.2z" />
+  </I>
+);
+export const IconGrafico = (p) => (
+  <I {...p}>
+    <path d="M5 4v23h23M11 21v-6M18 21V9M25 21v-9" />
+  </I>
+);
+export const IconBusca = (p) => (
+  <I {...p}>
+    <circle cx="14" cy="14" r="8" />
+    <path d="M20 20l7 7" />
+  </I>
+);
+export const IconSeta = (p) => (
+  <I {...p}>
+    <path d="M12 7l9 9-9 9" />
+  </I>
+);
+export const IconTelefone = (p) => (
+  <I {...p}>
+    <path d="M6 5h6l3 7-4 3c2 4 5 7 9 9l3-4 6 3v5c0 1-1 2-3 2C14 29 3 18 4 7c0-1 1-2 2-2z" />
+  </I>
+);
+export const IconDocumento = (p) => (
+  <I {...p}>
+    <path d="M8 4h11l6 6v18H8zM19 4v6h6M12 17h9M12 22h9" />
+  </I>
+);
+
 export const ICONES_CATEGORIA = {
   buraco: IconBuraco,
   descarte: IconLixo,

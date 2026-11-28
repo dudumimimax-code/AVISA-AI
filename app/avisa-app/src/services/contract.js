@@ -24,7 +24,7 @@
  * @property {'buraco'|'descarte'|'esgoto'|'desmatamento'} categoria
  * @property {1|2|3|null} nivel
  * @property {number|null} veracidade  0 a 1
- * @property {'analisando'|'aguardando_confirmacao'|'confirmado'|'rejeitado'|'resolvido'} status
+ * @property {'analisando'|'aguardando_confirmacao'|'confirmado'|'rejeitado'|'em_atendimento'|'resolvido'} status
  * @property {string|null} resolvidoEm    (data ISO, só em resolvidos)
  * @property {string|null} fotoDepoisUrl  (foto do local consertado, opcional)
  * @property {string|null} protocolo

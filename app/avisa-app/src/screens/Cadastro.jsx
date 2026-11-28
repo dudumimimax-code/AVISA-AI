@@ -38,7 +38,7 @@ export default function Cadastro() {
     setEnviando(true);
     try {
       await acao();
-      nav('/relatar', { replace: true }); // as rotas protegidas pedem o que ainda faltar (CPF, localização)
+      nav('/inicio', { replace: true }); // as rotas protegidas pedem o que ainda faltar (CPF, localização)
     } catch (e) {
       setErro(e.message || 'Não foi possível continuar. Tente de novo.');
       setEnviando(false);

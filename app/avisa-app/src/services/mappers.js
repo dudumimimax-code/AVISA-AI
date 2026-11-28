@@ -39,6 +39,7 @@ export function normalizarStatus(v) {
   if (['confirmado', 'confirmado_ia', 'validado', 'aprovado'].includes(s)) return 'confirmado';
   if (['rejeitado', 'recusado', 'falso', 'invalido', 'inválido'].includes(s)) return 'rejeitado';
   if (['resolvido', 'concluido', 'concluído', 'finalizado'].includes(s)) return 'resolvido';
+  if (['em_atendimento', 'em_execucao'].includes(s)) return 'em_atendimento';
   if (['analisando', 'em_analise', 'processando'].includes(s)) return 'analisando';
   return 'aguardando_confirmacao';
 }

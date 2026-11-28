@@ -2,17 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { IconCamera } from './Icons';
 
 // Abre a câmera traseira no celular; no computador abre o seletor de arquivos.
-export default function PhotoCapture({ onChange, rotulo = 'Tirar foto', rotuloTrocar = 'Tirar outra foto' }) {
+// `arquivo` vem de fora para a prévia continuar lá quando a pessoa muda de etapa.
+export default function PhotoCapture({ arquivo, onChange, rotulo = 'Tirar foto', rotuloTrocar = 'Tirar outra foto' }) {
   const ref = useRef(null);
   const [preview, setPreview] = useState(null);
 
-  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
+  useEffect(() => {
+    if (!arquivo) {
+      setPreview(null);
+      return undefined;
+    }
+    const url = URL.createObjectURL(arquivo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [arquivo]);
 
   function aoEscolher(e) {
-    const arquivo = e.target.files?.[0];
-    if (!arquivo) return;
-    setPreview(URL.createObjectURL(arquivo));
-    onChange(arquivo);
+    const escolhido = e.target.files?.[0];
+    if (escolhido) onChange(escolhido);
   }
 
   return (

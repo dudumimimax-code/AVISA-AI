@@ -1,0 +1,88 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import Screen from '../components/Screen';
+import {
+  IconBusca, IconCamera, IconCheck, IconDocumento, IconGrafico, IconPessoas, IconSeta, IconTelefone,
+} from '../components/Icons';
+import { useApp } from '../state/AppContext';
+import { api } from '../services/api';
+import { listarProtocolos } from '../services/protocolos';
+
+const SERVICOS = [
+  { to: '/relatar', rotulo: 'Relatar um problema', Icone: IconCamera },
+  { to: '/tasks', rotulo: 'Confirmar relatos', Icone: IconPessoas, contador: true },
+  { to: '/protocolos', rotulo: 'Meus protocolos', Icone: IconDocumento },
+  { to: '/tasks?aba=resolvidos', rotulo: 'Resolvidos', Icone: IconCheck },
+  { to: '/painel', rotulo: 'Painel de dados', Icone: IconGrafico },
+  { href: 'tel:193', rotulo: 'Fogo? Ligue 193', Icone: IconTelefone },
+];
+
+// minúsculas e sem acento, para "inicio" achar "Início"
+const simples = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+function Servico({ to, href, rotulo, Icone, quantidade }) {
+  const conteudo = (
+    <>
+      <Icone width={24} height={24} />
+      <span>{rotulo}</span>
+      {quantidade > 0 ? <span className="servico__qtd">{quantidade}</span> : <IconSeta width={18} height={18} />}
+    </>
+  );
+  return (
+    <li>
+      {href ? <a className="servico" href={href}>{conteudo}</a> : <Link className="servico" to={to}>{conteudo}</Link>}
+    </li>
+  );
+}
+
+export default function Inicio() {
+  const { usuario, pontos } = useApp();
+  const [busca, setBusca] = useState('');
+  const [pendentes, setPendentes] = useState(0);
+  const feitos = Math.min(pontos.total, pontos.meta);
+
+  useEffect(() => {
+    const { lat, lng } = usuario.localizacao || {};
+    api
+      .listarTasks({ usuarioId: usuario.id, lat, lng })
+      .then((lista) => setPendentes(lista.length))
+      .catch(() => setPendentes(0)); // sem backend de tasks, só não mostra o número
+  }, [usuario]);
+
+  const termo = simples(busca.trim());
+  const servicos = SERVICOS.filter((s) => !termo || simples(s.rotulo).includes(termo));
+  const protocolos = termo
+    ? listarProtocolos(usuario.id).filter((p) => simples(`${p.protocolo} ${p.endereco}`).includes(termo))
+    : [];
+
+  return (
+    <Screen
+      hero={
+        <>
+          <h1>Olá, {usuario.nome.split(' ')[0]}</h1>
+          <p>Sua cartela: {feitos} de {pontos.meta} pontos</p>
+          <div className="progresso" aria-hidden="true">
+            {Array.from({ length: pontos.meta }, (_, i) => (
+              <i key={i} className={i < feitos ? 'on' : ''} />
+            ))}
+          </div>
+        </>
+      }
+    >
+      <label className="busca">
+        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar serviço ou protocolo" aria-label="Buscar serviço ou protocolo" />
+        <IconBusca width={22} height={22} />
+      </label>
+
+      <ul className="servicos">
+        {servicos.map((s) => (
+          <Servico key={s.rotulo} {...s} quantidade={s.contador ? pendentes : 0} />
+        ))}
+        {protocolos.map((p) => (
+          <Servico key={p.id} to={`/protocolos/${p.id}`} rotulo={p.protocolo || `Relato ${p.id}`} Icone={IconDocumento} />
+        ))}
+      </ul>
+      {servicos.length + protocolos.length === 0 && <p className="vazio">Nada encontrado para “{busca}”.</p>}
+    </Screen>
+  );
+}

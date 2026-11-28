@@ -21,7 +21,7 @@ export default function CompletarCadastro() {
       await api.definirCpf({ usuarioId: usuario.id, cpf });
       setCpf('');
       atualizarUsuario({ cpfCadastrado: true });
-      nav('/relatar', { replace: true });
+      nav('/inicio', { replace: true });
     } catch (err) {
       setErro(err.message || 'Não foi possível salvar o CPF.');
       setEnviando(false);

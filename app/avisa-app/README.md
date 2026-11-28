@@ -11,6 +11,18 @@ cp .env.example .env
 npm run dev        # abra no celular: http://IP-DO-SEU-PC:5173
 ```
 
+## Aba "Painel" (dashboard de dados)
+
+A aba mostra o app de `dados/dashboard`, com **dados fictícios**, dentro de um quadro. Ele precisa estar rodando em outro terminal:
+
+```bash
+cd ../../dados/dashboard
+npm install
+npm run dev -- --host   # --host permite abrir pelo celular
+```
+
+Outro endereço: `VITE_DASHBOARD_URL` no `.env`.
+
 ## Como o app se adapta às ferramentas dos outros
 
 | Se o grupo decidir... | Você muda só... |
