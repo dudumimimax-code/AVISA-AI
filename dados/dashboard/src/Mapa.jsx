@@ -40,7 +40,7 @@ const LADO = {
 
 function balao(r) {
   return `<strong>${ROTULO[r.categoria]} · nível ${NIVEIS[r.nivel]}</strong><br>
-    ${r.bairro} · ${dataBR(r.data)}<br>${STATUS[r.status]}${r.resolvido_em ? ` em ${dataBR(r.resolvido_em)}` : ''}${r.protocolo ? `<br>Protocolo ${r.protocolo}` : ''}`;
+    ${r.bairro} · ${dataBR(r.data)}<br>${STATUS[r.status]}${r.resolvido_em ? ` em ${dataBR(r.resolvido_em)}` : ''}${r.protocolo ? `<br>Protocolo ${r.protocolo}` : ''}${r.foto ? `<br><a href="${encodeURI(r.foto)}" target="_blank" rel="noopener">Ver foto</a>` : ''}`;
 }
 
 export default function Mapa({ relatos, bairros, foco }) {

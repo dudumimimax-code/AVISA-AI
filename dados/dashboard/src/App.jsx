@@ -1,15 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import base from '../../base_simulada.json';
 import {
   CATEGORIAS, FILTROS_INICIAIS, NIVEIS, PERIODOS, SITUACOES, STATUS,
   fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, prever, resolvidos,
 } from './analise.js';
 import Mapa from './Mapa.jsx';
+import { buscarReais, planilhaLigada } from './reais.js';
 import Resolvidos from './Resolvidos.jsx';
 import { dataBR, pct } from './formato.js';
 import { Bairros, nomeMes } from './Graficos.jsx';
 
-const HOJE = base.gerado_para;
+// Com relatos reais, "hoje" é hoje de verdade (a base fictícia termina em gerado_para).
+const HOJE_REAL = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); // Brasília
+const HOJE = planilhaLigada() && HOJE_REAL > base.gerado_para ? HOJE_REAL : base.gerado_para;
+const ORIGENS = [['todos', 'Reais + fictícios'], ['reais', 'Só reais'], ['ficticios', 'Só fictícios']];
 const CAT = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c]));
 const RISCO = { alto: ['▲', 'Alto'], medio: ['◆', 'Médio'], baixo: ['●', 'Baixo'] };
 const decimal = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -58,13 +62,33 @@ export default function App() {
   const [foco, setFoco] = useState(null);
   const [todaFila, setTodaFila] = useState(false);
   const mudar = (campo) => (valor) => { setFiltros((f) => ({ ...f, [campo]: valor })); setFoco(null); };
+  const [reais, setReais] = useState([]);
+  const [estadoReais, setEstadoReais] = useState(planilhaLigada() ? 'carregando' : 'desligada');
+  const [origem, setOrigem] = useState('todos');
 
-  const recorte = useMemo(() => filtrarRecorte(base.relatos, filtros, HOJE), [filtros]);
-  const relatos = useMemo(() => filtrar(base.relatos, filtros, HOJE), [filtros]);
+  useEffect(() => {
+    if (!planilhaLigada()) return undefined;
+    let vivo = true;
+    const carregar = () => buscarReais(base.bairros)
+      .then((lista) => { if (vivo) { setReais(lista); setEstadoReais('ok'); } })
+      .catch(() => { if (vivo) setEstadoReais('erro'); });
+    carregar();
+    const relogio = setInterval(carregar, 60000); // relato novo aparece em até 1 minuto
+    return () => { vivo = false; clearInterval(relogio); };
+  }, []);
+
+  const todos = useMemo(() => {
+    if (origem === 'reais') return reais;
+    if (origem === 'ficticios') return base.relatos;
+    return [...reais, ...base.relatos];
+  }, [reais, origem]);
+
+  const recorte = useMemo(() => filtrarRecorte(todos, filtros, HOJE), [todos, filtros]);
+  const relatos = useMemo(() => filtrar(todos, filtros, HOJE), [todos, filtros]);
   // O gráfico de bairros ignora o filtro de bairro, para dar para comparar e trocar.
   const bairros = useMemo(
-    () => porBairro(filtrar(base.relatos, { ...filtros, bairro: '' }, HOJE), base.bairros),
-    [filtros],
+    () => porBairro(filtrar(todos, { ...filtros, bairro: '' }, HOJE), base.bairros),
+    [todos, filtros],
   );
   const kpi = indicadores(recorte);
   const pendentes = fila(recorte, HOJE);
@@ -79,12 +103,18 @@ export default function App() {
           <p className="marca">AVISA.AÍ</p>
           <h1>Painel da Secretaria · Cotia/SP</h1>
         </div>
-        <p className="ficticio"><strong>Dados fictícios</strong> Demonstração. Atualizado em {dataBR(HOJE)}.</p>
+        <p className="ficticio">
+          {estadoReais === 'desligada' && <><strong>Dados fictícios</strong> Demonstração. Atualizado em {dataBR(HOJE)}.</>}
+          {estadoReais === 'carregando' && <><strong>Carregando relatos reais…</strong> Base fictícia já aparece.</>}
+          {estadoReais === 'ok' && <><strong>{reais.length} relatos reais</strong> + base fictícia de demonstração. Atualiza a cada minuto.</>}
+          {estadoReais === 'erro' && <><strong>Planilha fora do ar</strong> Mostrando só a base fictícia.</>}
+        </p>
       </header>
 
       <main>
         <aside className="cartao lateral" aria-label="Filtros">
           <h2>Filtros</h2>
+          {planilhaLigada() && <Filtro rotulo="Origem dos dados" valor={origem} aoMudar={(v) => { setOrigem(v); setFoco(null); }} opcoes={ORIGENS} />}
           <Filtro rotulo="Período" valor={filtros.periodo} aoMudar={mudar('periodo')} opcoes={Object.entries(PERIODOS).reverse()} />
           <Filtro rotulo="Bairro" valor={filtros.bairro} aoMudar={mudar('bairro')} todos="Todos" opcoes={base.bairros.map((b) => [b.nome, b.nome]).sort()} />
           <Filtro rotulo="Situação (mapa e bairros)" valor={filtros.situacao} aoMudar={mudar('situacao')} opcoes={Object.entries(SITUACOES).map(([id, s]) => [id, s.rotulo])} />
@@ -134,7 +164,10 @@ export default function App() {
                         <td>{r.bairro}</td>
                         <td>{STATUS[r.status]}</td>
                         <td className="num">{r.dias}</td>
-                        <td><button type="button" className="botao botao--mini" onClick={() => setFoco(r)}>Ver no mapa</button></td>
+                        <td>
+                          <button type="button" className="botao botao--mini" onClick={() => setFoco(r)}>Ver no mapa</button>
+                          {r.foto && <> <a className="botao botao--mini" href={r.foto} target="_blank" rel="noopener noreferrer">Foto</a></>}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
