@@ -56,9 +56,11 @@ class ClassificadorFalso:
     def __init__(self, resposta: ClassificacaoIA | Exception | None = None):
         self.resposta = resposta or classificacao()
         self.chamadas = 0
+        self.ultimas_imagens: list[str] = []
 
-    def classificar(self, imagem_b64, categoria_informada):
+    def classificar(self, imagens_b64, categoria_informada):
         self.chamadas += 1
+        self.ultimas_imagens = [imagens_b64] if isinstance(imagens_b64, str) else list(imagens_b64)
         if isinstance(self.resposta, Exception):
             raise self.resposta
         return self.resposta

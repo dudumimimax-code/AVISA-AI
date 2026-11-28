@@ -112,7 +112,7 @@ def main(pasta: Path, classificador: Classificador | None = None) -> dict:
             ignoradas.setdefault(str(caminho.parent.relative_to(pasta)), str(e))
             continue
         try:
-            ia = classificador.classificar(imagem.para_base64_jpeg(imagem.abrir(caminho.read_bytes()).imagem), caso.informada)
+            ia = classificador.classificar([imagem.para_base64_jpeg(imagem.abrir(caminho.read_bytes()).imagem)], caso.informada)
         except ErroIA as e:
             erros.append(f"{caminho.name}: {e}")
             continue

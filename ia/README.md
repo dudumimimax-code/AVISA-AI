@@ -1,9 +1,9 @@
 # IA do AVISA.AÍ · visão computacional
 
-Recebe a foto de um relato e devolve se ela vira relato confirmado, task para os vizinhos ou se é rejeitada. Junta duas camadas:
+Recebe as fotos de um relato (de 1 a 5 do mesmo problema) e devolve se ela vira relato confirmado, task para os vizinhos ou se é rejeitada. Junta duas camadas:
 
-1. **Antifraude local, sem IA e sem custo:** foto repetida (hash perceptual, pega a mesma foto mesmo redimensionada), GPS da foto longe do local informado (mais de 500 m), foto com mais de 7 dias, foto sem metadados (sinal de print ou imagem da internet).
-2. **Visão computacional com o Claude** (`claude-opus-5-5`): categoria, se bate com a escolhida pelo morador, veracidade (real / suspeita / falsa), nível de gravidade I/II/III, confiança e justificativa curta.
+1. **Antifraude local, sem IA e sem custo:** foto repetida (hash perceptual, pega a mesma foto mesmo redimensionada), GPS da foto longe do local informado (mais de 500 m), foto com mais de 7 dias, foto sem metadados (sinal de print ou imagem da internet). Com várias fotos, também confere se foram tiradas com até 15 min e 50 m de diferença entre si e se nenhuma é cópia de outra.
+2. **Visão computacional com o Claude** (`claude-opus-5-5`), com todas as fotos numa chamada só: categoria, se bate com a escolhida pelo morador, veracidade (real / suspeita / falsa), nível de gravidade I/II/III, confiança e justificativa curta.
 
 ## Como rodar
 
@@ -27,10 +27,13 @@ Sem a chave, a API funciona do mesmo jeito: o antifraude roda e todo relato vai 
 
 | Campo | Obrigatório | Exemplo |
 | --- | --- | --- |
-| `foto` | sim | arquivo JPEG/PNG, até 15 MB |
+| `fotos` | sim | de 1 a 5 arquivos JPEG/PNG, até 15 MB cada, repetindo o campo `fotos` |
+| `foto` | não | formato antigo, uma foto só; continua aceito |
 | `categoria` | sim | `buraco`, `descarte_irregular`, `esgoto` ou `desmatamento` |
 | `lat`, `lon` | não | `-23.6038`, `-46.9190` (localização do celular) |
 | `id_relato` | não | id do relato no app; sem ele, um id é gerado |
+
+Ordem pedida ao morador: foto 1 de longe (mostra o local), foto 2 de perto (o detalhe), foto 3 com algo que dá escala (pé, pneu, garrafa). As fotos 4 e 5 são outros ângulos, opcionais. A foto com escala é o que mais ajuda a IA a acertar o nível.
 
 Resposta:
 
@@ -45,21 +48,28 @@ Resposta:
     "confianca": 0.92,
     "nivel": "II",
     "justificativa": "Buraco largo no meio da faixa, obriga os carros a desviar.",
-    "sinais_de_fraude": []
+    "sinais_de_fraude": [],
+    "fotos_mesmo_local": true,
+    "foto_principal": 2,
+    "fotos_falsas": []
   },
-  "antifraude": { "hash_imagem": "2cedc4e76f6eead5", "duplicada_de": null, "tem_exif": true,
+  "antifraude": { "hash_imagem": "2cedc4e76f6eead5", "hashes": ["2cedc4e76f6eead5", "..."],
+                  "duplicada_de": null, "tem_exif": true,
                   "data_foto": "2026-11-28T14:02:11", "distancia_m": 12, "alertas": [] },
+  "num_fotos": 3,
   "erro_ia": null
 }
 ```
+
+`foto_principal` (contando a partir de 1) é a foto que o app deve mostrar no mapa e mandar para a prefeitura.
 
 `decisao` é o que o app usa:
 
 | Valor | Quando | O que o app faz |
 | --- | --- | --- |
 | `confirmado_ia` | foto real, categoria confere, confiança de 80% ou mais, nenhum alerta | gera protocolo e ponto no mapa de calor |
-| `precisa_vizinhos` | confiança baixa, foto suspeita, categoria diferente, alerta de antifraude ou IA fora do ar | cria task para vizinhos confirmarem com nova foto |
-| `rejeitado` | foto repetida, falsa ou fora do tema (com 70% ou mais de confiança) | avisa o morador e não dá pontos |
+| `precisa_vizinhos` | confiança baixa, foto suspeita, uma das fotos parece falsa, categoria diferente, alerta de antifraude ou IA fora do ar | cria task para vizinhos confirmarem com nova foto |
+| `rejeitado` | alguma foto repetida de outro relato; fotos falsas, fora do tema ou de lugares diferentes (com 70% ou mais de confiança) | avisa o morador e não dá pontos |
 
 Os limiares mudam por variável de ambiente: `AVISA_IA_LIMIAR_CONFIRMAR` (padrão 0.8) e `AVISA_IA_LIMIAR_REJEITAR` (padrão 0.7).
 
