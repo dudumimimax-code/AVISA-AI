@@ -35,7 +35,8 @@ export function normalizarNivel(v) {
 
 export function normalizarStatus(v) {
   const s = String(v || '').toLowerCase().trim();
-  if (['confirmado', 'validado', 'aprovado'].includes(s)) return 'confirmado';
+  // confirmado_ia / precisa_vizinhos: campo `decisao` da API da IA
+  if (['confirmado', 'confirmado_ia', 'validado', 'aprovado'].includes(s)) return 'confirmado';
   if (['rejeitado', 'recusado', 'falso', 'invalido', 'inválido'].includes(s)) return 'rejeitado';
   if (['analisando', 'em_analise', 'processando'].includes(s)) return 'analisando';
   return 'aguardando_confirmacao';
@@ -43,13 +44,18 @@ export function normalizarStatus(v) {
 
 export function normalizarRelato(raw) {
   const r = unwrap(raw) || {};
-  const veracidade = pick(r, 'veracidade', 'confianca', 'confidence', 'score');
+  // A API da IA devolve a análise dentro de `ia` e a veracidade como texto (real/suspeita/falsa);
+  // o número de 0 a 1 que o app mostra é `ia.confianca`.
+  const ia = r.ia && typeof r.ia === 'object' ? r.ia : {};
+  const veracidade = [pick(r, 'veracidade', 'confianca', 'confidence', 'score'), pick(ia, 'confianca')].find(
+    (v) => typeof v === 'number'
+  );
   return {
-    id: String(pick(r, 'id', 'relato_id', '_id') ?? ''),
-    categoria: normalizarCategoria(pick(r, 'categoria', 'category', 'tipo')),
-    nivel: normalizarNivel(pick(r, 'nivel', 'gravidade', 'level', 'severity')),
+    id: String(pick(r, 'id', 'relato_id', 'id_relato', '_id') ?? ''),
+    categoria: normalizarCategoria(pick(r, 'categoria', 'category', 'tipo') ?? pick(ia, 'categoria')),
+    nivel: normalizarNivel(pick(r, 'nivel', 'gravidade', 'level', 'severity') ?? pick(ia, 'nivel')),
     veracidade: typeof veracidade === 'number' ? (veracidade > 1 ? veracidade / 100 : veracidade) : null,
-    status: normalizarStatus(pick(r, 'status', 'situacao')),
+    status: normalizarStatus(pick(r, 'status', 'situacao', 'decisao')),
     protocolo: pick(r, 'protocolo', 'protocol', 'numero_protocolo') ?? null,
     confirmacoes: Number(pick(r, 'confirmacoes', 'confirmations', 'total_confirmacoes') ?? 0),
     confirmacoesNecessarias: Number(

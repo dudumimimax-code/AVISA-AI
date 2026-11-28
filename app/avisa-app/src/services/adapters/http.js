@@ -67,10 +67,22 @@ export const http = {
     form.append('foto', foto);
     form.append('categoria', API_CATEGORIA_IDS[categoria] || categoria);
     if (localizacao?.lat != null) form.append('lat', localizacao.lat);
-    if (localizacao?.lng != null) form.append('lng', localizacao.lng);
+    if (localizacao?.lng != null) {
+      form.append('lng', localizacao.lng);
+      form.append('lon', localizacao.lng); // nome que a IA lê
+    }
     if (localizacao?.cep) form.append('cep', localizacao.cep);
+    // A IA não cria id; o app gera um para o relato e para o registro antifraude de fotos repetidas.
+    // (sem crypto.randomUUID: ele não existe no celular abrindo o app por http://IP:5173)
+    const idRelato = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    form.append('id_relato', idRelato);
     const relato = normalizarRelato(await request(ENDPOINTS.criarRelato, { body: form }));
-    return { ...relato, fotoUrl: relato.fotoUrl || URL.createObjectURL(foto) };
+    return {
+      ...relato,
+      id: relato.id || idRelato,
+      categoria: relato.categoria || categoria, // IA disse "outro": mostra a que o morador escolheu
+      fotoUrl: relato.fotoUrl || URL.createObjectURL(foto),
+    };
   },
 
   async listarTasks({ lat, lng }) {

@@ -32,7 +32,7 @@ export const CATEGORIAS = [
 // app -> backend (envio). Ex.: descarte: 'descarte_irregular'
 export const API_CATEGORIA_IDS = {
   buraco: 'buraco',
-  descarte: 'descarte',
+  descarte: 'descarte_irregular', // id usado pela IA (ia/avisa_ia/schema.py)
   esgoto: 'esgoto',
   desmatamento: 'desmatamento',
 };
@@ -49,7 +49,9 @@ export const ENDPOINTS = {
   entrar: { method: 'POST', path: () => '/auth/login' },
   loginGoogle: { method: 'POST', path: () => '/auth/google' },
   definirCpf: { method: 'POST', path: () => '/usuarios/me/cpf' }, // quem entrou com Google completa o CPF
-  criarRelato: { method: 'POST', path: () => '/relatos' },
+  // Enquanto não existe backend, o relato vai direto para a API da IA (ia/README.md).
+  // Quando o backend existir, volte para '/relatos' e ele repassa a foto à IA.
+  criarRelato: { method: 'POST', path: () => '/analisar' },
   listarTasks: { method: 'GET', path: () => '/tasks' },
   confirmarRelato: { method: 'POST', path: (id) => `/relatos/${id}/confirmacoes` },
   obterPontos: { method: 'GET', path: () => '/pontos/me' }, // quem é o usuário vem do token, não da URL
