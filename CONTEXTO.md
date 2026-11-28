@@ -137,7 +137,7 @@ npm run dev
 - Câmera ao vivo no app, sem galeria, para impedir upload de foto pronta (mudar `PhotoCapture.jsx`, combinar com o Felipe).
 - Queimada ativa: o app deveria mostrar "Ligue 193" na hora.
 - Acrescentar "imagem gerada por IA" ao prompt se a avaliação mostrar que a IA deixa passar.
-- O README do app cita um `.env.example` que não existe no repositório.
+- Backend de login, tasks e pontos ainda não existe. O que ele precisa entregar está em `app/avisa-app/docs/` (`CONTRATO_AUTH.md` e `CONTRATO_API.md`); até lá o app roda com `VITE_API_MODE=hibrido`.
 - Perguntas do roadmap: quem paga a cesta básica, quantas confirmações validam um relato, quem faz a base simulada.
 
 ## Links

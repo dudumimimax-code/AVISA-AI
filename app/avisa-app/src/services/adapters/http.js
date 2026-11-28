@@ -31,6 +31,8 @@ async function request(endpoint, { arg, query, body, publico = false } = {}) {
   } catch {
     throw new ApiError('Sem conexão com o servidor', 0);
   }
+  // o proxy do Vite marca assim quando o backend está desligado (vite.config.js)
+  if (res.headers.get('x-avisa-sem-backend')) throw new ApiError('Sem conexão com o servidor', 0);
   if (!res.ok) {
     let detalhe = '';
     try {
@@ -69,7 +71,9 @@ export const http = {
     if (localizacao?.lat != null) form.append('lat', localizacao.lat);
     if (localizacao?.lng != null) {
       form.append('lng', localizacao.lng);
-      form.append('lon', localizacao.lng); // nome que a IA lê
+      // `lon` é o nome que a IA lê. Posição 'aproximada' (CEP não localizado = centro de Cotia)
+      // não vai: a IA compararia com o GPS da foto e acusaria distância que não existe.
+      if (localizacao.origem !== 'aproximada') form.append('lon', localizacao.lng);
     }
     if (localizacao?.cep) form.append('cep', localizacao.cep);
     // A IA não cria id; o app gera um para o relato e para o registro antifraude de fotos repetidas.
@@ -89,12 +93,20 @@ export const http = {
     return normalizarLista(await request(ENDPOINTS.listarTasks, { query: { lat, lng } }));
   },
 
+  async listarResolvidos({ lat, lng }) {
+    const lista = normalizarLista(
+      await request(ENDPOINTS.listarResolvidos, { query: { status: 'resolvido', lat, lng } })
+    );
+    // se o backend ignorar o filtro, relato pendente não aparece como resolvido
+    return lista.filter((r) => r.status === 'resolvido');
+  },
+
   async confirmarRelato({ relatoId, foto }) {
     const form = new FormData();
     form.append('foto', foto);
     const raw = await request(ENDPOINTS.confirmarRelato, { arg: relatoId, body: form });
     const relato = normalizarRelato(raw.relato || raw);
-    const pontos = raw.pontos != null ? normalizarPontos(raw.pontos) : await this.obterPontos();
+    const pontos = raw.pontos != null ? normalizarPontos(raw.pontos) : null; // null: a fachada busca
     return { relato, pontos };
   },
 

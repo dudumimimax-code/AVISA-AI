@@ -7,7 +7,9 @@ import { CATEGORIAS, CONFIG } from '../config';
 const MENSAGENS = {
   aguardando_confirmacao: (r) =>
     `Seu relato foi aceito. Agora vizinhos vão confirmar (${r.confirmacoes}/${r.confirmacoesNecessarias}) e só depois ele segue para a prefeitura.`,
-  confirmado: () => 'Relato confirmado pela comunidade e enviado à prefeitura.',
+  // Esta tela aparece logo após o envio: um relato já confirmado aqui foi aprovado pela IA, não pelos vizinhos.
+  confirmado: () => 'A IA confirmou seu relato. Ele não precisa da confirmação dos vizinhos.',
+  resolvido: () => 'Esse problema já foi resolvido.',
   analisando: () => 'A IA ainda está analisando. Volte em instantes.',
   rejeitado: (r) => r.motivo || 'A IA não conseguiu identificar o problema na foto. Tente fotografar mais de perto.',
 };

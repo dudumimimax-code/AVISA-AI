@@ -46,7 +46,7 @@ h1 { font-size: 28px; line-height: 1.15; font-weight: 800; }
 .btn {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; padding: 14px 18px;
   border: 3px solid var(--asfalto); border-radius: var(--raio); font-weight: 800; font-size: 19px; text-decoration: none; cursor: pointer;
-  background: var(--branco);
+  background: var(--branco); color: var(--asfalto);
 }
 .btn--primary { background: var(--sinal); }
 .btn--primary:active:not(:disabled) { background: var(--sinal-escuro); }
@@ -105,6 +105,14 @@ h1 { font-size: 28px; line-height: 1.15; font-weight: 800; }
 .task__info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .task__info h2 { font-size: 20px; }
 .vazio { display: flex; flex-direction: column; gap: 16px; padding: 24px 0; color: #3d464e; }
+
+/* Resolvidos */
+.task__icon--resolvido { background: var(--verde); color: var(--branco); }
+.selo { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--verde); color: var(--branco); font-size: 15px; font-weight: 700; }
+.task__fotos { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.task__fotos figure { margin: 0; }
+.task__fotos img { display: block; width: 100%; height: 110px; object-fit: cover; border-radius: 10px; }
+.aviso { padding: 10px 14px; border: 2px dashed var(--asfalto); border-radius: 10px; font-size: 15px; }
 
 /* Cartela de carimbos */
 .stamps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 8px 0; }

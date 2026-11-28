@@ -24,7 +24,9 @@
  * @property {'buraco'|'descarte'|'esgoto'|'desmatamento'} categoria
  * @property {1|2|3|null} nivel
  * @property {number|null} veracidade  0 a 1
- * @property {'analisando'|'aguardando_confirmacao'|'confirmado'|'rejeitado'} status
+ * @property {'analisando'|'aguardando_confirmacao'|'confirmado'|'rejeitado'|'resolvido'} status
+ * @property {string|null} resolvidoEm    (data ISO, só em resolvidos)
+ * @property {string|null} fotoDepoisUrl  (foto do local consertado, opcional)
  * @property {string|null} protocolo
  * @property {number} confirmacoes
  * @property {number} confirmacoesNecessarias
@@ -45,7 +47,8 @@
  *   definirCpf({ cpf })                                      -> { cpfCadastrado: true }
  *   criarRelato({ foto: File, categoria, localizacao })      -> Relato
  *   listarTasks({ lat, lng })                                -> Relato[]
- *   confirmarRelato({ relatoId, foto: File })                -> { relato: Relato, pontos: Pontos }
+ *   listarResolvidos({ lat, lng })                           -> Relato[] (status 'resolvido')
+ *   confirmarRelato({ relatoId, foto: File })                -> { relato: Relato, pontos: Pontos|null }
  *   obterPontos()                                            -> Pontos
  *
  * Quem é o usuário vem sempre do token (Authorization: Bearer), nunca de um id enviado pelo app.
