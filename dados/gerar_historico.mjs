@@ -1,4 +1,4 @@
-// Gera o HISTÓRICO SIMULADO de agravamento usado para treinar o modelo preditivo. Nada aqui é dado real.
+﻿// Gera o HISTÓRICO SIMULADO de agravamento usado para treinar o modelo preditivo. Nada aqui é dado real.
 // Rodar:  node dados/gerar_historico.mjs   (ou `npm run gerar:historico` em dados/dashboard)
 //
 // São 3 anos de relatos ANTERIORES à base do painel (dez/2022 a nov/2025). Para cada relato, sabemos:
@@ -15,7 +15,7 @@ import { COVARIAVEIS, chuva30Mensal, contarReincidencia, vetor } from './modelo/
 const SEMENTE = 4242;
 const INICIO = '2022-12-01';
 const FIM = '2025-11-30';
-const TOTAL = 2000;
+const TOTAL = 3000;
 
 // Efeitos "verdadeiros" escondidos na simulação, na ordem de COVARIAVEIS.
 // O treino não os conhece: se o Cox estiver certo, ele deve redescobri-los (ver o teste cox.test.js).
@@ -23,10 +23,10 @@ const BETA_VERDADEIRO = [0.45, 0.9, 0.35, 0.4];
 
 // Tempo até agravar: Weibull por categoria (escala em dias; forma > 1 = o risco cresce com o tempo).
 const WEIBULL = {
-  buraco: { escala: 420, forma: 1.15 },
-  descarte_irregular: { escala: 520, forma: 1.1 },
-  esgoto: { escala: 600, forma: 1.2 },
-  desmatamento: { escala: 700, forma: 1.1 },
+  buraco: { escala: 950, forma: 1.15 },
+  descarte_irregular: { escala: 1200, forma: 1.1 },
+  esgoto: { escala: 1350, forma: 1.2 },
+  desmatamento: { escala: 1600, forma: 1.1 },
 };
 // Quanto a prefeitura demora para consertar (média em dias, por nível); parte nunca é consertada.
 const CONSERTO_MEDIA = { 1: 160, 2: 110, 3: 60 };
