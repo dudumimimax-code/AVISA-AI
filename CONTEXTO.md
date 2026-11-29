@@ -1,12 +1,25 @@
 # Contexto do projeto · AVISA.AÍ
 
-Resumo para retomar o trabalho em outro chat ou computador. Estado em 28/11/2026, noite, tudo na `main`.
+Resumo para retomar o trabalho em outro chat ou computador. Estado em 28/11/2026, fim da noite, tudo na `main`.
 
 ## O projeto em uma frase
 
 App do Hackathon FATEC Cotia (*Cotia Inteligente*): o cidadão fotografa um problema urbano, a IA valida as fotos, os vizinhos confirmam o que a IA deixou em dúvida e a prefeitura vê tudo num painel com mapa. Detalhes em [README.md](README.md) e [docs/roadmap.md](docs/roadmap.md).
 
 Categorias: `buraco`, `descarte_irregular`, `esgoto`, `desmatamento` (queimada de vegetação entra aqui; lixo queimado é descarte). Níveis: I (leve), II (médio), III (urgente).
+
+## Onde paramos
+
+O piloto está bom para o pitch. Falta:
+
+1. **Reiniciar o `iniciar-celular.mjs`** para a IA usar o prompt novo (buraco e esgoto mais rígidos).
+2. **Testar no celular** o pop-up "você não está no local" (testado só no PC, com GPS simulado).
+3. Testar o prompt novo com fotos reais pelo app: ele **ainda não foi medido**.
+
+## Regras do grupo para a IA que ajuda no projeto
+
+- **Testes do modelo sem custo:** não rodar `ia/avaliar.py` nem fazer request pago na API sem o Carlos pedir. Usar `pytest` (offline). Medir o acerto real do prompt exige a API: explicar isso e deixar o Carlos decidir.
+- Não usar marcas reais de parceiros sem acordo.
 
 ## Quem faz o quê
 
@@ -31,9 +44,16 @@ node "C:\Users\dudu\Desktop\AVISA AI\AVISA-AI\iniciar-celular.mjs"
 - Sobe a IA (porta 8000), o app (5173), o painel (5180, servido em `/painel/` no mesmo endereço) e o túnel, e mostra o link `https://...trycloudflare.com/?chave=...`. Abrir esse link **inteiro** no celular (ou QR code).
 - O link e a chave mudam a cada execução. Fechar sempre com `Ctrl+C` (fechar no X deixa processos presos nas portas; o script avisa e mostra o comando para liberar).
 - `node iniciar-celular.mjs --sem-tunel` roda só no PC.
+- A IA não recarrega sozinha: mudou o código ou o prompt em `ia/`, reiniciar.
 - Chaves ficam em arquivos fora do Git: `ia/.env` (URL `/exec` da planilha + `CHAVE_GRAVACAO`) e `dados/dashboard/.env` (URL + `CHAVE_LEITURA`). Modelos em `*.env.example`. O `app/avisa-app/.env` usa `VITE_API_MODE=hibrido` (só o relato vai para a IA de verdade; o resto é mock).
 - Credencial do Claude: login da CLI `ant` (`ant auth login`) ou `ANTHROPIC_API_KEY`. Modelo do piloto: `claude-sonnet-5-5`.
 - No PowerShell deste PC, `npm` dá erro de política de scripts; usar `npm.cmd` ou o Git Bash.
+
+### Por que não o GitHub Pages (avaliado em 28/11)
+
+- Só as telas com dados de exemplo: fácil (o workflow `.github/workflows/pages.yml` já existe, não testado). Serviria de vitrine com link fixo.
+- Com IA, Tasks e fotos reais: trabalho considerável. O Pages não roda a IA (precisaria hospedar, com chave de API paga), as Tasks dependem de `vite.planilha.js` (servidor local), as fotos ficam no disco do PC, e o painel publicado levaria a chave de leitura da planilha, que ficaria pública.
+- Link fixo com tudo real: túnel nomeado do Cloudflare com domínio próprio (pago), com o PC ligado.
 
 ## Como a IA decide (`ia/`)
 
@@ -42,7 +62,19 @@ Antifraude local + Claude com todas as fotos numa chamada. `decisao`:
 - `precisa_vizinhos`: dúvida ou alerta (ex.: foto sem metadados). Vira task para os vizinhos.
 - `rejeitado`: foto falsa, fora do tema, repetida, fotos de lugares diferentes **ou local fora de Cotia** (limite do IBGE em `avisa_ia/cotia_limite.geojson`; recusa sem chamar o Claude; `AVISA_SO_COTIA=0` desliga).
 
+Critérios contra relato falso (prompt em `avisa_ia/classificador.py`, espelhados no guia do app em `config.js`):
+- **Buraco:** falha com profundidade **e** no caminho de carros ou pessoas. Não valem rachadura, remendo, tampa de bueiro, quintal, gramado ou obra sinalizada.
+- **Esgoto:** precisa de sinal de esgoto (água escura, espuma, dejetos) em vala, córrego, cano ou bueiro. Não valem chuva, água limpa (inclusive vazamento), córrego limpo ou cano seco.
+- Se a foto não deixa decidir, vai para os vizinhos.
+
 A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locais/fotos/`, servida em `/fotos/{id}.jpg`. Testes: 72 passando (`.venv\Scripts\python -m pytest`).
+
+### Última avaliação (Sonnet, `fotos_teste`, 28/11, **antes** dos critérios novos)
+
+- Categoria: 42/44. Morador errou a categoria: percebeu 8/8, acertou 7/8.
+- Nível: 15/27 exato, 25/27 com erro de até 1 (desmatamento 0/4 exato, ponto fraco).
+- As 3 recusadas como falsas parecem erro do gabarito: foto de agência com crédito (repetida em 2 pastas) e `buraco_02` (rua que parece ser do México). Revisar.
+- "Treinar" aqui é avaliar e ajustar o prompt; não há treinamento de modelo.
 
 ## App do cidadão (`app/avisa-app`)
 
@@ -50,8 +82,10 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 - **Menu:** Início · Blog · Relatar · Tasks · Pontos · Painel.
 - **Início:** cartão da cesta básica ("Faltam N ações") com botão para Relatar.
 - **Relatar:** passo 1 categoria + carrossel de avisos (onde você está pelo GPS, o que acontece depois, ponto); passo 2 guia "O que a IA aceita" + 3 a 5 fotos; passo 3 revisão e envio. Local pelo **GPS do celular** na hora (o Android tira o GPS das fotos). Fora de Cotia, o envio é bloqueado. Rascunho no IndexedDB (não perde fotos se a página recarregar).
+- **Câmera:** abre direto no celular, sem galeria (testado pelo grupo).
 - **Tasks:** só relatos reais `precisa_vizinhos`, lidos da planilha pelo servidor do app (`vite.planilha.js`, chave de leitura fica no PC). "Ver relato" → descrição da IA, como chegar (Google Maps a pé), progresso de **10 vizinhos**, confirmar com foto.
-- **Pontos:** como ganhar, cesta e recompensas de parceiros com nomes **genéricos** (Pizzaria/Atacado/Mercado Parceiro). Não usar marcas reais sem acordo.
+- **Fora do local:** a mais de 150 m do problema, um pop-up (`components/AvisoLocal.jsx`) avisa e oferece a rota, sem abrir a câmera. A margem do GPS conta até 100 m a favor. `VITE_RAIO_CONFIRMACAO` muda o raio. Para demonstrar a confirmação no pitch, é preciso estar perto do ponto ou aumentar o raio.
+- **Pontos:** como ganhar, cesta e recompensas de parceiros com nomes **genéricos** (Pizzaria/Atacado/Mercado Parceiro).
 - **Blog:** notícias reais da Prefeitura (27/11, com link), fotos de Cotia do Wikimedia Commons com crédito, patrocinados fictícios, relatório de IA com números da base simulada.
 
 ## Painel da secretaria (`dados/dashboard`)
@@ -63,14 +97,12 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 - "Últimos relatos recebidos" (reais) em tabela, antes de "Relatos por bairro".
 - Base fictícia (`node dados/gerar_base.mjs`): 151 relatos, 40 em aberto, um foco por categoria (buraco Caucaia do Alto, descarte Parque Miguel Mirizola, esgoto Jardim Sandra, desmatamento mata perto da Ressaca), fotos de exemplo em `public/fotos` (créditos em `creditos.json`). Testes: 17 passando (`npm.cmd test`).
 
-## Em aberto
+## Para depois
 
-- Confirmações dos vizinhos contam só no aparelho; falta a API e o `Code.gs` gravarem na planilha.
-- Parte preditiva do painel (João Marcos): ideias levantadas, nada feito.
+- Confirmações dos vizinhos contam só no aparelho (suficiente para o piloto); falta a API e o `Code.gs` gravarem na planilha.
+- Parte preditiva do painel (João Marcos): ideias levantadas, nada feito. Não é prioridade agora.
 - Fotos novas do Commons não entraram em `ia/fotos_teste` (níveis precisam de revisão do grupo).
-- Protocolo dos relatos reais é longo e empurra a tabela do painel.
-- Workflow do GitHub Pages não foi testado com estas mudanças (o piloto usa o túnel).
-- Avaliar o Sonnet com `avaliar.py`; câmera ao vivo sem galeria.
+- Encurtar o protocolo dos relatos reais (ex.: `AVS-2026-MX13ONTRVDPG0D`), que empurra a tabela do painel. Só visual.
 
 ## Links
 

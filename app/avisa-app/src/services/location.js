@@ -1,5 +1,6 @@
 // Captura de localização ISOLADA. A ideia "GPS da foto em vez de CEP" (em votação)
 // vira só uma nova estratégia aqui; nenhuma tela muda.
+import { useEffect, useState } from 'react';
 import { CONFIG } from '../config';
 
 const limparCep = (cep) => String(cep || '').replace(/\D/g, '');
@@ -60,6 +61,44 @@ export async function localAtual() {
     /* sem endereço por extenso: tudo bem */
   }
   return local;
+}
+
+// Distância em metros entre dois pontos (fórmula de haversine).
+export function metrosEntre(lat1, lng1, lat2, lng2) {
+  const rad = (g) => (g * Math.PI) / 180;
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(a));
+}
+
+// A margem de erro do GPS conta a favor da pessoa, mas só até 100 m (sinal muito ruim não libera de longe).
+export function foraDoLocal(posicao, ponto) {
+  const folga = Math.min(posicao.precisao_m || 0, 100);
+  return metrosEntre(posicao.lat, posicao.lng, ponto.lat, ponto.lng) - folga > CONFIG.RAIO_CONFIRMACAO_M;
+}
+
+// Acompanha onde a pessoa está enquanto a tela estiver aberta.
+export function useMinhaPosicao() {
+  const [estado, setEstado] = useState({ posicao: null, erro: null });
+  const [tentativa, setTentativa] = useState(0);
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setEstado({ posicao: null, erro: 'Este aparelho não informa a localização.' });
+      return undefined;
+    }
+    const id = navigator.geolocation.watchPosition(
+      ({ coords }) => setEstado({ posicao: { lat: coords.latitude, lng: coords.longitude, precisao_m: Math.round(coords.accuracy) }, erro: null }),
+      (e) => setEstado((antes) => ({ ...antes, erro: e.code === 1 ? 'Sem permissão para usar a localização.' : 'Não deu para achar sua localização.' })),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, [tentativa]);
+  return {
+    ...estado,
+    tentarDeNovo: () => {
+      setEstado({ posicao: null, erro: null });
+      setTentativa((n) => n + 1);
+    },
+  };
 }
 
 const ESTRATEGIAS ={ cep: porCep, gps: porGps };

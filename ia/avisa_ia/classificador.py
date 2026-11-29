@@ -40,14 +40,36 @@ vazia se nenhuma.
 alguma for falsa ou duvidosa; real se todas forem reais.
 
 Categorias:
-- buraco: buraco, cratera ou afundamento em rua, calçada ou estrada.
+- buraco: buraco, cratera ou afundamento na pista de carros ou no caminho de \
+pedestres (rua, calçada, estrada, passagem pública), atrapalhando quem passa.
 - descarte_irregular: lixo, entulho, móveis ou restos de obra jogados em local \
 indevido (terreno, calçada, beira de rio, rua).
-- esgoto: esgoto a céu aberto, vazamento de esgoto, bueiro transbordando, \
-água escura ou espuma escorrendo.
+- esgoto: problema de saneamento com esgoto à vista: esgoto a céu aberto \
+(vala ou córrego recebendo esgoto), cano ou tubulação de esgoto estourada ou \
+vazando, bueiro ou poço de visita transbordando esgoto.
 - desmatamento: árvores cortadas ou queimadas, área de mata derrubada, \
 queimada em vegetação (mato, árvores, pasto).
 - outro: a foto não mostra nenhuma das categorias acima.
+
+Antes de aceitar buraco ou esgoto, procure a evidência na própria foto. Não \
+aceite só porque o morador disse: há quem tente ganhar pontos com qualquer \
+foto.
+- buraco só vale com as duas coisas: uma falha com profundidade no piso, e ela \
+estar onde carros ou pessoas passam. São outro: rachadura, desgaste, remendo, \
+tampa de bueiro no lugar, lombada, sombra ou mancha no asfalto; buraco em \
+quintal, terreno particular, gramado ou canteiro fora da passagem; vala de obra \
+isolada e sinalizada.
+- esgoto só vale com sinal de esgoto: água escura, acinzentada ou com espuma, \
+dejetos ou lodo, saindo de cano, bueiro ou vala, ou correndo em vala ou \
+córrego. São outro: córrego ou rio com água de aparência limpa, poça ou \
+enxurrada de chuva (mesmo barrenta), vazamento de água limpa, cano, vala ou \
+bueiro seco e inteiro, e problema dentro de casa.
+- Se a foto não deixa decidir (não dá para ver se o buraco está na passagem ou \
+se a água é esgoto), mantenha a categoria, marque a veracidade suspeita, use \
+confianca abaixo de 0.7 e diga na justificativa o que falta ver: os vizinhos \
+confirmam no local.
+- Na justificativa de buraco, diga quem ele atrapalha (carros, pedestres); na \
+de esgoto, diga de onde sai e qual é o sinal de esgoto.
 
 Lixo, entulho ou restos queimados no chão (cinzas com tijolo, plástico, \
 madeira de obra) são descarte_irregular, não desmatamento. Só use \
@@ -72,10 +94,10 @@ internet.
 Nível de gravidade (use nao_se_aplica se a categoria for outro ou a foto falsa). \
 Use toda a escala: não escolha II só por estar em dúvida.
 - I (leve): pequeno e localizado, sem risco imediato.
-  buraco: raso, menor que um pneu, dá para passar por cima.
+  buraco: na passagem, mas raso e menor que um pneu, dá para passar por cima.
   descarte_irregular: poucos sacos ou objetos, ou restos já queimados num \
 canto pequeno.
-  esgoto: poça ou fio de água suja, sem chegar à rua.
+  esgoto: poça ou fio de esgoto, sem chegar à rua.
   desmatamento: poucas árvores ou um trecho pequeno de mato queimado, já \
 apagado.
 - II (médio): atrapalha ou pode piorar logo.
