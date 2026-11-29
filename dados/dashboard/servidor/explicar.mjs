@@ -7,7 +7,8 @@
 
 export const CAMPOS = ['fenomeno', 'curto', 'medio', 'longo', 'prioridade', 'acao'];
 
-const MODELO_PADRAO = { gemini: 'gemini-3.8-flash', groq: 'llama-3.3-70b-versatile' };
+// Groq: o llama-3.3-70b-versatile saiu do plano gratuito em 16/08/2026; a Groq recomenda o gpt-oss-120b.
+const MODELO_PADRAO = { gemini: 'gemini-3.8-flash', groq: 'openai/gpt-oss-120b' };
 
 export const INSTRUCOES = [
   'Você é engenheiro(a) urbano(a) da Secretaria de Obras e Meio Ambiente de Cotia/SP e escreve para gestores públicos.',
@@ -52,7 +53,9 @@ export function montarRequisicao({ provedor, modelo, chave }, pedido) {
           messages: [{ role: 'system', content: INSTRUCOES }, { role: 'user', content: texto }],
           response_format: { type: 'json_object' },
           temperature: 0.4,
-          max_tokens: 900,
+          // gpt-oss raciocina antes de responder e o raciocínio conta no limite: esforço baixo e folga nos tokens.
+          ...(id.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+          max_completion_tokens: 2000,
         }),
       },
       modelo: id,
