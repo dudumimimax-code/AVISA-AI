@@ -55,7 +55,7 @@ export default function Relato() {
       .catch((e) => setGps({ estado: 'falhou', local: null, motivo: e.message }));
   }, []);
   useEffect(() => {
-    if (passo >= 1 && gps.estado === 'parado') procurarGps();
+    if (gps.estado === 'parado') procurarGps();
   }, [passo, gps.estado, procurarGps]);
 
   // Sem GPS agora: a última posição conhecida, ou o centro de Cotia (aproximado, fora do antifraude).
@@ -133,6 +133,14 @@ export default function Relato() {
           <a className="alerta" href="tel:193">Fogo agora? Ligue 193 antes de relatar.</a>
         </>
       )}
+      {passo === 0 && (
+        <AvisosRelato
+          local={onde}
+          gps={gps}
+          faltamPontos={Math.max(pontos.meta - pontos.total, 0)}
+          confirmacoes={CONFIG.CONFIRMACOES_NECESSARIAS}
+        />
+      )}
 
       {passo === 1 && GUIA_CATEGORIA[categoria] && (
         <details className="guia" open={fotos.length === 0}>
@@ -148,14 +156,6 @@ export default function Relato() {
         </details>
       )}
       {passo === 1 && <PhotoCapture fotos={fotos} onChange={setFotos} />}
-      {passo === 1 && (
-        <AvisosRelato
-          local={onde}
-          gps={gps}
-          faltamPontos={Math.max(pontos.meta - pontos.total, 0)}
-          confirmacoes={CONFIG.CONFIRMACOES_NECESSARIAS}
-        />
-      )}
 
       {ultimo && (
         <>
