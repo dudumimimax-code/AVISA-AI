@@ -6,6 +6,7 @@ import {
 import { Bar, Scatter } from 'react-chartjs-2';
 import { CATEGORIAS, NIVEIS } from './analise.js';
 import { nomeMes } from './Graficos.jsx';
+import { MATRIZ } from './preditivo.js';
 
 // Chart.js é modular: só registramos o que os gráficos usam.
 ChartJS.register(
@@ -129,8 +130,8 @@ export function FluxoMensal({ fluxo }) {
   );
 }
 
-// Matriz de prioridade: limites dos quadrantes.
-export const MATRIZ = { risco: 0.4, dias: 60 };
+// Matriz de prioridade: limites dos quadrantes (definidos em preditivo.js, usados também no Resumo do dia).
+export { MATRIZ };
 const QUADRANTES = [
   { texto: 'AGIR JÁ', x: 'direita', y: 'cima', cor: '#d03b3b' },
   { texto: 'ANTECIPAR', x: 'direita', y: 'baixo', cor: '#b87700' },

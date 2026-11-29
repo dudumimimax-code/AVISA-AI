@@ -2,7 +2,8 @@
 import { pct } from '../formato.js';
 import { Bairros } from '../Graficos.jsx';
 import { CategoriaGravidade, EvolucaoMensal, FluxoMensal } from '../GraficosChart.jsx';
-import { Funil, reais } from '../Negocio.jsx';
+import { Funil } from '../Negocio.jsx';
+import ResumoDoDia from '../ResumoDoDia.jsx';
 import Resolvidos from '../Resolvidos.jsx';
 
 const numero = (n) => (n == null ? '—' : n.toLocaleString('pt-BR'));
@@ -49,7 +50,7 @@ function Indicador({ rotulo, valor, detalhe, alerta, v, bom, contexto }) {
 }
 
 export default function VisaoGeral({
-  kpi, tendencia, serie, fluxo, funil, economia, grupos, bairros, bairroSelecionado, aoEscolherBairro, resolvidos, frases, aoIrPrioridades,
+  kpi, tendencia, serie, fluxo, funil, economia, fatos, grupos, bairros, bairroSelecionado, aoEscolherBairro, resolvidos, frases, aoIrPrioridades,
 }) {
   const t = tendencia;
   return (
@@ -97,31 +98,8 @@ export default function VisaoGeral({
         />
       </div>
 
-      {/* Resumo do dia: o que o gestor precisa saber antes de olhar os gráficos. */}
-      <section className="cartao">
-        <div className="cartao__topo">
-          <div>
-            <h2>Resumo do dia</h2>
-            <p className="sub">Leituras automáticas dos 12 meses de dados e da previsão.</p>
-          </div>
-        </div>
-        <ol className="insights insights--grade">
-          {frases.map((f) => (
-            <li key={f.titulo}>
-              <h3>{f.titulo}</h3>
-              <p>{f.texto}</p>
-              <p className="acao">Sugestão: {f.acao}</p>
-            </li>
-          ))}
-          <li className="insights__dinheiro">
-            <h3>Esperar custa caro</h3>
-            <p>Atender agora os {economia.quantidade} relatos em aberto evita cerca de <b>{reais(economia.total)}</b> em reparos maiores nos próximos 6 meses.</p>
-            <p className="acao">
-              <a href="#/prioridades" onClick={(e) => { e.preventDefault(); aoIrPrioridades(); }}>Ver prioridades e premissas de custo →</a>
-            </p>
-          </li>
-        </ol>
-      </section>
+      {/* Resumo do dia: o que o gestor precisa saber antes de olhar os gráficos (escrito pelo LLM). */}
+      <ResumoDoDia fatos={fatos} frases={frases} economia={economia} aoIrPrioridades={aoIrPrioridades} />
 
       <section className="cartao">
         <div className="cartao__topo">

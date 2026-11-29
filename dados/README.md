@@ -105,6 +105,15 @@ O modelo estatístico calcula as chances; um LLM gratuito (Gemini ou Groq) só *
 - O pedido leva a classe de risco, os fatores, as características do local, a **ação-base** do sistema e **quem atende** (prefeitura ou concessionária). O LLM explica o fenômeno e detalha a ação; a prioridade tem de começar pela classe calculada.
 - Guarda-corpo: se o texto trouxer **qualquer número** que não está no pedido (porcentagem, prazo, custo, quantidade), a resposta é descartada; o servidor tenta mais uma vez e, se falhar de novo, a ficha usa o texto automático.
 - Testado em 29/11/2026 com Groq (`openai/gpt-oss-120b`): cerca de 1 s por explicação, nas 4 categorias.
+
+### Resumo do dia (LLM)
+
+No topo da Visão geral, o LLM escreve uma manchete e 3 pontos com ação para o secretário (`POST /api/resumo`).
+
+- O painel junta os fatos da **cidade inteira** (não seguem os filtros) em `dashboard/src/resumo.js`: indicadores, comparação com 30 dias atrás, fila e risco, bairros com mais risco, fluxo do último mês, funil e previsão do próximo mês. A direção de cada tendência já vai escrita ("subiu: piorou", "estável") para o LLM não inverter.
+- Mesmos guarda-corpos da explicação: número fora dos fatos descarta a resposta; também são barrados urgência inventada ("imediatamente", "ainda hoje") e nomes de campo copiados. Uma segunda tentativa; se falhar, fica o resumo automático (os 3 insights).
+- O servidor guarda o resumo por versão dos fatos e junta pedidos iguais simultâneos: abrir a página de novo não gasta outra chamada.
+- O custo de esperar fica num cartão fixo ao lado, com o valor exato e o link para as premissas.
 - Limite de 20 pedidos por minuto e cache por relato, para proteger a cota gratuita (o túnel deixa o painel público).
 
 ### Limites e próximos passos

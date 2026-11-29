@@ -12,6 +12,9 @@ export { AGRAVAMENTO, HORIZONTES };
 const DIA = 86400000;
 const idadeEmDias = (data, hoje) => Math.max(0, Math.round((Date.parse(hoje) - Date.parse(data)) / DIA));
 
+// Matriz de prioridade (página Prioridades): risco ≥ 40% e 60+ dias em aberto = "agir já".
+export const MATRIZ = { risco: 0.4, dias: 60 };
+
 // Classes de risco pela chance de agravar em 6 meses.
 export const CLASSES = { alto: 0.5, medio: 0.25 };
 export const classe = (f180) => (f180 >= CLASSES.alto ? 'alto' : f180 >= CLASSES.medio ? 'medio' : 'baixo');

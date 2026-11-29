@@ -12,6 +12,7 @@ import Detalhe from './Detalhe.jsx';
 import Recusados from './Recusados.jsx';
 import { dataBR } from './formato.js';
 import VisaoGeral from './paginas/VisaoGeral.jsx';
+import { montarFatos } from './resumo.js';
 import PaginaMapa from './paginas/PaginaMapa.jsx';
 import Prioridades from './paginas/Prioridades.jsx';
 
@@ -138,6 +139,11 @@ export default function App() {
   );
   const previsao = useMemo(() => prever(base), []);
   const frases = useMemo(() => insights(base), []);
+  // Fatos da cidade inteira para o Resumo do dia (não seguem os filtros: um pedido só ao LLM).
+  const fatos = useMemo(
+    () => montarFatos({ todos, base, hoje: HOJE, riscos, custos, previsao, frases }),
+    [todos, riscos, custos, previsao, frases],
+  );
   const verNoMapa = (r) => { setFoco(r); irPara('mapa'); };
 
   const atual = PAGINAS.find((p) => p.id === pagina);
@@ -209,6 +215,7 @@ export default function App() {
               fluxo={fluxo}
               funil={funil(recorte)}
               economia={{ total: economiaTotal(emAberto, riscos, custos), quantidade: emAberto.length }}
+              fatos={fatos}
               aoIrPrioridades={() => irPara('prioridades')}
               grupos={porCategoriaNivel(recorte)}
               bairros={bairros}

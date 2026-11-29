@@ -27,6 +27,30 @@ export const INSTRUCOES = [
   '(6) Responda SOMENTE um objeto JSON com as chaves fenomeno, curto, medio, longo, prioridade, acao, cada uma com 1 ou 2 frases.',
 ].join(' ');
 
+// Resumo executivo da Visão geral: o painel calcula os fatos; o LLM escreve a manchete e 3 pontos com ação.
+export const INSTRUCOES_RESUMO = [
+  'Você é assessor(a) de gestão da Secretaria de Obras e Meio Ambiente de Cotia/SP.',
+  'Você recebe os indicadores JÁ CALCULADOS do painel de zeladoria (relatos de cidadãos validados por IA e por vizinhos):',
+  'volume e tendência dos últimos 30 dias, fila em aberto, funil do relato, previsão de agravamento, custo de esperar e',
+  'a previsão de onde os problemas vão surgir no próximo mês.',
+  'Tarefa: escrever o resumo executivo do dia para o secretário: uma manchete e exatamente 3 pontos.',
+  'Priorize: o que piorou, onde agir e o que a previsão do próximo mês pede. O custo de esperar já aparece num cartão',
+  'próprio ao lado: pode citá-lo na manchete, mas não faça um ponto só sobre ele.',
+  'Regras:',
+  '(1) NÚMEROS: use só números que estão no pedido, escritos igual (ex.: "40%", "R$ 113 mil"). Não faça contas novas,',
+  'não some nem arredonde por conta própria. Na dúvida, escreva sem número.',
+  '(2) FATOS: não cite bairros, categorias ou fatos que não estão no pedido; não cite fontes externas.',
+  '(3) TENDÊNCIAS: respeite a direção indicada em cada indicador (subiu, caiu ou estável). Se for "estável", diga que ficou',
+  'estável; nunca diga que algo aumentou, caiu, está em alta ou piorou se o pedido não disser isso.',
+  '(4) MANCHETE: uma frase com pelo menos um número do pedido, sobre o fato mais importante para a gestão.',
+  '(5) Cada ponto: "titulo" com até 6 palavras, "texto" com 1 ou 2 frases e números do pedido, "acao" com 1 frase concreta',
+  'para a secretaria. Sem prazos ou urgência inventados (nada de "hoje", "imediatamente" ou "em X dias").',
+  '(6) Português do Brasil, tom direto de gestão, sem jargão estatístico. Escreva para pessoas: nunca cite nomes de',
+  'campos do pedido nem copie a estrutura; transforme em frase natural',
+  '(ex.: "os relatos em aberto passaram de 37 para 40").',
+  '(7) Responda SOMENTE um objeto JSON: {"manchete": "...", "pontos": [{"titulo": "...", "texto": "...", "acao": "..."}, ...]}.',
+].join(' ');
+
 /** Números de um texto, normalizados: "7.200" e "7200" viram 7200; "1,5" vira 1.5. */
 function numeros(texto) {
   return (texto.match(/\d+(?:[.,]\d+)*/g) || []).map((n) => {
@@ -36,8 +60,9 @@ function numeros(texto) {
 }
 
 /** Monta a requisição HTTP para o provedor. Separado para dar para testar sem rede. */
-export function montarRequisicao({ provedor, modelo, chave }, pedido) {
-  const texto = `Relato e previsão (JSON):\n${JSON.stringify(pedido, null, 1)}`;
+export function montarRequisicao({ provedor, modelo, chave }, pedido, tarefa = 'explicar') {
+  const INSTRUCOES_TAREFA = tarefa === 'resumo' ? INSTRUCOES_RESUMO : INSTRUCOES;
+  const texto = `${tarefa === 'resumo' ? 'Indicadores do painel' : 'Relato e previsão'} (JSON):\n${JSON.stringify(pedido, null, 1)}`;
   if (provedor === 'gemini') {
     const id = modelo || MODELO_PADRAO.gemini;
     return {
@@ -46,7 +71,7 @@ export function montarRequisicao({ provedor, modelo, chave }, pedido) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
         body: JSON.stringify({
-          system_instruction: { parts: [{ text: INSTRUCOES }] },
+          system_instruction: { parts: [{ text: INSTRUCOES_TAREFA }] },
           contents: [{ parts: [{ text: texto }] }],
           generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 900 },
         }),
@@ -63,7 +88,7 @@ export function montarRequisicao({ provedor, modelo, chave }, pedido) {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chave}` },
         body: JSON.stringify({
           model: id,
-          messages: [{ role: 'system', content: INSTRUCOES }, { role: 'user', content: texto }],
+          messages: [{ role: 'system', content: INSTRUCOES_TAREFA }, { role: 'user', content: texto }],
           response_format: { type: 'json_object' },
           temperature: 0.4,
           // gpt-oss raciocina antes de responder e o raciocínio conta no limite: esforço baixo e folga nos tokens.
@@ -77,26 +102,62 @@ export function montarRequisicao({ provedor, modelo, chave }, pedido) {
   throw new Error(`Provedor de LLM desconhecido: ${provedor}`);
 }
 
-/** Tira o texto da resposta do provedor e valida o JSON. */
-export function lerResposta(provedor, corpo, pedido) {
+/** O JSON que o provedor devolveu (sem cercas de código). */
+function lerJson(provedor, corpo) {
   const texto = provedor === 'gemini'
     ? corpo?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('')
     : corpo?.choices?.[0]?.message?.content;
   if (!texto) throw new Error('resposta vazia do LLM');
-  const limpo = texto.replace(/^```(?:json)?\s*|\s*```$/g, '');
-  const dados = JSON.parse(limpo);
-  const saida = {};
-  for (const campo of CAMPOS) {
-    if (typeof dados[campo] !== 'string' || !dados[campo].trim()) throw new Error(`campo ausente: ${campo}`);
-    saida[campo] = dados[campo].trim().slice(0, 600);
-  }
-  // Guarda-corpo: todo número do texto precisa ter vindo do pedido (chances, faixas, chuva, distâncias...).
-  // Assim o LLM não inventa porcentagem, prazo, custo nem quantidade.
+  return JSON.parse(texto.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+}
+
+const textoObrigatorio = (valor, nome, max = 600) => {
+  if (typeof valor !== 'string' || !valor.trim()) throw new Error(`campo ausente: ${nome}`);
+  return valor.trim().slice(0, max);
+};
+
+/**
+ * Guarda-corpo: todo número do texto precisa ter vindo do pedido (chances, faixas, chuva, distâncias, totais...).
+ * Assim o LLM não inventa porcentagem, prazo, custo nem quantidade.
+ */
+function conferirNumeros(textos, pedido) {
   const permitidos = new Set(numeros(JSON.stringify(pedido)));
-  const estranho = numeros(Object.values(saida).join(' ')).find((n) => !permitidos.has(n));
+  const estranho = numeros(textos.join(' ')).find((n) => !permitidos.has(n));
   if (estranho !== undefined) throw new Error(`o LLM citou o número ${String(estranho).replace('.', ',')}, que não veio do pedido`);
-  // Padrão brasileiro: "51%", sem espaço.
-  for (const campo of CAMPOS) saida[campo] = saida[campo].replace(/(\d)\s+%/g, '$1%');
+}
+
+// Padrão brasileiro: "51%", sem espaço.
+const semEspacoNoPorcento = (t) => t.replace(/(\d)\s+%/g, '$1%');
+
+/** Explicação de um relato: os 6 campos, conferidos. */
+export function lerResposta(provedor, corpo, pedido) {
+  const dados = lerJson(provedor, corpo);
+  const saida = {};
+  for (const campo of CAMPOS) saida[campo] = textoObrigatorio(dados[campo], campo);
+  conferirNumeros(Object.values(saida), pedido);
+  for (const campo of CAMPOS) saida[campo] = semEspacoNoPorcento(saida[campo]);
+  return saida;
+}
+
+/** Resumo do dia: manchete e exatamente 3 pontos, conferidos. */
+export function lerResumo(provedor, corpo, pedido) {
+  const dados = lerJson(provedor, corpo);
+  if (!Array.isArray(dados.pontos) || dados.pontos.length < 3) throw new Error('o resumo precisa de 3 pontos');
+  const saida = {
+    manchete: textoObrigatorio(dados.manchete, 'manchete', 240),
+    pontos: dados.pontos.slice(0, 3).map((p, i) => ({
+      titulo: textoObrigatorio(p?.titulo, `pontos[${i}].titulo`, 80),
+      texto: textoObrigatorio(p?.texto, `pontos[${i}].texto`, 400),
+      acao: textoObrigatorio(p?.acao, `pontos[${i}].acao`, 240),
+    })),
+  };
+  const textos = [saida.manchete, ...saida.pontos.flatMap((p) => [p.titulo, p.texto, p.acao])];
+  conferirNumeros(textos, pedido);
+  // Urgência inventada ou nome de campo vazando ("leitura indica piorou"): resposta fora das regras.
+  const proibida = textos.join(' ').match(/\b(imediatamente|ainda hoje|hoje mesmo|tendencia|leitura indica|variacao)\b/i);
+  if (proibida) throw new Error(`o resumo usou "${proibida[0]}", que as regras proíbem`);
+  saida.manchete = semEspacoNoPorcento(saida.manchete);
+  saida.pontos = saida.pontos.map((p) => ({ titulo: semEspacoNoPorcento(p.titulo), texto: semEspacoNoPorcento(p.texto), acao: semEspacoNoPorcento(p.acao) }));
   return saida;
 }
 
@@ -108,9 +169,16 @@ export function pedidoValido(p) {
     && JSON.stringify(p).length < 4000;
 }
 
+/** Valida o pedido do resumo: os blocos de indicadores que o painel monta (resumo.js). */
+export function resumoValido(p) {
+  return p && typeof p === 'object' && p.tipo === 'resumo_do_dia'
+    && p.indicadores && p.fila && Array.isArray(p.leituras_automaticas)
+    && JSON.stringify(p).length < 6000;
+}
+
 /** Uma chamada ao LLM. `buscar` é o fetch (trocado nos testes). */
-async function chamar(pedido, config, buscar, tempoMs) {
-  const { url, init, modelo } = montarRequisicao(config, pedido);
+async function chamar(pedido, config, buscar, tempoMs, tarefa) {
+  const { url, init, modelo } = montarRequisicao(config, pedido, tarefa);
   const controle = new AbortController();
   const relogio = setTimeout(() => controle.abort(), tempoMs);
   try {
@@ -120,7 +188,8 @@ async function chamar(pedido, config, buscar, tempoMs) {
       erro.http = true;
       throw erro;
     }
-    return { ...lerResposta(config.provedor, await resp.json(), pedido), origem: 'llm', modelo };
+    const ler = tarefa === 'resumo' ? lerResumo : lerResposta;
+    return { ...ler(config.provedor, await resp.json(), pedido), origem: 'llm', modelo };
   } finally {
     clearTimeout(relogio);
   }
@@ -129,21 +198,28 @@ async function chamar(pedido, config, buscar, tempoMs) {
 /**
  * Chama o LLM. Se a resposta vier fora das regras (número inventado, campo faltando), tenta mais uma vez;
  * erro de rede, de HTTP ou de tempo não repete, para não gastar a cota nem segurar a tela.
+ * `tarefa`: 'explicar' (ficha do relato) ou 'resumo' (Resumo do dia).
  */
-export async function pedirExplicacao(pedido, config, buscar = fetch, tempoMs = 9000) {
+export async function pedirExplicacao(pedido, config, buscar = fetch, tempoMs = 9000, tarefa = 'explicar') {
   if (!config.chave) throw new Error('sem chave de LLM no .env do painel');
   try {
-    return await chamar(pedido, config, buscar, tempoMs);
+    return await chamar(pedido, config, buscar, tempoMs, tarefa);
   } catch (erro) {
     if (erro.http || erro.name === 'AbortError' || erro.name === 'TypeError') throw erro;
-    return chamar(pedido, config, buscar, tempoMs);
+    return chamar(pedido, config, buscar, tempoMs, tarefa);
   }
 }
 
-/** Plugin do Vite: POST /api/explicar (também atrás do proxy /painel/ do app). */
+const ROTAS = {
+  explicar: { valido: pedidoValido, tempoMs: 9000 },
+  resumo: { valido: resumoValido, tempoMs: 15000 },
+};
+
+/** Plugin do Vite: POST /api/explicar e /api/resumo (também atrás do proxy /painel/ do app). */
 export default function explicarPlugin(env) {
   const config = { provedor: env.LLM_PROVEDOR || 'gemini', chave: env.LLM_CHAVE || '', modelo: env.LLM_MODELO || '' };
   const cache = new Map();
+  const andamento = new Map();
   let janela = { inicio: Date.now(), pedidos: 0 };
   const LIMITE_POR_MINUTO = 20; // protege a cota gratuita, já que o túnel deixa o painel público
 
@@ -157,20 +233,29 @@ export default function explicarPlugin(env) {
     name: 'avisa-explicar',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (!/\/api\/explicar(\?|$)/.test(req.url || '')) return next();
+        const rota = (req.url || '').match(/\/api\/(explicar|resumo)(\?|$)/)?.[1];
+        if (!rota) return next();
         if (req.method !== 'POST') return responder(res, 405, { erro: 'use POST' });
         let corpo = '';
-        req.on('data', (d) => { corpo += d; if (corpo.length > 6000) req.destroy(); });
+        req.on('data', (d) => { corpo += d; if (corpo.length > 8000) req.destroy(); });
         req.on('end', async () => {
           let pedido;
           try { pedido = JSON.parse(corpo); } catch { return responder(res, 400, { erro: 'JSON inválido' }); }
-          if (!pedidoValido(pedido)) return responder(res, 400, { erro: 'pedido fora do formato do painel' });
-          const chaveCache = JSON.stringify(pedido);
+          if (!ROTAS[rota].valido(pedido)) return responder(res, 400, { erro: 'pedido fora do formato do painel' });
+          const chaveCache = `${rota}:${JSON.stringify(pedido)}`;
           if (cache.has(chaveCache)) return responder(res, 200, cache.get(chaveCache));
+          // Pedido igual já em andamento (ex.: o React em desenvolvimento chama o efeito duas vezes): espera o mesmo.
+          if (andamento.has(chaveCache)) {
+            try { return responder(res, 200, await andamento.get(chaveCache)); } catch (erro) {
+              return responder(res, 200, { origem: 'indisponivel', motivo: erro.message });
+            }
+          }
           if (Date.now() - janela.inicio > 60000) janela = { inicio: Date.now(), pedidos: 0 };
           if (++janela.pedidos > LIMITE_POR_MINUTO) return responder(res, 200, { origem: 'indisponivel', motivo: 'muitos pedidos neste minuto' });
           try {
-            const explicacao = await pedirExplicacao(pedido, config);
+            const promessa = pedirExplicacao(pedido, config, fetch, ROTAS[rota].tempoMs, rota);
+            andamento.set(chaveCache, promessa);
+            const explicacao = await promessa.finally(() => andamento.delete(chaveCache));
             cache.set(chaveCache, explicacao);
             responder(res, 200, explicacao);
           } catch (erro) {
