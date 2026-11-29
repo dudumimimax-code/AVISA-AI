@@ -3,16 +3,10 @@
 import { CONFIG, CATEGORIAS } from '../../config';
 import { load, save } from '../storage';
 import { normalizarRelato, normalizarPontos, normalizarLista, normalizarUsuario, normalizarListaBlog, normalizarRelatorioIA } from '../mappers';
+import { metrosEntre } from '../location';
 import { ApiError } from './http';
 import { cpfValido, soDigitos } from '../cpf';
 import { senhaValida } from '../validacao';
-
-// Distância em metros entre dois pontos (fórmula de haversine).
-function metrosEntre(lat1, lng1, lat2, lng2) {
-  const rad = (g) => (g * Math.PI) / 180;
-  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
-  return Math.round(12742000 * Math.asin(Math.sqrt(a)));
-}
 
 async function buscarReaisAguardando() {
   try {
@@ -234,7 +228,7 @@ export const mock = {
         ...r,
         status: 'aguardando_confirmacao',
         confirmacoes: Math.max(r.confirmacoes, d.extras[r.id] || 0),
-        distanciaM: lat != null && lng != null ? metrosEntre(lat, lng, r.lat, r.lng) : null,
+        distanciaM: lat != null && lng != null ? Math.round(metrosEntre(lat, lng, r.lat, r.lng)) : null,
       }));
       lista.sort((a, b) => (a.distanciaM ?? 1e9) - (b.distanciaM ?? 1e9));
       d.reais = Object.fromEntries(lista.map((r) => [r.id, r]));

@@ -6,6 +6,8 @@ import { ICONES_CATEGORIA, IconCamera, IconCheck, IconIA, IconLocal } from '../c
 import { CATEGORIAS, CONFIG } from '../config';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
+import AvisoLocal from '../components/AvisoLocal';
+import { foraDoLocal, useMinhaPosicao } from '../services/location';
 import { distancia } from './Tasks';
 
 // Rua e bairro a partir do ponto, só para mostrar. Falhou: fica a distância.
@@ -38,6 +40,8 @@ export default function TaskDetalhe() {
   const [endereco, setEndereco] = useState(null);
   const [envio, setEnvio] = useState('parado'); // parado | enviando | ok | erro
   const camera = useRef(null);
+  const [aviso, setAviso] = useState(false);
+  const { posicao, erro: erroLocal, tentarDeNovo } = useMinhaPosicao();
 
   // Abriu pelo link direto (sem passar pela lista): busca de novo
   useEffect(() => {
@@ -49,6 +53,12 @@ export default function TaskDetalhe() {
   useEffect(() => {
     if (relato?.lat != null) enderecoDe(relato.lat, relato.lng).then(setEndereco);
   }, [relato?.lat, relato?.lng]);
+
+  // A câmera só pode abrir direto no toque, por isso a posição é acompanhada desde que a tela abre.
+  function pedirFoto() {
+    if (temPonto && (!posicao || foraDoLocal(posicao, relato))) setAviso(true);
+    else camera.current.click();
+  }
 
   async function confirmar(foto) {
     setEnvio('enviando');
@@ -96,7 +106,7 @@ export default function TaskDetalhe() {
           ) : (
             <>
               <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => e.target.files[0] && confirmar(e.target.files[0])} />
-              <button type="button" className="btn btn--primary" disabled={envio === 'enviando'} onClick={() => camera.current.click()}>
+              <button type="button" className="btn btn--primary" disabled={envio === 'enviando'} onClick={pedirFoto}>
                 <IconCamera /> {envio === 'enviando' ? 'Enviando…' : 'Estou no local: confirmar com foto'}
               </button>
             </>
@@ -136,6 +146,18 @@ export default function TaskDetalhe() {
       </section>
 
       <p className="meta">Para confirmar, tire uma foto nova do mesmo problema, de preferência de outro ângulo.</p>
+
+      {aviso && (
+        <AvisoLocal
+          posicao={posicao}
+          erro={erroLocal}
+          relato={relato}
+          rota={rota}
+          tentarDeNovo={tentarDeNovo}
+          abrirCamera={() => { setAviso(false); camera.current.click(); }}
+          fechar={() => setAviso(false)}
+        />
+      )}
     </Screen>
   );
 }

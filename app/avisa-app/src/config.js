@@ -27,6 +27,7 @@ export const CONFIG = {
 
   // Perguntas em aberto do grafo
   CONFIRMACOES_NECESSARIAS: Number(env.VITE_CONFIRMACOES || 10), // 10 vizinhos: valida com segurança
+  RAIO_CONFIRMACAO_M: Number(env.VITE_RAIO_CONFIRMACAO || 150), // distância máxima do problema para confirmar
   PONTOS_META: Number(env.VITE_PONTOS_META || 5),
   PONTOS_POR_RELATO: 1,
   PONTOS_POR_CONFIRMACAO: 1,

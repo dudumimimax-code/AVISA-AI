@@ -368,3 +368,8 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 @media (prefers-reduced-motion: no-preference) {
   .avisos__item { animation: slide-entra .3s ease-out; }
 }
+
+/* Pop-up (aviso de que a pessoa não está no local do relato) */
+.popup { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(4, 44, 83, 0.6); }
+.popup__caixa { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 100%; max-width: 360px; padding: 24px 20px; border-radius: var(--raio); background: var(--branco); text-align: center; }
+.popup__caixa > svg { align-self: center; color: var(--vermelho); }
