@@ -46,7 +46,58 @@ Campos de cada relato: `id`, `protocolo`, `categoria` (os mesmos nomes da [API d
 
 ## Previsão
 
-Uma reta entre chuva mensal e relatos de buraco na cidade, aplicada à chuva prevista (fictícia) do mês seguinte e repartida pela fatia de cada bairro no histórico. É uma estimativa simples, não um modelo validado.
+O painel tem duas previsões, que respondem perguntas diferentes:
+
+| Pergunta | Onde | Método |
+| --- | --- | --- |
+| **Onde os problemas vão surgir** no próximo mês? | cartão "Onde os problemas vão surgir" e modo **Previsão** do mapa | retas chuva × relatos (buraco, esgoto), época do ano (desmatamento) e média recente (descarte), repartidas por bairro (`prever()` em `analise.js`) |
+| **Quanto cada relato aberto pode piorar** em 30 dias, 6 meses e 2 anos? | coluna e ordem "Risco de agravar" da fila, ficha do relato, cartão "Previsão de agravamento" e modo **Agravamento** do mapa | modelo de sobrevivência de Cox (abaixo) |
+
+### Previsão de agravamento (modelo de Cox)
+
+**O que é "agravar"** (`modelo/covariaveis.mjs`):
+
+| Categoria | Agravar significa |
+| --- | --- |
+| Buraco | virar cratera ou causar interdição da via |
+| Descarte irregular | virar ponto crônico de lixo ou entupir a drenagem |
+| Esgoto | causar erosão, alagamento ou contaminar o córrego |
+| Desmatamento | virar queimada que se espalha ou ampliar a área desmatada |
+
+**Variáveis**, todas conhecidas no dia do relato (nada do futuro entra):
+
+- gravidade dada pela IA (II e III comparados com I);
+- clima desfavorável: chuva do mês em centenas de mm; para desmatamento, a falta de chuva (seca);
+- reincidência: relatos da mesma categoria a até 400 m no último ano (entra como log(1 + n)).
+
+**Método.** Cox de riscos proporcionais, com um risco base separado por categoria (estratificado), em JavaScript puro (`modelo/cox.mjs`, Newton-Raphson, empates de Breslow). Ele trata quem foi **consertado antes de piorar** ou ainda está **em observação** como caso censurado, em vez de "não piorou", o que evitaria subestimar o risco. A chance mostrada é condicional: o relato está aberto há N dias sem piorar, e a pergunta é se ele piora nos próximos 30 dias, 6 meses ou 2 anos a partir de hoje.
+
+- Incerteza: 60 reamostragens (bootstrap); a ficha mostra a faixa de 5% a 95%.
+- Validação temporal: treina até mai/2025 e mede de jun a nov/2025 (índice C no `modelo_risco.json`; 0,5 seria sorteio).
+- Classes: alto ≥ 50% em 6 meses, médio ≥ 25%, baixo abaixo disso.
+
+**Arquivos e comandos** (em `dados\dashboard`):
+
+| Arquivo | O que é | Comando |
+| --- | --- | --- |
+| `gerar_historico.mjs` → `historico_agravamento.json` | 3.000 relatos simulados de dez/2022 a nov/2025, com o desfecho de cada um | `npm run gerar:historico` |
+| `treinar_modelo.mjs` → `modelo_risco.json` | pesos, risco base, bootstrap e validação, lidos pelo painel | `npm run treinar` |
+| `dashboard/src/preditivo.js` | aplica o modelo aos relatos em aberto e monta a explicação | — |
+
+### Explicação por IA
+
+O modelo estatístico calcula as chances; um LLM gratuito (Gemini ou Groq) só **explica** o fenômeno, a evolução por prazo, a prioridade e a ação recomendada. O botão "Explicar com IA" na ficha chama `POST /api/explicar`, servido pelo Vite do painel (`dashboard/servidor/explicar.mjs`), então a chave nunca vai para o navegador.
+
+- Configurar em `dados/dashboard/.env`: `LLM_PROVEDOR` (`gemini` ou `groq`), `LLM_CHAVE` e, se quiser, `LLM_MODELO`. Reiniciar o painel.
+- Sem chave, com erro ou no limite gratuito, a ficha mantém o texto automático (regras em `preditivo.js`) e diz o motivo.
+- Guarda-corpo: se o LLM escrever uma porcentagem que não veio do modelo, a resposta é descartada.
+- Limite de 20 pedidos por minuto e cache por relato, para proteger a cota gratuita (o túnel deixa o painel público).
+
+### Limites e próximos passos
+
+- **Dados fictícios.** O histórico foi simulado com efeitos conhecidos (estão em `historico_agravamento.json`), e o teste confere que o Cox os redescobre. Com o histórico real da prefeitura, o mesmo código aprende os pesos reais.
+- **Viés de notificação:** bairros mais populosos geram mais relatos, não necessariamente mais problemas. A reincidência pode refletir isso; com dados reais, separar a frequência de relatos da taxa real de agravamento (por exemplo, com variáveis físicas da via).
+- Evoluções: tipo de via e declividade como variáveis, validação por região (GroupKFold espacial), modelos não lineares calibrados (gradient boosting de sobrevivência), explicação por SHAP e efeitos entre trechos vizinhos (grafos da rede viária e de drenagem).
 
 ## Próximo passo
 
