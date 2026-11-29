@@ -68,7 +68,13 @@ O painel tem duas previsões, que respondem perguntas diferentes:
 
 - gravidade dada pela IA (II e III comparados com I);
 - clima desfavorável: chuva do mês em centenas de mm; para desmatamento, a falta de chuva (seca);
-- reincidência: relatos da mesma categoria a até 400 m no último ano (entra como log(1 + n)).
+- reincidência: relatos da mesma categoria a até 400 m no último ano (entra como log(1 + n));
+- **características do local** (`modelo/territorio.mjs`), **simuladas** porque o projeto não tem cadastro real de vias, córregos e população por bairro:
+  - tipo de via: arterial (1), coletora (0,5), local ou mata (0), sorteado de forma fixa por célula de ~500 m, com mais vias arteriais perto do centro dos bairros;
+  - perto de córrego: a até 300 m de 3 cursos d'água de **traçado ilustrativo** (não é a hidrografia oficial), desenhados no modo Agravamento do mapa;
+  - bairro adensado: 4.000 hab/km² ou mais, com densidades de referência por bairro (não são dados do IBGE).
+
+  Como saem só da posição, o histórico, a base do painel e os relatos reais recebem os mesmos valores para o mesmo ponto. Com dados reais, basta trocar `territorio.mjs` pelo cadastro viário, pela hidrografia e pelo censo, e treinar de novo.
 
 **Método.** Cox de riscos proporcionais, com um risco base separado por categoria (estratificado), em JavaScript puro (`modelo/cox.mjs`, Newton-Raphson, empates de Breslow). Ele trata quem foi **consertado antes de piorar** ou ainda está **em observação** como caso censurado, em vez de "não piorou", o que evitaria subestimar o risco. A chance mostrada é condicional: o relato está aberto há N dias sem piorar, e a pergunta é se ele piora nos próximos 30 dias, 6 meses ou 2 anos a partir de hoje.
 

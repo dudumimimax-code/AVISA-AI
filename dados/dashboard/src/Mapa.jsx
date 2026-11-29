@@ -4,6 +4,7 @@ import 'leaflet.heat';
 import { CATEGORIAS } from './analise.js';
 import limiteTexto from '../../limite/cotia_limite.geojson?raw';
 import { anelDoLimite } from '../../limite/geometria.mjs';
+import { CORREGOS } from '../../modelo/territorio.mjs';
 
 const COR = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.cor]));
 const TITULO = { calor: 'Mapa de calor', pontos: 'Relatos no mapa', previsao: 'Onde os problemas vão surgir no próximo mês', agravamento: 'Risco de agravar dos relatos em aberto' };
@@ -18,7 +19,7 @@ const LEGENDA = {
   calor: 'Cor: categoria. Mais forte: mais relatos e mais graves.',
   pontos: 'Cor: categoria. Tamanho: gravidade. Toque num ponto para ver o relato.',
   previsao: 'Cor: problema principal do bairro. Tamanho: relatos esperados. Contorno escuro: risco alto. Passe o mouse ou toque para ver o alerta.',
-  agravamento: 'Relatos em aberto. Cor e calor: chance de piorar em 6 meses (vermelho = alto). Toque num ponto para ver a previsão.',
+  agravamento: 'Relatos em aberto. Cor e calor: chance de piorar em 6 meses (vermelho = alto). Linha azul tracejada: córregos (traçado ilustrativo). Toque num ponto para ver a previsão.',
 };
 // Limite oficial de Cotia (IBGE), convertido para a ordem [lat, lon] do Leaflet.
 const COTIA = anelDoLimite(JSON.parse(limiteTexto)).map(([lon, lat]) => [lat, lon]);
@@ -89,6 +90,8 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao, ris
       // Com a situação "Aguardando" ou "Resolvidos" no filtro, não há relato em aberto e o mapa fica vazio.
       const lista = relatos.filter((r) => riscos.has(r.id));
       camada.current = L.layerGroup([
+        // Córregos (traçado ilustrativo): estar perto de um aumenta a chance de agravar.
+        ...CORREGOS.map((c) => L.polyline(c.pontos, { color: '#2a78d6', weight: 3, opacity: 0.7, dashArray: '6 5', interactive: false })),
         L.heatLayer(lista.map((r) => [r.lat, r.lon, riscos.get(r.id).f180]), {
           radius: 22, blur: 18, maxZoom: 13, minOpacity: 0.25, gradient: { 0.25: '#f2d16b', 0.5: '#e0a100', 0.8: '#d03b3b' },
         }),

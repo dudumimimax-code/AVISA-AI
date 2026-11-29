@@ -283,6 +283,8 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 .risco-fundo--medio { background: #e0a100; }
 .risco-fundo--baixo { background: #9aa6b1; }
 .fatores { display: flex; flex-wrap: wrap; gap: 6px; }
+.local-relato { font-size: 13px; color: var(--texto-2); }
+.local-relato small { color: var(--apagado); }
 .fatores li { padding: 3px 10px; border-radius: 999px; background: var(--plano); border: 1px solid var(--borda); font-size: 13px; }
 .explicacao { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 8px; background: var(--plano); border-left: 5px solid var(--sinal); font-size: 14px; }
 .explicacao__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }

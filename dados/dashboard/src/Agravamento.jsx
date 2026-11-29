@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CLASSES, explicarAutomatico, pedidoExplicacao } from './preditivo.js';
+import { VIAS } from '../../modelo/territorio.mjs';
 
 const pct = (v) => `${Math.round(v * 100)}%`;
 const NOME = { alto: 'Alto', medio: 'Médio', baixo: 'Baixo' };
@@ -98,6 +99,11 @@ export function PrevisaoRelato({ r, a }) {
           {a.fatores.map((f) => <li key={f.id}><b>{f.vezes}</b> {f.texto}</li>)}
         </ul>
       )}
+      <p className="local-relato">
+        <b>Local:</b> {VIAS[a.local.tipo_via].rotulo} · córrego a {a.local.corrego_m.toLocaleString('pt-BR')} m
+        {a.local.densidade != null && <> · bairro com {a.local.densidade.toLocaleString('pt-BR')} hab/km²</>}
+        <small> (características simuladas)</small>
+      </p>
       <Explicacao r={r} a={a} />
     </section>
   );
