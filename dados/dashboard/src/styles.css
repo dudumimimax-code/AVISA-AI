@@ -66,7 +66,10 @@ main {
 /* Faixa lateral pela tendência de 30 dias: verde melhorou, vermelho piorou, cinza-azulado neutro. */
 .indicador--boa { border-left-color: #087a08; }
 .indicador--ruim { border-left-color: var(--critico); }
-/* Urgentes em aberto: o ▲ vermelho no título continua sinalizando que há casos nível III. */
+/* Urgentes em aberto: com casos nível III, a faixa fica sempre vermelha, qualquer que seja a tendência. */
+.indicador.indicador--alerta { border-left-color: var(--critico); }
+/* O símbolo da tendência (▲ ▼ ■) acompanha a cor do texto, em vez do estilo dos títulos dos cards. */
+.indicador .variacao > span { color: inherit; font-size: inherit; font-weight: inherit; }
 .indicador--alerta > span::before { content: '▲ '; color: var(--critico); }
 
 /* Cartões */
