@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CATEGORIAS, FILTROS_INICIAIS, STATUS,
-  diasEntre, fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, porCategoriaNivel, porMes, prever, regressao, resolvidos, tendencia,
+  diasEntre, fila, filtrar, fluxoMensal, funil, filtrarRecorte, indicadores, insights, porBairro, porCategoriaNivel, porMes, prever, regressao, resolvidos, tendencia,
 } from '../src/analise.js';
 import { anelDoLimite, dentro, maisProximo } from '../../limite/geometria.mjs';
 import { FLORESTAS } from '../../limite/florestas.mjs';
@@ -177,4 +177,20 @@ test('tendência: o estoque em aberto de hoje bate com o indicador, e todo card 
   }
   assert.equal(t.taxaIA.unidade, 'pp');
   assert.ok(t.taxaIA.atual >= 0 && t.taxaIA.atual <= 100);
+});
+
+test('fluxo mensal: o estoque cresce com as entradas e cai com as saídas', () => {
+  const fluxo = fluxoMensal(base.relatos, base.chuva_mensal, hoje);
+  for (let i = 1; i < fluxo.length; i++) {
+    assert.equal(fluxo[i].estoque, fluxo[i - 1].estoque + fluxo[i].entradas - fluxo[i].saidas, fluxo[i].mes);
+  }
+  const kpi = indicadores(base.relatos);
+  assert.equal(fluxo.at(-1).estoque, kpi.abertos, 'o estoque de hoje é o total em aberto');
+});
+
+test('funil: as etapas somam o que chegou', () => {
+  const f = funil(base.relatos);
+  assert.equal(f.recebidos, f.barrados + f.aguardando + f.validados);
+  assert.equal(f.validados, f.porIA + f.porVizinhos);
+  assert.ok(f.resolvidos <= f.validados);
 });

@@ -80,6 +80,33 @@ export function avaliarAbertos(abertos, todos, modelo, hoje, chuvaMensal, chuvaR
   return new Map(abertos.map((r) => [r.id, avaliar(prepararRelato(r, todos, chuvaMensal, chuvaReserva), modelo, hoje)]));
 }
 
+/**
+ * Custos de REFERÊNCIA (R$ por ocorrência), ilustrativos para a demonstração: não são preços da Prefeitura de Cotia.
+ * `agora`: atender o problema como está hoje. `agravado`: atender depois que ele agravou.
+ * Podem ser editados na tela (página Prioridades) para simular outros cenários.
+ */
+export const CUSTOS_REFERENCIA = {
+  buraco: { agora: 400, agravado: 6000, agoraTexto: 'tapa-buraco', agravadoTexto: 'recuperação do trecho da via' },
+  descarte_irregular: { agora: 800, agravado: 4000, agoraTexto: 'remoção do lixo', agravadoTexto: 'limpeza de ponto crônico e desobstrução da drenagem' },
+  esgoto: { agora: 1500, agravado: 15000, agoraTexto: 'reparo da rede', agravadoTexto: 'contenção de erosão e recuperação do córrego' },
+  desmatamento: { agora: 1000, agravado: 20000, agoraTexto: 'fiscalização e isolamento', agravadoTexto: 'combate a queimada e recuperação da área' },
+};
+
+/**
+ * Economia esperada ao atender agora em vez de esperar 6 meses:
+ * esperar custa, em média, F(6m)·agravado + (1 − F(6m))·agora; atender agora custa `agora`.
+ * A diferença é F(6m)·(agravado − agora).
+ */
+export function economia(categoria, f180, custos = CUSTOS_REFERENCIA) {
+  const c = custos[categoria];
+  return c ? f180 * Math.max(0, c.agravado - c.agora) : 0;
+}
+
+/** Soma da economia esperada de uma lista de relatos em aberto (só os que têm previsão). */
+export function economiaTotal(relatos, riscos, custos = CUSTOS_REFERENCIA) {
+  return relatos.reduce((s, r) => s + (riscos.has(r.id) ? economia(r.categoria, riscos.get(r.id).f180, custos) : 0), 0);
+}
+
 // O que acontece fisicamente em cada categoria (base do texto automático e contexto para o LLM).
 export const FENOMENO = {
   buraco: 'A água da chuva entra pela falha do asfalto e enfraquece a base da via. O peso dos carros arranca o material solto, e o buraco cresce, mais rápido quando chove.',

@@ -128,6 +128,41 @@ export function porMes(relatos, chuvaMensal) {
   });
 }
 
+/**
+ * Entradas × saídas por mês: relatos validados que chegaram, relatos resolvidos no mês e o estoque
+ * em aberto no fim do mês (ou hoje, no mês em andamento). Mostra se a fila cresce ou diminui.
+ */
+export function fluxoMensal(relatos, chuvaMensal, hoje) {
+  const validados = relatos.filter((r) => VALIDADOS.includes(r.status));
+  return chuvaMensal.map((m) => {
+    const fim = m.dias === diasNoMes(m.mes) ? `${m.mes}-${String(m.dias).padStart(2, '0')}` : hoje;
+    return {
+      mes: m.mes,
+      parcial: m.dias !== diasNoMes(m.mes),
+      entradas: validados.filter((r) => r.data.startsWith(m.mes)).length,
+      saidas: validados.filter((r) => r.resolvido_em?.startsWith(m.mes)).length,
+      estoque: validados.filter((r) => r.data <= fim && !(r.resolvido_em && r.resolvido_em <= fim)).length,
+    };
+  });
+}
+
+/**
+ * Funil do relato no recorte: o que chegou, o que a IA barrou, o que foi validado (pela IA ou pelos
+ * vizinhos), o que ainda espera os vizinhos e o que já foi resolvido.
+ */
+export function funil(recorte) {
+  const validados = recorte.filter((r) => VALIDADOS.includes(r.status));
+  return {
+    recebidos: recorte.length,
+    barrados: recorte.filter((r) => r.status === 'rejeitado').length,
+    aguardando: recorte.filter((r) => r.status === 'aguardando').length,
+    validados: validados.length,
+    porIA: validados.filter((r) => r.validado_por === 'ia').length,
+    porVizinhos: validados.filter((r) => r.validado_por === 'vizinhos').length,
+    resolvidos: validados.filter((r) => r.status === 'resolvido').length,
+  };
+}
+
 /** Relatos por categoria e gravidade (para o gráfico de barras empilhadas). */
 export function porCategoriaNivel(relatos) {
   return CATEGORIAS.map((c) => ({
