@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "gerar": "node ../gerar_base.mjs"
+    "gerar": "node ../gerar_base.mjs",
+    "gerar:historico": "node ../gerar_historico.mjs",
+    "treinar": "node ../treinar_modelo.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
