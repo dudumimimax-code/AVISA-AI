@@ -6,7 +6,12 @@ import limiteTexto from '../../limite/cotia_limite.geojson?raw';
 import { anelDoLimite } from '../../limite/geometria.mjs';
 
 const COR = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.cor]));
-const TITULO = { calor: 'Mapa de calor', pontos: 'Relatos no mapa', previsao: 'Previsão do próximo mês', agravamento: 'Risco de agravar' };
+const TITULO = { calor: 'Mapa de calor', pontos: 'Relatos no mapa', previsao: 'Onde os problemas vão surgir no próximo mês', agravamento: 'Risco de agravar dos relatos em aberto' };
+// O que já aconteceu x o que a previsão aponta.
+const GRUPOS = [
+  { rotulo: 'Ocorrências', modos: [['calor', 'Calor'], ['pontos', 'Pontos']] },
+  { rotulo: 'Previsão', modos: [['previsao', 'Onde vão surgir'], ['agravamento', 'Agravamento']] },
+];
 // Cor pela chance de agravar em 6 meses (mesmas faixas de preditivo.js).
 const COR_RISCO = { alto: '#d03b3b', medio: '#e0a100', baixo: '#7d8a96' };
 const LEGENDA = {
@@ -45,7 +50,7 @@ const LADO = {
   'Caucaia do Alto': 'abaixo',
 };
 
-export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao, riscos }) {
+export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao, riscos, grande = false }) {
   const [modo, setModo] = useState('pontos'); // pontos por padrão: os focos de cada categoria aparecem mais limpos
   const caixa = useRef(null);
   const mapa = useRef(null);
@@ -145,7 +150,7 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao, ris
   }, [foco, bairros, aoEscolher]);
 
   return (
-    <section className="cartao cartao--mapa">
+    <section className={`cartao cartao--mapa${grande ? ' cartao--mapa-grande' : ''}`}>
       <div className="cartao__topo">
         <div>
           <h2>{TITULO[modo]}</h2>
@@ -153,11 +158,16 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao, ris
         </div>
         <div className="botoes">
           <button type="button" className="botao" onClick={() => enquadrar(mapa.current)}>Ver cidade</button>
-          <div className="alternar" role="group" aria-label="Tipo de mapa">
-            {[['calor', 'Calor'], ['pontos', 'Pontos'], ['previsao', 'Previsão'], ['agravamento', 'Agravamento']].map(([id, nome]) => (
-              <button key={id} type="button" aria-pressed={modo === id} onClick={() => setModo(id)}>{nome}</button>
-            ))}
-          </div>
+          {GRUPOS.map((g) => (
+            <div key={g.rotulo} className="grupo-modo">
+              <span>{g.rotulo}</span>
+              <div className="alternar" role="group" aria-label={`Mapa: ${g.rotulo}`}>
+                {g.modos.map(([id, nome]) => (
+                  <button key={id} type="button" aria-pressed={modo === id} onClick={() => setModo(id)}>{nome}</button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
       <div ref={caixa} className="mapa" />

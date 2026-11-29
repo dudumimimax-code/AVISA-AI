@@ -64,7 +64,7 @@ main {
 .indicador strong { font-size: 32px; line-height: 1.15; font-weight: 700; }
 .indicador small { font-size: 13px; color: var(--apagado); }
 .indicador--alerta { border-left: 6px solid var(--critico); }
-.indicador--alerta span::before { content: '▲ '; color: var(--critico); }
+.indicador--alerta > span::before { content: '▲ '; color: var(--critico); }
 
 /* Cartões */
 .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; padding: 16px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -191,6 +191,38 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 .alertas .apagado { color: var(--apagado); }
 .rotulo-previsao { font-weight: 700; }
 
+/* Páginas: abas logo abaixo do cabeçalho, sempre à vista */
+.abas { position: sticky; top: 0; z-index: 1000; background: var(--superficie); border-bottom: 1px solid var(--borda); box-shadow: 0 1px 4px rgba(11, 11, 11, 0.06); }
+.abas__lista { display: flex; gap: 4px; max-width: 1352px; margin: 0 auto; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.abas a {
+  display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-bottom: 4px solid transparent;
+  color: var(--texto-2); font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.abas a:hover { color: var(--texto); background: var(--plano); }
+.abas a[aria-current='page'] { color: var(--texto); border-bottom-color: var(--sinal); }
+.lateral { top: 64px; max-height: calc(100vh - 80px); }
+.pagina__titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.pagina__titulo h2 { font-size: 22px; }
+.pagina__titulo p { color: var(--texto-2); font-size: 14px; }
+
+/* Visão geral */
+.indicadores--5 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.indicador .variacao { font-weight: 700; color: var(--texto-2); }
+.indicador .variacao--ruim { color: var(--critico); }
+.indicador .variacao--boa { color: #087a08; }
+.grafico { position: relative; height: 260px; }
+.grafico--alto { height: 340px; }
+.grade-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+
+/* Mapa grande na página Mapa, com os modos agrupados */
+.cartao--mapa-grande .mapa { flex-basis: 620px; }
+.cartao--mapa .botoes { flex-wrap: wrap; align-items: flex-end; }
+.grupo-modo { display: flex; flex-direction: column; gap: 2px; }
+.grupo-modo > span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--apagado); }
+
+/* Prioridades */
+.acoes { display: flex; gap: 6px; }
+
 /* Previsão de agravamento (modelo de Cox) */
 .detalhe { width: min(600px, calc(100% - 24px)); }
 .previsao-relato { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--grade); }
@@ -220,6 +252,8 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 .numeros--risco .risco-borda--alto { border-left-color: var(--critico); }
 .numeros--risco .risco-borda--medio { border-left-color: #e0a100; }
 .numeros--risco .risco-borda--baixo { border-left-color: #9aa6b1; }
+.numeros--risco .risco-borda--media { border-left-color: var(--asfalto); }
+dl.numeros--risco.cartao { display: grid; flex-direction: unset; }
 .apagado { color: var(--apagado); }
 @media (max-width: 520px) {
   .horizontes li { grid-template-columns: 56px minmax(0, 1fr) 40px; }

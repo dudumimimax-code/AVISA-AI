@@ -103,25 +103,33 @@ export function PrevisaoRelato({ r, a }) {
   );
 }
 
-/** Cartão que explica o modelo para a banca e para a secretaria. */
-export function ComoFunciona({ modelo, riscos }) {
-  const lista = [...riscos.values()];
+/** Resumo executivo: quantos relatos em aberto estão em cada faixa de risco (dos que estão na fila). */
+export function ResumoRisco({ riscos, ids }) {
+  const lista = ids.map((id) => riscos.get(id)).filter(Boolean);
   const conta = (c) => lista.filter((a) => a.classe === c).length;
+  const media = lista.length ? lista.reduce((s, a) => s + a.f180, 0) / lista.length : 0;
+  return (
+    <dl className="numeros numeros--risco cartao">
+      <div className="risco-borda--alto"><dt>Risco alto</dt><dd>{conta('alto')}</dd><small>50% ou mais de chance de piorar em 6 meses</small></div>
+      <div className="risco-borda--medio"><dt>Risco médio</dt><dd>{conta('medio')}</dd><small>de 25% a 50%</small></div>
+      <div className="risco-borda--baixo"><dt>Risco baixo</dt><dd>{conta('baixo')}</dd><small>menos de 25%</small></div>
+      <div className="risco-borda--media"><dt>Chance média</dt><dd>{pct(media)}</dd><small>de piorar em 6 meses, na fila</small></div>
+    </dl>
+  );
+}
+
+/** Cartão que explica o modelo para a banca e para a secretaria. */
+export function ComoFunciona({ modelo }) {
   const v = modelo.validacao;
   const decimal = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
   return (
     <section className="cartao" id="agravamento">
       <div className="cartao__topo">
         <div>
-          <h2>Previsão de agravamento</h2>
-          <p className="sub">Para cada relato em aberto: a chance de o problema piorar em 30 dias, 6 meses e 2 anos. Toque em "Ver relato" na fila para ver o detalhe.</p>
+          <h2>Como a previsão de agravamento funciona</h2>
+          <p className="sub">Para cada relato em aberto: a chance de o problema piorar em 30 dias, 6 meses e 2 anos.</p>
         </div>
       </div>
-      <dl className="numeros numeros--risco">
-        <div className="risco-borda--alto"><dt>Risco alto</dt><dd>{conta('alto')}</dd><small>50% ou mais em 6 meses</small></div>
-        <div className="risco-borda--medio"><dt>Risco médio</dt><dd>{conta('medio')}</dd><small>de 25% a 50%</small></div>
-        <div className="risco-borda--baixo"><dt>Risco baixo</dt><dd>{conta('baixo')}</dd><small>menos de 25%</small></div>
-      </dl>
       <h3 className="subtitulo">Quanto cada fator multiplica o risco</h3>
       <table>
         <thead><tr><th>Fator</th><th className="num">Multiplica por</th><th>Faixa (95%)</th></tr></thead>
