@@ -63,7 +63,10 @@ main {
 .indicador span { font-size: 13px; font-weight: 700; color: var(--texto-2); }
 .indicador strong { font-size: 32px; line-height: 1.15; font-weight: 700; }
 .indicador small { font-size: 13px; color: var(--apagado); }
-.indicador--alerta { border-left: 6px solid var(--critico); }
+/* Faixa lateral pela tendência de 30 dias: verde melhorou, vermelho piorou, cinza-azulado neutro. */
+.indicador--boa { border-left-color: #087a08; }
+.indicador--ruim { border-left-color: var(--critico); }
+/* Urgentes em aberto: o ▲ vermelho no título continua sinalizando que há casos nível III. */
 .indicador--alerta > span::before { content: '▲ '; color: var(--critico); }
 
 /* Cartões */
