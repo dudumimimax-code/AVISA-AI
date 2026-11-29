@@ -52,7 +52,7 @@ const LADO = {
 };
 
 export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao, riscos, grande = false }) {
-  const [modo, setModo] = useState('calor'); // calor por padrão: é a primeira coisa que o gestor vê ao abrir o painel
+  const [modo, setModo] = useState('pontos'); // pontos por padrão: os focos de cada categoria aparecem mais limpos
   const caixa = useRef(null);
   const mapa = useRef(null);
   const camada = useRef(null);

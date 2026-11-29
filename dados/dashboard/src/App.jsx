@@ -24,7 +24,7 @@ const FICTICIOS = base.relatos.map((r) => ({ ...r, fotoLocal: r.foto_exemplo || 
 const ORIGENS = [['reais', 'Reais'], ['todos', 'Reais + fictícios'], ['ficticios', 'Fictícios']];
 
 // Páginas do painel. Cada uma tem endereço próprio (#/mapa, #/visao...), para abrir direto no pitch.
-// A primeira é a página inicial (sem endereço): o mapa de calor.
+// A primeira é a página inicial (sem endereço): o mapa.
 const PAGINAS = [
   { id: 'mapa', nome: 'Mapa', pergunta: 'Onde está e onde vai estar' },
   { id: 'visao', nome: 'Visão geral', pergunta: 'O que aconteceu' },
