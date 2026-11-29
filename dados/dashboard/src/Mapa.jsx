@@ -37,7 +37,7 @@ const LADO = {
 };
 
 export default function Mapa({ relatos, bairros, foco, aoEscolher }) {
-  const [modo, setModo] = useState('calor');
+  const [modo, setModo] = useState('pontos'); // pontos por padrão: os focos de cada categoria aparecem mais limpos
   const caixa = useRef(null);
   const mapa = useRef(null);
   const camada = useRef(null);
