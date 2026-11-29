@@ -1,14 +1,19 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { apagarRascunho, lerRascunho, salvarRascunho } from '../services/rascunho';
 import { useNavigate } from 'react-router-dom';
 import Screen from '../components/Screen';
 import PhotoCapture, { Miniatura } from '../components/PhotoCapture';
 import CategoryPicker from '../components/CategoryPicker';
 import { IconCheck } from '../components/Icons';
-import { CATEGORIAS, CONFIG } from '../config';
+import { CATEGORIAS, CONFIG, GUIA_CATEGORIA } from '../config';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
 import { guardarProtocolo } from '../services/protocolos';
-import { formatarCep } from '../services/location';
+import { formatarCep, localAtual } from '../services/location';
+import { anelDoLimite, dentro } from '../../../../dados/limite/geometria.mjs';
+import limiteCotia from '../../../../dados/limite/cotia_limite.geojson?raw';
+
+const COTIA = anelDoLimite(JSON.parse(limiteCotia));
 
 const PASSOS = ['Qual é o problema?', 'Fotografe o problema', 'Confira e envie'];
 
@@ -21,9 +26,44 @@ export default function Relato() {
   const [categoria, setCategoria] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
+  const [restaurado, setRestaurado] = useState(false);
 
-  const local = usuario.localizacao || {};
-  const onde = local.endereco || (local.cep ? `CEP ${formatarCep(local.cep)}` : 'Localização do aparelho');
+  // Volta o rascunho (a página pode ter sido recarregada ao abrir a câmera) e depois guarda cada mudança.
+  useEffect(() => {
+    lerRascunho(usuario.id).then((r) => {
+      if (r) {
+        setCategoria(r.categoria ?? null);
+        setFotos(r.fotos || []);
+        setPasso(r.passo || 0);
+      }
+      setRestaurado(true);
+    });
+  }, [usuario.id]);
+  useEffect(() => {
+    if (restaurado) salvarRascunho(usuario.id, { categoria, fotos, passo });
+  }, [restaurado, usuario.id, categoria, fotos, passo]);
+
+  // O relato vale para onde a pessoa está agora, não para o CEP do cadastro. A câmera do celular, aberta pelo
+  // navegador, entrega a foto sem o GPS (o Android tira por privacidade), então quem diz o lugar é o GPS do aparelho.
+  // A busca começa já nas fotos, quando a pessoa está no local. Sem permissão ou sem sinal: fica o CEP do cadastro.
+  const [gps, setGps] = useState({ estado: 'parado', local: null });
+  const procurarGps = useCallback(() => {
+    setGps({ estado: 'buscando', local: null });
+    localAtual()
+      .then((l) => setGps({ estado: 'ok', local: l }))
+      .catch((e) => setGps({ estado: 'falhou', local: null, motivo: e.message }));
+  }, []);
+  useEffect(() => {
+    if (passo >= 1 && gps.estado === 'parado') procurarGps();
+  }, [passo, gps.estado, procurarGps]);
+
+  // Sem GPS agora: a última posição conhecida, ou o centro de Cotia (aproximado, fora do antifraude).
+  const cadastro = usuario.localizacao || { ...CONFIG.CENTRO_COTIA, origem: 'aproximada' };
+  const local = gps.local || cadastro;
+  const ondeCadastro = cadastro.endereco || (cadastro.cep ? `CEP ${formatarCep(cadastro.cep)}` : 'Cotia (local aproximado)');
+  // GPS fora do município: avisa antes de enviar (a API da IA também recusa)
+  const foraDeCotia = gps.local ? !dentro(gps.local.lat, gps.local.lng, COTIA) : false;
+  const onde = gps.local ? gps.local.endereco || 'Onde você está agora' : ondeCadastro;
   const faltam = Math.max(CONFIG.FOTOS_MINIMO - fotos.length, 0);
   const podeSeguir = [categoria, faltam === 0, categoria && faltam === 0][passo];
   const ajuda = passo === 1 ? ` Tire pelo menos ${CONFIG.FOTOS_MINIMO} fotos (no máximo ${CONFIG.FOTOS_MAXIMO}).` : '';
@@ -38,8 +78,9 @@ export default function Relato() {
         usuarioId: usuario.id,
         fotos,
         categoria,
-        localizacao: usuario.localizacao,
+        localizacao: local,
       });
+      await apagarRascunho(usuario.id);
       guardarProtocolo(usuario.id, relato, onde);
       atualizarPontos();
       nav('/resultado', { state: { relato } });
@@ -52,7 +93,11 @@ export default function Relato() {
   return (
     <Screen
       barra="Novo relato"
-      voltar={() => (passo === 0 ? nav('/inicio') : !enviando && setPasso(passo - 1))}
+      voltar={() => {
+        if (passo > 0) return !enviando && setPasso(passo - 1);
+        apagarRascunho(usuario.id); // saiu do relato: começa do zero na próxima vez
+        nav('/inicio');
+      }}
       titulo={PASSOS[passo]}
       subtitulo={`Passo ${passo + 1} de ${PASSOS.length}.${ajuda}`}
       topo={
@@ -66,11 +111,14 @@ export default function Relato() {
       }
       rodape={
         <>
+          {ultimo && foraDeCotia && (
+            <p className="erro" role="alert">Você está fora de Cotia. O AVISA.AÍ recebe só problemas dentro do município.</p>
+          )}
           {erro && <p className="erro" role="alert">{erro}</p>}
           <button
             type="button"
             className="btn btn--primary"
-            disabled={!podeSeguir || enviando}
+            disabled={!podeSeguir || enviando || (ultimo && foraDeCotia)}
             onClick={ultimo ? enviar : () => setPasso(passo + 1)}
           >
             {!ultimo ? avancar : enviando ? 'A IA está analisando…' : 'Enviar relato'}
@@ -85,6 +133,19 @@ export default function Relato() {
         </>
       )}
 
+      {passo === 1 && GUIA_CATEGORIA[categoria] && (
+        <details className="guia" open={fotos.length === 0}>
+          <summary>O que a IA aceita como “{CATEGORIAS.find((c) => c.id === categoria)?.rotulo}”</summary>
+          <ul className="guia__lista guia__lista--sim">
+            {GUIA_CATEGORIA[categoria].vale.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+          <p className="guia__nao">Não vale:</p>
+          <ul className="guia__lista guia__lista--nao">
+            {GUIA_CATEGORIA[categoria].naoVale.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+          <p className="meta">Tire as fotos agora, no local: foto antiga ou da internet faz a IA desconfiar.</p>
+        </details>
+      )}
       {passo === 1 && <PhotoCapture fotos={fotos} onChange={setFotos} />}
 
       {ultimo && (
@@ -98,6 +159,14 @@ export default function Relato() {
             <div className="card__body">
               <h2>{CATEGORIAS.find((c) => c.id === categoria)?.rotulo}</h2>
               <p className="meta">{onde}</p>
+              {gps.estado === 'ok' && <p className="meta">Local pelo GPS do celular, agora.</p>}
+              {gps.estado === 'buscando' && <p className="meta" role="status">Procurando sua localização…</p>}
+              {gps.estado === 'falhou' && (
+                <p className="meta" role="status">
+                  {gps.motivo} Vamos usar um local aproximado.{' '}
+                  <button type="button" className="link" onClick={procurarGps}>Tentar de novo</button>
+                </p>
+              )}
               <p className="meta">{fotos.length} fotos</p>
             </div>
           </div>

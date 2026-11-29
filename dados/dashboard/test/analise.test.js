@@ -12,7 +12,7 @@ const base = JSON.parse(readFileSync(new URL('../../base_simulada.json', import.
 const hoje = base.gerado_para;
 
 test('a base é coerente', () => {
-  assert.ok(base.relatos.length >= 250, 'o plano pede cerca de 300 relatos');
+  assert.ok(base.relatos.length >= 120 && base.relatos.length <= 220, 'base enxuta: cerca de 150 relatos, com focos por categoria');
   const bairros = new Set(base.bairros.map((b) => b.nome));
   for (const r of base.relatos) {
     assert.ok(CATEGORIAS.some((c) => c.id === r.categoria), r.id);
@@ -106,10 +106,19 @@ test('bairros e relatos ficam dentro do limite de Cotia', () => {
 test('relatos se espalham pelo bairro sem trocar de bairro', () => {
   for (const r of base.relatos) assert.equal(maisProximo(r.lat, r.lon, base.bairros), r.bairro, r.id);
   for (const categoria of CATEGORIAS) {
-    // Pontos distintos em grade de ~1 km: cada categoria precisa cobrir boa parte da cidade.
+    // Ainda aparecem pontos em vários lugares (grade de ~1 km), não um ponto só.
     const celulas = new Set(base.relatos.filter((r) => r.categoria === categoria.id)
       .map((r) => `${r.lat.toFixed(2)},${r.lon.toFixed(2)}`));
-    assert.ok(celulas.size >= 35, `${categoria.id}: ${celulas.size} células`);
+    assert.ok(celulas.size >= 12, `${categoria.id}: ${celulas.size} células`);
+  }
+});
+
+test('cada categoria urbana tem um foco claro', () => {
+  const focos = { buraco: 'Caucaia do Alto', descarte_irregular: 'Parque Miguel Mirizola', esgoto: 'Jardim Sandra' };
+  for (const [categoria, bairro] of Object.entries(focos)) {
+    const dela = base.relatos.filter((r) => r.categoria === categoria);
+    const noFoco = dela.filter((r) => r.bairro === bairro).length;
+    assert.ok(noFoco / dela.length >= 0.4, `${categoria}: ${noFoco} de ${dela.length} em ${bairro}`);
   }
 });
 

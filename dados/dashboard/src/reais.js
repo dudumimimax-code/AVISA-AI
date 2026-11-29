@@ -32,6 +32,10 @@ export function paraRelato(linha, bairros) {
     justificativa: linha.justificativa || null,
     // só link do Drive; a pasta é privada, então abre apenas para quem tem acesso
     foto: /^https:\/\/drive\.google\.com\//.test(linha.foto || '') ? linha.foto : null,
+    // cópia guardada pela API da IA (ia/avisa_ia/api.py), servida no mesmo endereço do app: abre sem Drive
+    fotoLocal: /^[A-Za-z0-9_-]{1,64}$/.test(String(linha.id)) ? `/api/fotos/${linha.id}.jpg` : null,
+    confianca: Number(linha.confianca) || null,
+    criado_em: linha.criado_em || null,
   };
 }
 

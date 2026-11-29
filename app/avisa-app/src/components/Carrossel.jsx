@@ -45,8 +45,9 @@ export default function Carrossel({ itens, intervaloMs = CONFIG.BLOG_INTERVALO_M
 
   const conteudo = (
     <>
-      <div className="slide__arte">
-        <Icone />
+      <div className={'slide__arte' + (item.imagem ? ' slide__arte--foto' : '')}>
+        {item.imagem ? <img src={item.imagem} alt="" loading="lazy" /> : <Icone />}
+        {item.credito && <small className="slide__credito">{item.credito}</small>}
         <span className="slide__selo">{tipo.selo || item.selo || 'AVISA.AÍ'}</span>
       </div>
       <div className="slide__texto">

@@ -13,7 +13,7 @@ npm run dev        # abra no celular: http://IP-DO-SEU-PC:5173
 
 ## Aba "Painel" (dashboard de dados)
 
-A aba mostra o app de `dados/dashboard`, com **dados fictícios**, dentro de um quadro. O `npm run dev` do app já sobe o painel na porta 5180. Só na primeira vez, instale as dependências dele:
+A aba mostra o app de `dados/dashboard`, com **dados fictícios**, dentro de um quadro. O `npm run dev` do app já sobe o painel na porta 5180 e o entrega em `/painel/`, no mesmo endereço do app (por isso funciona também por um túnel do Cloudflare). Só na primeira vez, instale as dependências dele:
 
 ```bash
 npm install --prefix ../../dados/dashboard

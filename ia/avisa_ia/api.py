@@ -9,17 +9,23 @@ import os
 import uuid
 from pathlib import Path
 
+import re
+
 from fastapi import BackgroundTasks, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from PIL import UnidentifiedImageError
 
-from . import planilha
+from . import imagem, planilha
 from .antifraude import RegistroHashes
 from .classificador import ClassificadorClaude
 from .pipeline import MAXIMO_FOTOS, Analisador
 from .schema import Categoria, Resultado
 
 TAMANHO_MAXIMO = 15 * 1024 * 1024  # 15 MB
+# Foto principal de cada relato, reduzida, para o painel mostrar sem abrir o Drive.
+PASTA_FOTOS = Path(os.environ.get("AVISA_IA_FOTOS", Path(__file__).parent.parent / "dados_locais" / "fotos"))
+ID_SEGURO = re.compile(r"^[A-Za-z0-9_-]{1,64}$")  # vira nome de arquivo: nada de / ou ..
 ARQUIVO_HASHES = Path(os.environ.get("AVISA_IA_HASHES", Path(__file__).parent.parent / "dados_locais" / "hashes.json"))
 
 app = FastAPI(title="AVISA.AÍ · IA", version="0.1.0")
@@ -44,6 +50,29 @@ def analisador() -> Analisador:
     if _analisador is None:
         _analisador = Analisador(ClassificadorClaude(), RegistroHashes(ARQUIVO_HASHES))
     return _analisador
+
+
+def guardar_foto(id_relato: str, fotos: list[bytes], resultado: Resultado) -> None:
+    """Salva a foto que a IA apontou como principal (lado maior 1568 px, JPEG). Falha só não salva."""
+    if not ID_SEGURO.match(id_relato):
+        return
+    n = resultado.ia.foto_principal if resultado.ia else 1
+    try:
+        img = imagem.abrir(fotos[n - 1 if 1 <= n <= len(fotos) else 0]).imagem
+        img.thumbnail((imagem.LADO_MAXIMO, imagem.LADO_MAXIMO))
+        PASTA_FOTOS.mkdir(parents=True, exist_ok=True)
+        img.save(PASTA_FOTOS / f"{id_relato}.jpg", format="JPEG", quality=82)
+    except Exception:
+        pass
+
+
+@app.get("/fotos/{id_relato}.jpg")
+def foto(id_relato: str) -> FileResponse:
+    # O id do relato é aleatório (14 caracteres): só quem vê o relato no painel chega na foto.
+    arquivo = PASTA_FOTOS / f"{id_relato}.jpg"
+    if not ID_SEGURO.match(id_relato) or not arquivo.is_file():
+        raise HTTPException(404, "Foto não encontrada.")
+    return FileResponse(arquivo, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
 
 
 @app.get("/saude")
@@ -86,6 +115,7 @@ async def analisar(
         resultado = analisador().analisar(dados, categoria, local, id_relato)
     except UnidentifiedImageError:
         raise HTTPException(400, "Arquivo não é uma imagem válida.")
+    tarefas.add_task(guardar_foto, id_relato, dados, resultado)
     if planilha.ligada():
         linha = planilha.montar_linha(
             resultado, id_relato=id_relato, categoria_escolhida=categoria.value,

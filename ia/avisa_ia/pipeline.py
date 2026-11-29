@@ -8,12 +8,14 @@ import os
 import uuid
 from datetime import datetime
 
-from . import antifraude, imagem
+from . import antifraude, imagem, municipio
 from .classificador import Classificador, ErroIA
 from .schema import Antifraude, Categoria, ClassificacaoIA, Decisao, Resultado, Veracidade
 
 LIMIAR_CONFIRMAR = float(os.environ.get("AVISA_IA_LIMIAR_CONFIRMAR", "0.8"))
 LIMIAR_REJEITAR = float(os.environ.get("AVISA_IA_LIMIAR_REJEITAR", "0.7"))
+# O AVISA.AÍ é de Cotia: relato com localização fora do município é recusado. "0" desliga (testes de outra cidade).
+SO_COTIA = os.environ.get("AVISA_SO_COTIA", "1") != "0"
 
 
 MAXIMO_FOTOS = 5
@@ -50,6 +52,18 @@ class Analisador:
                 antifraude=checagem,
                 num_fotos=num,
             )
+
+        if SO_COTIA:
+            # Posições conhecidas: a do celular na hora do relato e o GPS gravado nas fotos.
+            pontos = ([local] if local else []) + [f.exif_gps for f in fotos if f.exif_gps]
+            if pontos and not any(municipio.dentro(lat, lon) for lat, lon in pontos):
+                # Não gasta chamada de IA com relato de outra cidade.
+                return Resultado(
+                    decisao=Decisao.REJEITADO,
+                    motivo=f"O local do relato fica fora de {municipio.NOME}. O AVISA.AÍ recebe só problemas dentro do município.",
+                    antifraude=checagem,
+                    num_fotos=num,
+                )
 
         try:
             ia = self.classificador.classificar([imagem.para_base64_jpeg(f.imagem) for f in fotos], categoria_informada)

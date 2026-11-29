@@ -25,7 +25,7 @@ export default function dashboardJunto() {
           return;
         }
         // stdin em pipe: se o app for encerrado à força, o Vite do painel percebe e fecha junto
-        const painel = spawn(process.execPath, [VITE, '--host', '--strictPort'], {
+        const painel = spawn(process.execPath, [VITE, '--host', '--strictPort', '--base', '/painel/'], {
           cwd: PASTA,
           stdio: ['pipe', 'ignore', 'pipe'],
           env: { ...process.env, CI: '' },

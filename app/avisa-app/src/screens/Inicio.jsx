@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Screen from '../components/Screen';
 import {
-  IconBusca, IconCamera, IconCheck, IconDocumento, IconGrafico, IconPessoas, IconSeta, IconTelefone,
+  IconBusca, IconCamera, IconCesta, IconCheck, IconDocumento, IconGrafico, IconPessoas, IconSeta, IconTelefone,
 } from '../components/Icons';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
@@ -40,6 +40,7 @@ export default function Inicio() {
   const [busca, setBusca] = useState('');
   const [pendentes, setPendentes] = useState(0);
   const feitos = Math.min(pontos.total, pontos.meta);
+  const faltam = pontos.meta - feitos;
 
   useEffect(() => {
     const { lat, lng } = usuario.localizacao || {};
@@ -69,6 +70,28 @@ export default function Inicio() {
         </>
       }
     >
+      {/* O prêmio logo de cara: o que falta e o atalho mais rápido para chegar lá */}
+      <section className="bonus" aria-label="Seu prêmio">
+        <span className="bonus__icone"><IconCesta /></span>
+        <div className="bonus__texto">
+          {pontos.cestaLiberada ? (
+            <>
+              <b>Sua cesta básica está liberada!</b>
+              <span>Mostre a tela de Pontos no Mercado Parceiro.</span>
+            </>
+          ) : (
+            <>
+              <b>Faltam {faltam} {faltam === 1 ? 'ação' : 'ações'} para ganhar uma cesta básica</b>
+              <span>Viu um problema por perto? Cada relato vale 1 ponto.</span>
+            </>
+          )}
+        </div>
+        {/* Relatar vem primeiro: a pessoa fotografa o que está à sua frente, sem ir até o relato de outro vizinho */}
+        <Link className="btn btn--primary bonus__btn" to={pontos.cestaLiberada ? '/pontos' : '/relatar'}>
+          {pontos.cestaLiberada ? 'Ver como retirar' : 'Relatar um problema'}
+        </Link>
+      </section>
+
       <label className="busca">
         <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar serviço ou protocolo" aria-label="Buscar serviço ou protocolo" />
         <IconBusca width={22} height={22} />

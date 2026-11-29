@@ -42,7 +42,10 @@ async function request(endpoint, { arg, query, body, publico = false } = {}) {
       const j = await res.json();
       detalhe = j.detail || j.message || '';
     } catch {}
-    if (res.status === 401 && token) window.dispatchEvent(new Event('avisa:sessao-expirada'));
+    // Só quem emite a sessão pode dizer que ela venceu. No modo híbrido sem `auth`, o login é de demonstração:
+    // um 401 ali é de outra coisa (a chave de lançamento da IA) e não pode deslogar nem apagar o relato na tela.
+    const loginReal = CONFIG.API_MODE === 'http' || CONFIG.API_REAL.includes('auth');
+    if (res.status === 401 && token && loginReal) window.dispatchEvent(new Event('avisa:sessao-expirada'));
     throw new ApiError(typeof detalhe === 'string' && detalhe ? detalhe : `Erro ${res.status}`, res.status);
   }
   return res.status === 204 ? null : res.json();
@@ -60,6 +63,15 @@ export const http = {
   // Envia o id_token do Google; o BACKEND confere com o Google e devolve a sessão.
   async loginGoogle({ credencial }) {
     return normalizarUsuario(await request(ENDPOINTS.loginGoogle, { body: { id_token: credencial }, publico: true }));
+  },
+
+  async entrarComCpf({ nome, cpf }) {
+    return normalizarUsuario(await request(ENDPOINTS.entrarComCpf, { body: { nome, cpf }, publico: true }));
+  },
+
+  // `codigo` = o code que o gov.br devolve no redirecionamento; o BACKEND troca por token e lê nome e CPF.
+  async loginGovBr({ codigo }) {
+    return normalizarUsuario(await request(ENDPOINTS.loginGovBr, { body: { codigo }, publico: true }));
   },
 
   async definirCpf({ cpf }) {

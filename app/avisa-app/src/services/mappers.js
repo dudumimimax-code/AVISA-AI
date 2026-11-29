@@ -76,7 +76,13 @@ export function normalizarPontos(raw) {
   const r = unwrap(raw) || {};
   const total = Number(pick(r, 'total', 'pontos', 'points') ?? 0);
   const meta = Number(pick(r, 'meta', 'goal') ?? CONFIG.PONTOS_META);
-  return { total, meta, cestaLiberada: Boolean(pick(r, 'cestaLiberada', 'cesta_liberada')) || total >= meta };
+  return {
+    total,
+    meta,
+    cestaLiberada: Boolean(pick(r, 'cestaLiberada', 'cesta_liberada')) || total >= meta,
+    relatos: Number(pick(r, 'relatos', 'total_relatos') ?? 0),
+    confirmacoes: Number(pick(r, 'confirmacoes', 'total_confirmacoes') ?? 0),
+  };
 }
 
 export function normalizarUsuario(raw, fallback = {}) {
@@ -137,6 +143,8 @@ export function normalizarNoticia(raw) {
     url: urlSegura(pick(r, 'url', 'link')),
     destaque: Boolean(pick(r, 'destaque', 'carrossel', 'featured')), // true = entra no carrossel
     selo: pick(r, 'selo', 'badge') ?? null, // só vale para tipo 'avisa'; os outros têm selo fixo
+    imagem: urlSegura(pick(r, 'imagem', 'image', 'foto')),
+    credito: pick(r, 'credito', 'credit') ?? null, // autor e licença da foto
   };
 }
 

@@ -3,7 +3,7 @@ const env = import.meta.env;
 
 // Grupos de rotas que podem ir para o backend de verdade, um de cada vez, no modo 'hibrido'.
 export const GRUPOS_API = {
-  auth: ['registrar', 'entrar', 'loginGoogle', 'definirCpf'],
+  auth: ['registrar', 'entrar', 'loginGoogle', 'definirCpf', 'entrarComCpf', 'loginGovBr'],
   relato: ['criarRelato'],
   tasks: ['listarTasks', 'confirmarRelato'],
   resolvidos: ['listarResolvidos'],
@@ -22,9 +22,11 @@ export const CONFIG = {
 
   // Login com Google. Sem client id, o app mostra um botão de DEMO (só funciona com mock).
   GOOGLE_CLIENT_ID: env.VITE_GOOGLE_CLIENT_ID || '',
+  // gov.br (Login Único): enquanto o backend não estiver credenciado, o botão entra numa conta de exemplo.
+  GOVBR_REAL: env.VITE_GOVBR_REAL === 'true',
 
   // Perguntas em aberto do grafo
-  CONFIRMACOES_NECESSARIAS: Number(env.VITE_CONFIRMACOES || 3),
+  CONFIRMACOES_NECESSARIAS: Number(env.VITE_CONFIRMACOES || 10), // 10 vizinhos: valida com segurança
   PONTOS_META: Number(env.VITE_PONTOS_META || 5),
   PONTOS_POR_RELATO: 1,
   PONTOS_POR_CONFIRMACAO: 1,
@@ -35,8 +37,9 @@ export const CONFIG = {
   BLOG_INTERVALO_MS: 5000, // o carrossel troca sozinho a cada 5 s
   BLOG_JANELA_PATROCINIO: 3, // no máximo 1 card patrocinado a cada 3 do carrossel
 
-  // Painel de dados (dados/dashboard), que roda como um app separado. Sem a variável: mesma máquina, porta 5180.
-  DASHBOARD_URL: env.VITE_DASHBOARD_URL || `http://${globalThis.location?.hostname || 'localhost'}:5180`,
+  // Painel de dados (dados/dashboard), que roda como um app separado. Sem a variável: /painel/ no endereço do app
+  // (no `npm run dev` o Vite repassa para a porta 5180).
+  DASHBOARD_URL: env.VITE_DASHBOARD_URL || './painel/',
 
   MOCK_LATENCY_MS: 900,
   CENTRO_COTIA: { lat: -23.6032, lng: -46.919 },
@@ -58,6 +61,35 @@ export const API_CATEGORIA_IDS = {
   desmatamento: 'desmatamento',
 };
 
+// O que a IA aceita em cada categoria (mesmos critérios do prompt em ia/avisa_ia/classificador.py).
+// Aparece antes das fotos, para a pessoa saber o que fotografar.
+export const GUIA_CATEGORIA = {
+  buraco: {
+    vale: ['Buraco, cratera ou afundamento na rua, calçada ou estrada', 'Que atrapalhe a passagem: obriga carro ou pedestre a desviar'],
+    naoVale: ['Rachadura pequena ou desgaste do asfalto', 'Buraco dentro de casa ou terreno particular'],
+  },
+  descarte: {
+    vale: ['Lixo, entulho, móveis ou restos de obra jogados em calçada, rua, terreno ou beira de rio', 'Lixo queimado também conta aqui'],
+    naoVale: ['Lixo ensacado esperando a coleta, no dia certo', 'Uma embalagem solta no chão'],
+  },
+  esgoto: {
+    vale: ['Esgoto a céu aberto, bueiro transbordando', 'Água escura ou com espuma escorrendo pela calçada, rua ou córrego'],
+    naoVale: ['Poça de água de chuva limpa', 'Problema dentro da sua casa'],
+  },
+  desmatamento: {
+    vale: ['Árvores cortadas, mata derrubada', 'Queimada em mato, árvores ou pasto'],
+    naoVale: ['Poda de árvore feita pela prefeitura', 'Lixo queimando (escolha "Lixo jogado")'],
+  },
+};
+
+// Recompensas de patrocinadores (monetização). Nomes GENÉRICOS de propósito: troque pelo parceiro real
+// só depois de um acordo. `conta`: 'relatos' ou 'confirmacoes'; `meta`: quantos para liberar.
+export const RECOMPENSAS = [
+  { id: 'pizza', parceiro: 'Pizzaria Parceira', premio: 'Rodízio com 20% de desconto', conta: 'confirmacoes', meta: 8 },
+  { id: 'atacado', parceiro: 'Atacado Parceiro', premio: 'Cupom de R$ 20 em compras acima de R$ 150', conta: 'relatos', meta: 10 },
+  { id: 'mercado', parceiro: 'Mercado do Bairro', premio: '10% de desconto na compra do mês', conta: 'relatos', meta: 5 },
+];
+
 export const NIVEIS = {
   1: { rotulo: 'Nível I', descricao: 'leve' },
   2: { rotulo: 'Nível II', descricao: 'médio' },
@@ -69,6 +101,8 @@ export const ENDPOINTS = {
   registrar: { method: 'POST', path: () => '/auth/registro' },
   entrar: { method: 'POST', path: () => '/auth/login' },
   loginGoogle: { method: 'POST', path: () => '/auth/google' },
+  entrarComCpf: { method: 'POST', path: () => '/auth/cpf' },
+  loginGovBr: { method: 'POST', path: () => '/auth/govbr' }, // recebe o code do gov.br (OAuth do Login Único)
   definirCpf: { method: 'POST', path: () => '/usuarios/me/cpf' }, // quem entrou com Google completa o CPF
   // Enquanto não existe backend, o relato vai direto para a API da IA (ia/README.md).
   // Quando o backend existir, volte para '/relatos' e ele repassa a foto à IA.

@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet.heat';
-import { CATEGORIAS, NIVEIS, STATUS } from './analise.js';
-import { dataBR } from './formato.js';
+import { CATEGORIAS } from './analise.js';
 import limiteTexto from '../../limite/cotia_limite.geojson?raw';
 import { anelDoLimite } from '../../limite/geometria.mjs';
 
 const COR = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.cor]));
-const ROTULO = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.rotulo]));
 // Limite oficial de Cotia (IBGE), convertido para a ordem [lat, lon] do Leaflet.
 const COTIA = anelDoLimite(JSON.parse(limiteTexto)).map(([lon, lat]) => [lat, lon]);
 const MUNDO = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
@@ -38,12 +36,7 @@ const LADO = {
   'Caucaia do Alto': 'abaixo',
 };
 
-function balao(r) {
-  return `<strong>${ROTULO[r.categoria]} · nível ${NIVEIS[r.nivel]}</strong><br>
-    ${r.bairro} · ${dataBR(r.data)}<br>${STATUS[r.status]}${r.resolvido_em ? ` em ${dataBR(r.resolvido_em)}` : ''}${r.protocolo ? `<br>Protocolo ${r.protocolo}` : ''}${r.foto ? `<br><a href="${encodeURI(r.foto)}" target="_blank" rel="noopener">Ver foto</a>` : ''}`;
-}
-
-export default function Mapa({ relatos, bairros, foco }) {
+export default function Mapa({ relatos, bairros, foco, aoEscolher }) {
   const [modo, setModo] = useState('calor');
   const caixa = useRef(null);
   const mapa = useRef(null);
@@ -91,11 +84,11 @@ export default function Mapa({ relatos, bairros, foco }) {
       camada.current = L.layerGroup(relatos.map((r) =>
         L.circleMarker([r.lat, r.lon], {
           radius: 3 + r.nivel * 2, color: '#fff', weight: 1.5, fillColor: COR[r.categoria], fillOpacity: 0.9,
-        }).bindPopup(balao(r))));
+        }).on('click', () => aoEscolher(r))));
     }
     camada.current.addTo(m);
     return () => { camada.current.remove(); };
-  }, [relatos, modo, bairros]);
+  }, [relatos, modo, bairros, aoEscolher]);
 
   // Relato escolhido na fila de atendimento.
   useEffect(() => {
@@ -104,7 +97,7 @@ export default function Mapa({ relatos, bairros, foco }) {
     m.setView([foco.lat, foco.lon], 15, { animate: false });
     destaque.current = L.circleMarker([foco.lat, foco.lon], {
       radius: 12, color: '#22282e', weight: 3, fillColor: COR[foco.categoria], fillOpacity: 0.9,
-    }).addTo(m).bindPopup(balao(foco)).openPopup();
+    }).addTo(m).on('click', () => aoEscolher(foco));
     caixa.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     return () => { destaque.current.remove(); };
   }, [foco, bairros]);
@@ -115,7 +108,7 @@ export default function Mapa({ relatos, bairros, foco }) {
         <div>
           <h2>{modo === 'calor' ? 'Mapa de calor' : 'Relatos no mapa'}</h2>
           <p className="sub">
-            {modo === 'calor' ? 'Cor: categoria. Mais forte: mais relatos e mais graves.' : 'Cor: categoria. Tamanho: nível de gravidade.'}
+            {modo === 'calor' ? 'Cor: categoria. Mais forte: mais relatos e mais graves.' : 'Cor: categoria. Tamanho: gravidade. Toque num ponto para ver o relato.'}
           </p>
         </div>
         <div className="botoes">

@@ -33,12 +33,26 @@ const BAIRROS = [
 const CHUVA_MES = { 1: 255, 2: 225, 3: 185, 4: 85, 5: 70, 6: 55, 7: 42, 8: 36, 9: 82, 10: 128, 11: 150, 12: 212 };
 
 // Relatos esperados por mês em cada categoria.
+// Volume reduzido para o mapa ficar legível: cada categoria tem um foco claro e poucos pontos espalhados.
 const VOLUME = {
-  buraco: (chuva) => 3.5 + chuva * 0.055,
-  descarte_irregular: () => 7.5,
-  esgoto: (chuva) => 3.5 + chuva * 0.016,
-  desmatamento: (_, mes) => (mes >= 6 && mes <= 9 ? 9 : 3), // queimadas na seca
+  buraco: (chuva) => 1.6 + chuva * 0.025,
+  descarte_irregular: () => 3.4,
+  esgoto: (chuva) => 1.6 + chuva * 0.007,
+  desmatamento: (_, mes) => (mes >= 6 && mes <= 9 ? 4 : 1.4), // queimadas na seca
 };
+
+// Foco de cada categoria: um bairro concentra boa parte dos relatos, num raio pequeno em volta de um ponto.
+// Desmatamento não tem foco de bairro: ele já se concentra nas áreas de mata.
+const FOCOS = {
+  buraco: { bairro: 'Caucaia do Alto', fracao: 0.55, raioKm: 1.3 },
+  descarte_irregular: { bairro: 'Parque Miguel Mirizola', fracao: 0.55, raioKm: 0.9 },
+  esgoto: { bairro: 'Jardim Sandra', fracao: 0.5, raioKm: 1 },
+};
+const acasoFoco = criarSorteio(SEMENTE + 3);
+
+// Fotos de exemplo (da internet, as mesmas de ia/fotos_teste) copiadas para dados/dashboard/public/fotos.
+// Cada relato fictício recebe uma foto da sua categoria e nível, para a ficha do painel não ficar vazia.
+const FOTOS = JSON.parse(readFileSync(new URL('dashboard/public/fotos/indice.json', import.meta.url), 'utf8'));
 
 const CHANCE_NIVEL = {
   buraco: [0.4, 0.4, 0.2],
@@ -140,7 +154,9 @@ for (const [i, { chave, dias }] of meses.entries()) {
     const chuvaCheia = chuva_mm / fracao;
     const n = Math.round(volume(chuvaCheia, mes) * fracao * (0.85 + acaso() * 0.3));
     for (let k = 0; k < n; k++) {
-      const bairro = sortear(BAIRROS, (b) => b.peso[categoria]);
+      const foco = FOCOS[categoria];
+      const noFoco = foco && acasoFoco() < foco.fracao;
+      const bairro = noFoco ? BAIRROS.find((b) => b.nome === foco.bairro) : sortear(BAIRROS, (b) => b.peso[categoria]);
       // Em buraco e esgoto, dias depois de chuva forte recebem mais relatos.
       const data = sortear(dias, (d) => (categoria === 'buraco' || categoria === 'esgoto' ? 5 + chuva7d(d) / 4 : 1));
       const nivel = sortear([1, 2, 3], (v) => CHANCE_NIVEL[categoria][v - 1]);
@@ -150,13 +166,22 @@ for (const [i, { chave, dias }] of meses.entries()) {
         categoria,
         nivel,
         bairro: bairro.nome,
-        ...posicao(categoria, bairro),
+        ...(noFoco ? pontoNoFoco(bairro, foco.raioKm) : posicao(categoria, bairro)),
         data,
         chuva_mm_7d: chuva7d(data),
         ...situacao(data, idade, nivel),
       });
     }
   }
+}
+
+// Ponto perto do centro do bairro-foco: forma o aglomerado que aparece no mapa de calor.
+function pontoNoFoco(bairro, raioKm) {
+  for (let tentativa = 0; tentativa < 1000; tentativa++) {
+    const { lat, lon } = noCirculo(bairro, raioKm, acasoFoco);
+    if (dentro(lat, lon, LIMITE) && maisProximo(lat, lon, BAIRROS) === bairro.nome) return { lat, lon };
+  }
+  return pontoNoBairro(bairro);
 }
 
 // Desmatamento vai quase todo para a mata; as outras categorias ficam nos bairros.
@@ -187,11 +212,15 @@ function situacao(data, idade, nivel) {
 
 relatos.sort((a, b) => a.data.localeCompare(b.data));
 let protocolo = 0;
-const base = relatos.map((r, i) => ({
-  id: `R${String(i + 1).padStart(4, '0')}`,
-  protocolo: r.validado_por ? `AVS-${r.data.slice(0, 4)}-${String(++protocolo).padStart(5, '0')}` : null,
-  ...r,
-}));
+const base = relatos.map((r, i) => {
+  const opcoes = FOTOS[r.categoria]?.[r.nivel] || FOTOS[r.categoria]?.todas || [];
+  return {
+    id: `R${String(i + 1).padStart(4, '0')}`,
+    protocolo: r.validado_por ? `AVS-${r.data.slice(0, 4)}-${String(++protocolo).padStart(5, '0')}` : null,
+    ...r,
+    foto_exemplo: opcoes.length ? opcoes[i % opcoes.length] : null,
+  };
+});
 
 const saida = (nome) => fileURLToPath(new URL(nome, import.meta.url));
 writeFileSync(
