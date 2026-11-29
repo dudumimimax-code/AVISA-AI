@@ -9,6 +9,7 @@ import { buscarReais, planilhaLigada } from './reais.js';
 import Resolvidos from './Resolvidos.jsx';
 import Detalhe from './Detalhe.jsx';
 import Recentes from './Recentes.jsx';
+import Recusados from './Recusados.jsx';
 import { dataBR, pct } from './formato.js';
 import { Bairros, nomeMes } from './Graficos.jsx';
 
@@ -70,6 +71,7 @@ export default function App() {
   const [estadoReais, setEstadoReais] = useState(planilhaLigada() ? 'carregando' : 'desligada');
   const [origem, setOrigem] = useState('todos');
   const [aberto, setAberto] = useState(null); // relato mostrado na ficha
+  const [aba, setAba] = useState('painel'); // 'painel' | 'recusados'
   const abrir = useCallback((r) => setAberto(r), []);
   const trocarOrigem = (v) => { setOrigem(v); setFoco(null); };
 
@@ -110,6 +112,11 @@ export default function App() {
           <p className="marca">AVISA.AÍ</p>
           <h1>Painel da Secretaria · Cotia/SP</h1>
         </div>
+        <div className="origem" role="tablist" aria-label="Seções do painel">
+          {[['painel', 'Painel'], ['recusados', 'Recusados pela IA']].map(([id, nome]) => (
+            <button key={id} type="button" role="tab" aria-selected={aba === id} aria-pressed={aba === id} onClick={() => setAba(id)}>{nome}</button>
+          ))}
+        </div>
         {planilhaLigada() && (
           <div className="origem" role="group" aria-label="Origem dos dados">
             {ORIGENS.map(([id, nome]) => (
@@ -128,6 +135,12 @@ export default function App() {
         )}
       </header>
 
+      {aba === 'recusados' ? (
+        <main className="main--unico">
+          <Recusados relatos={todos.filter((r) => r.status === 'rejeitado')} aoEscolher={abrir} />
+          {aberto && <Detalhe r={aberto} aoFechar={() => setAberto(null)} />}
+        </main>
+      ) : (
       <main>
         <aside className="cartao lateral" aria-label="Filtros">
           <h2>Filtros</h2>
@@ -256,6 +269,7 @@ export default function App() {
           </footer>
         </div>
       </main>
+      )}
     </>
   );
 }

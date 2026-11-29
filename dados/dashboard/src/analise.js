@@ -18,17 +18,20 @@ export const STATUS = {
   rejeitado: 'Rejeitado',
 };
 
+// Fluxo do relato: aguardando vizinhos -> em aberto (validado, a prefeitura ainda não resolveu) -> resolvido.
+// Os recusados pela IA não entram aqui: ficam na aba "Recusados pela IA".
 export const SITUACOES = {
-  validados: { rotulo: 'Validados', status: ['confirmado', 'em_atendimento', 'resolvido'] },
   abertos: { rotulo: 'Em aberto', status: ['confirmado', 'em_atendimento'] },
-  resolvidos: { rotulo: 'Resolvidos', status: ['resolvido'] },
   aguardando: { rotulo: 'Aguardando vizinhos', status: ['aguardando'] },
-  todos: { rotulo: 'Todos, com rejeitados', status: Object.keys(STATUS) },
+  resolvidos: { rotulo: 'Resolvidos', status: ['resolvido'] },
 };
+
+// Validado = aceito pela IA ou pelos vizinhos (em aberto + resolvido). Usado nos indicadores.
+const VALIDADOS = [...SITUACOES.abertos.status, ...SITUACOES.resolvidos.status];
 
 export const PERIODOS = { 30: 'Últimos 30 dias', 90: 'Últimos 90 dias', 365: 'Últimos 12 meses' };
 
-export const FILTROS_INICIAIS = { periodo: '365', categorias: [], niveis: [], bairro: '', situacao: 'validados' };
+export const FILTROS_INICIAIS = { periodo: '365', categorias: [], niveis: [], bairro: '', situacao: 'abertos' };
 
 const DIA = 86400000;
 export const diasEntre = (de, ate) => Math.round((Date.parse(ate) - Date.parse(de)) / DIA);
@@ -57,7 +60,7 @@ export function mediana(valores) {
 
 /** Resumo do que já foi resolvido no recorte: total, prazos e divisão por categoria e nível. */
 export function resolvidos(recorte, hoje) {
-  const validados = recorte.filter((r) => SITUACOES.validados.status.includes(r.status));
+  const validados = recorte.filter((r) => VALIDADOS.includes(r.status));
   const lista = validados
     .filter((r) => r.status === 'resolvido')
     .map((r) => ({ ...r, dias: diasEntre(r.data, r.resolvido_em) }));
@@ -77,7 +80,7 @@ export function resolvidos(recorte, hoje) {
 }
 
 export function indicadores(recorte) {
-  const validados = recorte.filter((r) => SITUACOES.validados.status.includes(r.status));
+  const validados = recorte.filter((r) => VALIDADOS.includes(r.status));
   const abertos = validados.filter((r) => r.status !== 'resolvido');
   const resolvidos = validados.filter((r) => r.status === 'resolvido');
   return {
