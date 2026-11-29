@@ -25,14 +25,14 @@ const ORIGENS = [['reais', 'Reais'], ['todos', 'Reais + fictícios'], ['ficticio
 
 // Páginas do painel. Cada uma tem endereço próprio (#/visao, #/mapa...), para abrir direto no pitch.
 const PAGINAS = [
-  { id: 'visao', nome: 'Visão geral', pergunta: 'O que aconteceu' },
   { id: 'mapa', nome: 'Mapa', pergunta: 'Onde está e onde vai estar' },
+  { id: 'visao', nome: 'Visão geral', pergunta: 'O que aconteceu' },
   { id: 'prioridades', nome: 'Prioridades', pergunta: 'O que fazer primeiro' },
   { id: 'recusados', nome: 'Recusados pela IA', pergunta: 'Controle da IA no piloto' },
 ];
 const paginaDoEndereco = () => {
   const id = window.location.hash.replace(/^#\/?/, '');
-  return PAGINAS.some((p) => p.id === id) ? id : 'visao';
+  return PAGINAS.some((p) => p.id === id) ? id : PAGINAS[0].id;
 };
 
 function Filtro({ rotulo, valor, aoMudar, opcoes, todos }) {
