@@ -137,19 +137,39 @@ export function porCategoriaNivel(relatos) {
 }
 
 /**
- * Tendência para os indicadores: últimos `dias` dias contra os `dias` anteriores, com os mesmos filtros
- * (menos o período). Variação em %; null quando não há base de comparação.
+ * Tendência de cada indicador: hoje (ou os últimos `dias` dias) contra `dias` dias atrás, com os mesmos filtros
+ * (menos o período). `variacao` é em % (ou em pontos percentuais quando `unidade` é 'pp'); null sem base de comparação.
+ * - recebidos, taxa da IA e prazo: comparam as duas janelas de `dias` dias;
+ * - em aberto e urgentes: comparam o estoque de hoje com o de `dias` dias atrás.
  */
 export function tendencia(relatos, filtros, hoje, dias = 30) {
-  const janela = filtrarRecorte(relatos, { ...filtros, periodo: String(dias * 2) }, hoje);
-  const atual = janela.filter((r) => diasEntre(r.data, hoje) < dias);
-  const anterior = janela.filter((r) => diasEntre(r.data, hoje) >= dias);
-  const variacao = (a, b) => (b ? Math.round((a / b - 1) * 100) : null);
-  const urgentes = (lista) => lista.filter((r) => r.nivel === 3 && r.status !== 'rejeitado').length;
+  const lista = filtrarRecorte(relatos, { ...filtros, periodo: '100000' }, hoje);
+  const antes = new Date(Date.parse(hoje) - dias * DIA).toISOString().slice(0, 10);
+  const naJanela = (data, ate) => { const d = diasEntre(data, ate); return d >= 0 && d < dias; };
+
+  const recebidos = (ate) => lista.filter((r) => naJanela(r.data, ate));
+  const taxaIA = (doPeriodo) => {
+    const validados = doPeriodo.filter((r) => VALIDADOS.includes(r.status));
+    return validados.length ? (validados.filter((r) => r.validado_por === 'ia').length / validados.length) * 100 : null;
+  };
+  // Em aberto numa data: validado, já recebido e ainda não resolvido naquele dia.
+  const emAberto = (ate) => lista.filter((r) => VALIDADOS.includes(r.status) && r.data <= ate && !(r.resolvido_em && r.resolvido_em <= ate));
+  const prazo = (ate) => mediana(lista.filter((r) => r.resolvido_em && naJanela(r.resolvido_em, ate)).map((r) => diasEntre(r.data, r.resolvido_em)));
+
+  const comparar = (atual, anterior) => ({
+    atual, anterior, variacao: anterior && atual != null ? Math.round((atual / anterior - 1) * 100) : null,
+  });
+  const pontos = (atual, anterior) => ({
+    atual, anterior, unidade: 'pp', variacao: atual == null || anterior == null ? null : Math.round(atual - anterior),
+  });
+  const urgentes = (ate) => emAberto(ate).filter((r) => r.nivel === 3).length;
   return {
     dias,
-    recebidos: { atual: atual.length, anterior: anterior.length, variacao: variacao(atual.length, anterior.length) },
-    urgentes: { atual: urgentes(atual), anterior: urgentes(anterior), variacao: variacao(urgentes(atual), urgentes(anterior)) },
+    recebidos: comparar(recebidos(hoje).length, recebidos(antes).length),
+    taxaIA: pontos(taxaIA(recebidos(hoje)), taxaIA(recebidos(antes))),
+    abertos: comparar(emAberto(hoje).length, emAberto(antes).length),
+    urgentes: comparar(urgentes(hoje), urgentes(antes)),
+    prazo: comparar(prazo(hoje), prazo(antes)),
   };
 }
 

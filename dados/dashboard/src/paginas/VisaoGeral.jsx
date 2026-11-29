@@ -7,19 +7,25 @@ import Resolvidos from '../Resolvidos.jsx';
 const numero = (n) => (n == null ? '—' : n.toLocaleString('pt-BR'));
 
 /**
- * Variação contra o período anterior. `subirEhRuim` pinta de vermelho quando cresce e de verde quando cai;
- * sem ele, fica neutra (ex.: mais relatos pode ser só mais gente usando o app).
+ * Mini comparativo com 30 dias atrás.
+ * `bom`: 'subir' pinta de verde quando cresce, 'descer' pinta de verde quando cai; sem ele, fica neutro
+ * (ex.: mais relatos pode ser só mais gente usando o app).
+ * `contexto`: o texto entre parênteses, com os dois valores comparados.
  */
-function Variacao({ v, dias, subirEhRuim }) {
-  if (v?.variacao == null) return <small>Sem base para comparar</small>;
+function Variacao({ v, bom, contexto }) {
+  if (v?.variacao == null) return <small>Sem base para comparar com 30 dias atrás</small>;
   const sinal = v.variacao > 0 ? '▲' : v.variacao < 0 ? '▼' : '■';
-  const cor = !subirEhRuim || v.variacao === 0 ? '' : v.variacao > 0 ? ' variacao--ruim' : ' variacao--boa';
+  const melhorou = bom === 'subir' ? v.variacao > 0 : v.variacao < 0;
+  const cor = !bom || v.variacao === 0 ? '' : melhorou ? ' variacao--boa' : ' variacao--ruim';
+  const quanto = v.unidade === 'pp' ? `${Math.abs(v.variacao)} p.p.` : `${Math.abs(v.variacao)}%`;
   return (
     <small className={`variacao${cor}`}>
-      <span aria-hidden="true">{sinal}</span> {Math.abs(v.variacao)}% nos últimos {dias} dias ({v.atual} contra {v.anterior})
+      <span aria-hidden="true">{sinal}</span> {quanto} {contexto}
     </small>
   );
 }
+
+const inteiro = (n) => Math.round(n).toLocaleString('pt-BR');
 
 function Indicador({ rotulo, valor, detalhe, alerta, children }) {
   return (
@@ -33,22 +39,37 @@ function Indicador({ rotulo, valor, detalhe, alerta, children }) {
 }
 
 export default function VisaoGeral({ kpi, tendencia, serie, grupos, bairros, bairroSelecionado, aoEscolherBairro, resolvidos, frases }) {
+  const t = tendencia;
   return (
     <>
       <div className="indicadores indicadores--5">
         <Indicador rotulo="Relatos recebidos" valor={numero(kpi.recebidos)} detalhe={`${kpi.validados} validados (${pct(kpi.validados, kpi.recebidos)})`}>
-          <Variacao v={tendencia.recebidos} dias={tendencia.dias} />
+          <Variacao v={tendencia.recebidos} contexto={`nos últimos 30 dias (${t.recebidos.atual} contra ${t.recebidos.anterior})`} />
         </Indicador>
-        <Indicador rotulo="Validados pela IA" valor={pct(kpi.porIA, kpi.validados)} detalhe={`${kpi.porIA} sem precisar dos vizinhos`} />
-        <Indicador rotulo="Em aberto" valor={numero(kpi.abertos)} detalhe={`${kpi.resolvidos} já resolvidos`} />
+        <Indicador rotulo="Validados pela IA" valor={pct(kpi.porIA, kpi.validados)} detalhe={`${kpi.porIA} sem precisar dos vizinhos`}>
+          <Variacao
+            v={t.taxaIA}
+            bom="subir"
+            contexto={t.taxaIA.variacao == null ? '' : `nos últimos 30 dias (${inteiro(t.taxaIA.atual)}% contra ${inteiro(t.taxaIA.anterior)}%)`}
+          />
+        </Indicador>
+        <Indicador rotulo="Em aberto" valor={numero(kpi.abertos)} detalhe={`${kpi.resolvidos} já resolvidos`}>
+          <Variacao v={t.abertos} bom="descer" contexto={`desde 30 dias atrás (${t.abertos.anterior} → ${t.abertos.atual})`} />
+        </Indicador>
         <Indicador rotulo="Urgentes em aberto" valor={numero(kpi.urgentes)} detalhe="Nível III sem solução" alerta={kpi.urgentes > 0}>
-          <Variacao v={tendencia.urgentes} dias={tendencia.dias} subirEhRuim />
+          <Variacao v={t.urgentes} bom="descer" contexto={`desde 30 dias atrás (${t.urgentes.anterior} → ${t.urgentes.atual})`} />
         </Indicador>
         <Indicador
           rotulo="Tempo até resolver"
           valor={kpi.medianaDias == null ? '—' : `${numero(Math.round(kpi.medianaDias))} dias`}
           detalhe="Mediana dos resolvidos no período"
-        />
+        >
+          <Variacao
+            v={t.prazo}
+            bom="descer"
+            contexto={t.prazo.variacao == null ? '' : `nos últimos 30 dias (${inteiro(t.prazo.atual)} contra ${inteiro(t.prazo.anterior)} dias)`}
+          />
+        </Indicador>
       </div>
 
       <section className="cartao">

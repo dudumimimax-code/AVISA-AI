@@ -166,3 +166,15 @@ test('tendência compara as duas janelas de 30 dias', () => {
   assert.equal(t.recebidos.atual + t.recebidos.anterior, ultimos60);
   if (t.recebidos.anterior) assert.equal(t.recebidos.variacao, Math.round((t.recebidos.atual / t.recebidos.anterior - 1) * 100));
 });
+
+test('tendência: o estoque em aberto de hoje bate com o indicador, e todo card tem comparação', () => {
+  const t = tendencia(base.relatos, FILTROS_INICIAIS, hoje);
+  const kpi = indicadores(filtrarRecorte(base.relatos, FILTROS_INICIAIS, hoje));
+  assert.equal(t.abertos.atual, kpi.abertos);
+  assert.equal(t.urgentes.atual, kpi.urgentes);
+  for (const campo of ['recebidos', 'taxaIA', 'abertos', 'urgentes', 'prazo']) {
+    assert.ok(t[campo].variacao != null, `${campo} sem comparação`);
+  }
+  assert.equal(t.taxaIA.unidade, 'pp');
+  assert.ok(t.taxaIA.atual >= 0 && t.taxaIA.atual <= 100);
+});
