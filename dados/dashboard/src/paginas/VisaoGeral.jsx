@@ -8,43 +8,45 @@ import Resolvidos from '../Resolvidos.jsx';
 
 const numero = (n) => (n == null ? '—' : n.toLocaleString('pt-BR'));
 
-/**
- * Mini comparativo com 30 dias atrás.
- * `bom`: 'subir' pinta de verde quando cresce, 'descer' pinta de verde quando cai; sem ele, fica neutro
- * (ex.: mais relatos pode ser só mais gente usando o app).
- * `contexto`: o texto entre parênteses, com os dois valores comparados.
- */
 /** 'boa', 'ruim' ou '' (neutra: sem direção definida, sem mudança ou sem base de comparação). */
 function sentido(v, bom) {
   if (!bom || v?.variacao == null || v.variacao === 0) return '';
   return (bom === 'subir' ? v.variacao > 0 : v.variacao < 0) ? 'boa' : 'ruim';
 }
 
-function Variacao({ v, estado, contexto }) {
-  if (v?.variacao == null) return <small>Sem base para comparar com 30 dias atrás</small>;
+/**
+ * Mini comparativo com 30 dias atrás, em duas linhas curtas que não quebram:
+ * "▲ 18% em 30 dias" e, embaixo, "antes → agora" (`de`).
+ */
+function Variacao({ v, estado, de }) {
+  if (v?.variacao == null) return <small title="Sem base para comparar com 30 dias atrás">Sem comparação</small>;
   const sinal = v.variacao > 0 ? '▲' : v.variacao < 0 ? '▼' : '■';
   const quanto = v.unidade === 'pp' ? `${Math.abs(v.variacao)} p.p.` : `${Math.abs(v.variacao)}%`;
   return (
-    <small className={`variacao${estado ? ` variacao--${estado}` : ''}`}>
-      <span aria-hidden="true">{sinal}</span> {quanto} {contexto}
-    </small>
+    <>
+      <small className={`variacao${estado ? ` variacao--${estado}` : ''}`} title={`${quanto} em relação a 30 dias atrás`}>
+        <span aria-hidden="true">{sinal}</span> {quanto} em 30 dias
+      </small>
+      <small className="variacao__de">{de}</small>
+    </>
   );
 }
 
 const inteiro = (n) => Math.round(n).toLocaleString('pt-BR');
 
 /**
- * Card do topo. A faixa lateral e o texto da tendência usam a mesma cor: verde melhorou, vermelho piorou.
+ * Card do topo. Cada linha é curta e não quebra (se não couber, termina em "…" e o texto inteiro aparece ao passar o mouse).
+ * A faixa lateral e o texto da tendência usam a mesma cor: verde melhorou, vermelho piorou.
  * Com `alerta` (urgentes nível III em aberto), o card inteiro fica vermelho, qualquer que seja a tendência.
  */
-function Indicador({ rotulo, valor, detalhe, alerta, v, bom, contexto }) {
+function Indicador({ rotulo, valor, detalhe, alerta, v, bom, de }) {
   const estado = alerta ? 'ruim' : sentido(v, bom);
   return (
     <div className={`indicador${estado ? ` indicador--${estado}` : ''}${alerta ? ' indicador--alerta' : ''}`}>
-      <span>{rotulo}</span>
+      <span title={rotulo}>{rotulo}</span>
       <strong>{valor}</strong>
-      {detalhe && <small>{detalhe}</small>}
-      <Variacao v={v} estado={estado} contexto={contexto} />
+      {detalhe && <small title={detalhe}>{detalhe}</small>}
+      <Variacao v={v} estado={estado} de={de} />
     </div>
   );
 }
@@ -61,15 +63,15 @@ export default function VisaoGeral({
           valor={numero(kpi.recebidos)}
           detalhe={`${kpi.validados} validados (${pct(kpi.validados, kpi.recebidos)})`}
           v={t.recebidos}
-          contexto={`nos últimos 30 dias (${t.recebidos.atual} contra ${t.recebidos.anterior})`}
+          de={`${t.recebidos.anterior} → ${t.recebidos.atual} relatos`}
         />
         <Indicador
           rotulo="Validados pela IA"
           valor={pct(kpi.porIA, kpi.validados)}
-          detalhe={`${kpi.porIA} sem precisar dos vizinhos`}
+          detalhe={`${kpi.porIA} sem vizinhos`}
           v={t.taxaIA}
           bom="subir"
-          contexto={t.taxaIA.variacao == null ? '' : `nos últimos 30 dias (${inteiro(t.taxaIA.atual)}% contra ${inteiro(t.taxaIA.anterior)}%)`}
+          de={t.taxaIA.variacao == null ? '' : `${inteiro(t.taxaIA.anterior)}% → ${inteiro(t.taxaIA.atual)}%`}
         />
         <Indicador
           rotulo="Em aberto"
@@ -77,24 +79,24 @@ export default function VisaoGeral({
           detalhe={`${kpi.resolvidos} já resolvidos`}
           v={t.abertos}
           bom="descer"
-          contexto={`desde 30 dias atrás (${t.abertos.anterior} → ${t.abertos.atual})`}
+          de={`${t.abertos.anterior} → ${t.abertos.atual} em aberto`}
         />
         <Indicador
           rotulo="Urgentes em aberto"
           valor={numero(kpi.urgentes)}
-          detalhe="Nível III sem solução"
+          detalhe="Nível III pendente"
           alerta={kpi.urgentes > 0}
           v={t.urgentes}
           bom="descer"
-          contexto={`desde 30 dias atrás (${t.urgentes.anterior} → ${t.urgentes.atual})`}
+          de={`${t.urgentes.anterior} → ${t.urgentes.atual} urgentes`}
         />
         <Indicador
           rotulo="Tempo até resolver"
           valor={kpi.medianaDias == null ? '—' : `${numero(Math.round(kpi.medianaDias))} dias`}
-          detalhe="Mediana dos resolvidos no período"
+          detalhe="Mediana do período"
           v={t.prazo}
           bom="descer"
-          contexto={t.prazo.variacao == null ? '' : `nos últimos 30 dias (${inteiro(t.prazo.atual)} contra ${inteiro(t.prazo.anterior)} dias)`}
+          de={t.prazo.variacao == null ? '' : `${inteiro(t.prazo.anterior)} → ${inteiro(t.prazo.atual)} dias`}
         />
       </div>
 

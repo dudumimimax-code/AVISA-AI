@@ -212,7 +212,35 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 .pagina__titulo p { color: var(--texto-2); font-size: 14px; }
 
 /* Visão geral */
-.indicadores--5 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+/* Cards do topo: 5 sempre na mesma fileira e cada linha de texto numa linha só (no celular, 2 por fileira). */
+.indicadores--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.indicadores--5 .indicador { padding: 12px 14px; min-width: 0; }
+.indicadores--5 .indicador > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.indicadores--5 .indicador > span { font-size: 12.5px; }
+.indicadores--5 .indicador strong { font-size: 28px; }
+.indicadores--5 .indicador small { font-size: 12px; }
+.indicador .variacao__de { color: var(--apagado); font-variant-numeric: tabular-nums; }
+/* Com casos nível III o card já fica vermelho: o ▲ no título sairia do espaço do rótulo. */
+.indicadores--5 .indicador--alerta > span::before { content: none; }
+/* Faixas de risco (Prioridades): 4 na mesma fileira, sem quebrar texto. */
+.numeros--risco { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.numeros--risco > div { min-width: 0; }
+.numeros--risco > div > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Larguras intermediárias (filtros ao lado numa tela média, ou 5 cards numa tela estreita):
+   filtros mais estreitos e cards compactos, para tudo caber sem "…". */
+@media (min-width: 961px) and (max-width: 1240px) {
+  main { grid-template-columns: minmax(0, 1fr) 220px; }
+}
+@media (min-width: 961px) and (max-width: 1240px), (min-width: 721px) and (max-width: 880px) {
+  .indicadores--5 { gap: 8px; }
+  .indicadores--5 .indicador { padding: 10px 10px 10px 12px; }
+  .indicadores--5 .indicador > span { font-size: 11.5px; }
+  .indicadores--5 .indicador strong { font-size: 24px; }
+  .indicadores--5 .indicador small { font-size: 11px; }
+}
+@media (max-width: 720px) {
+  .indicadores--5, .numeros--risco { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .indicador .variacao { font-weight: 700; color: var(--texto-2); }
 .indicador .variacao--ruim { color: var(--critico); }
 .indicador .variacao--boa { color: #087a08; }

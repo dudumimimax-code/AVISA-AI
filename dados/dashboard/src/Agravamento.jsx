@@ -116,10 +116,10 @@ export function ResumoRisco({ riscos, ids }) {
   const media = lista.length ? lista.reduce((s, a) => s + a.f180, 0) / lista.length : 0;
   return (
     <dl className="numeros numeros--risco cartao">
-      <div className="risco-borda--alto"><dt>Risco alto</dt><dd>{conta('alto')}</dd><small>50% ou mais de chance de piorar em 6 meses</small></div>
-      <div className="risco-borda--medio"><dt>Risco médio</dt><dd>{conta('medio')}</dd><small>de 25% a 50%</small></div>
-      <div className="risco-borda--baixo"><dt>Risco baixo</dt><dd>{conta('baixo')}</dd><small>menos de 25%</small></div>
-      <div className="risco-borda--media"><dt>Chance média</dt><dd>{pct(media)}</dd><small>de piorar em 6 meses, na fila</small></div>
+      <div className="risco-borda--alto"><dt>Risco alto</dt><dd>{conta('alto')}</dd><small title="50% ou mais de chance de piorar em 6 meses">≥ 50% em 6 meses</small></div>
+      <div className="risco-borda--medio"><dt>Risco médio</dt><dd>{conta('medio')}</dd><small title="de 25% a 50% de chance de piorar em 6 meses">25% a 50% em 6 meses</small></div>
+      <div className="risco-borda--baixo"><dt>Risco baixo</dt><dd>{conta('baixo')}</dd><small title="menos de 25% de chance de piorar em 6 meses">&lt; 25% em 6 meses</small></div>
+      <div className="risco-borda--media"><dt>Chance média</dt><dd>{pct(media)}</dd><small title="chance média de piorar em 6 meses, nos relatos da fila">de piorar em 6 meses</small></div>
     </dl>
   );
 }
