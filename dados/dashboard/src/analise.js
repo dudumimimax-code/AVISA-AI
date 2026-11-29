@@ -111,6 +111,48 @@ export function fila(relatos, hoje) {
     .sort((a, b) => b.nivel - a.nivel || b.dias - a.dias);
 }
 
+/**
+ * Série mensal para o gráfico de evolução: relatos recebidos (sem os recusados) por categoria e a chuva do mês.
+ * Recebe a lista já filtrada por categoria, nível e bairro; o período é a série inteira.
+ */
+export function porMes(relatos, chuvaMensal) {
+  return chuvaMensal.map((m) => {
+    const doMes = relatos.filter((r) => r.data.startsWith(m.mes) && r.status !== 'rejeitado');
+    return {
+      mes: m.mes,
+      chuva: m.chuva_mm,
+      parcial: m.dias !== diasNoMes(m.mes),
+      total: doMes.length,
+      porCategoria: Object.fromEntries(CATEGORIAS.map((c) => [c.id, doMes.filter((r) => r.categoria === c.id).length])),
+    };
+  });
+}
+
+/** Relatos por categoria e gravidade (para o gráfico de barras empilhadas). */
+export function porCategoriaNivel(relatos) {
+  return CATEGORIAS.map((c) => ({
+    ...c,
+    niveis: [1, 2, 3].map((n) => relatos.filter((r) => r.categoria === c.id && r.nivel === n).length),
+  }));
+}
+
+/**
+ * Tendência para os indicadores: últimos `dias` dias contra os `dias` anteriores, com os mesmos filtros
+ * (menos o período). Variação em %; null quando não há base de comparação.
+ */
+export function tendencia(relatos, filtros, hoje, dias = 30) {
+  const janela = filtrarRecorte(relatos, { ...filtros, periodo: String(dias * 2) }, hoje);
+  const atual = janela.filter((r) => diasEntre(r.data, hoje) < dias);
+  const anterior = janela.filter((r) => diasEntre(r.data, hoje) >= dias);
+  const variacao = (a, b) => (b ? Math.round((a / b - 1) * 100) : null);
+  const urgentes = (lista) => lista.filter((r) => r.nivel === 3 && r.status !== 'rejeitado').length;
+  return {
+    dias,
+    recebidos: { atual: atual.length, anterior: anterior.length, variacao: variacao(atual.length, anterior.length) },
+    urgentes: { atual: urgentes(atual), anterior: urgentes(anterior), variacao: variacao(urgentes(atual), urgentes(anterior)) },
+  };
+}
+
 /** Reta de mínimos quadrados y = a + b·x */
 export function regressao(pontos) {
   const n = pontos.length;

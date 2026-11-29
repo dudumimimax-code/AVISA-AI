@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CATEGORIAS, FILTROS_INICIAIS, STATUS,
-  fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, prever, regressao, resolvidos,
+  diasEntre, fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, porCategoriaNivel, porMes, prever, regressao, resolvidos, tendencia,
 } from '../src/analise.js';
 import { anelDoLimite, dentro, maisProximo } from '../../limite/geometria.mjs';
 import { FLORESTAS } from '../../limite/florestas.mjs';
@@ -145,4 +145,24 @@ test('o desmatamento se concentra nas áreas de mata', () => {
   };
   assert.ok(fracao('desmatamento') >= 0.85, `desmatamento: ${fracao('desmatamento')}`);
   for (const c of ['buraco', 'descarte_irregular', 'esgoto']) assert.ok(fracao(c) < 0.4, `${c}: ${fracao(c)}`);
+});
+
+test('série mensal: soma por categoria bate com o total e marca o mês incompleto', () => {
+  const serie = porMes(base.relatos, base.chuva_mensal);
+  assert.equal(serie.length, base.chuva_mensal.length);
+  for (const m of serie) assert.equal(Object.values(m.porCategoria).reduce((a, b) => a + b, 0), m.total, m.mes);
+  assert.equal(serie.reduce((s, m) => s + m.total, 0), base.relatos.filter((r) => r.status !== 'rejeitado').length);
+  assert.ok(serie.at(-1).parcial, 'o mês corrente ainda não terminou');
+});
+
+test('categoria por gravidade soma todos os relatos', () => {
+  const grupos = porCategoriaNivel(base.relatos);
+  assert.equal(grupos.flatMap((g) => g.niveis).reduce((a, b) => a + b, 0), base.relatos.length);
+});
+
+test('tendência compara as duas janelas de 30 dias', () => {
+  const t = tendencia(base.relatos, FILTROS_INICIAIS, hoje);
+  const ultimos60 = base.relatos.filter((r) => diasEntre(r.data, hoje) < 60).length;
+  assert.equal(t.recebidos.atual + t.recebidos.anterior, ultimos60);
+  if (t.recebidos.anterior) assert.equal(t.recebidos.variacao, Math.round((t.recebidos.atual / t.recebidos.anterior - 1) * 100));
 });
