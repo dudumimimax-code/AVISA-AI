@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Screen from '../components/Screen';
 import PhotoCapture, { Miniatura } from '../components/PhotoCapture';
 import CategoryPicker from '../components/CategoryPicker';
+import AvisosRelato from '../components/AvisosRelato';
 import { IconCheck } from '../components/Icons';
 import { CATEGORIAS, CONFIG, GUIA_CATEGORIA } from '../config';
 import { useApp } from '../state/AppContext';
@@ -19,7 +20,7 @@ const PASSOS = ['Qual é o problema?', 'Fotografe o problema', 'Confira e envie'
 
 // Um assunto por tela: (1) tipo  (2) fotos  (3) revisão e envio.
 export default function Relato() {
-  const { usuario, atualizarPontos } = useApp();
+  const { usuario, pontos, atualizarPontos } = useApp();
   const nav = useNavigate();
   const [passo, setPasso] = useState(0);
   const [fotos, setFotos] = useState([]);
@@ -54,7 +55,7 @@ export default function Relato() {
       .catch((e) => setGps({ estado: 'falhou', local: null, motivo: e.message }));
   }, []);
   useEffect(() => {
-    if (passo >= 1 && gps.estado === 'parado') procurarGps();
+    if (gps.estado === 'parado') procurarGps();
   }, [passo, gps.estado, procurarGps]);
 
   // Sem GPS agora: a última posição conhecida, ou o centro de Cotia (aproximado, fora do antifraude).
@@ -131,6 +132,14 @@ export default function Relato() {
           <CategoryPicker value={categoria} onChange={setCategoria} />
           <a className="alerta" href="tel:193">Fogo agora? Ligue 193 antes de relatar.</a>
         </>
+      )}
+      {passo === 0 && (
+        <AvisosRelato
+          local={onde}
+          gps={gps}
+          faltamPontos={Math.max(pontos.meta - pontos.total, 0)}
+          confirmacoes={CONFIG.CONFIRMACOES_NECESSARIAS}
+        />
       )}
 
       {passo === 1 && GUIA_CATEGORIA[categoria] && (

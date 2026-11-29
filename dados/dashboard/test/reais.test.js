@@ -12,7 +12,7 @@ test('linha da planilha vira relato no formato da base', () => {
   assert.equal(r.bairro, 'Centro');
   assert.equal(r.nivel, 3);
   assert.equal(r.real, true);
-  assert.equal(filtrar([r], FILTROS_INICIAIS, '2026-11-28').length, 1, 'relato confirmado entra nos validados');
+  assert.equal(filtrar([r], FILTROS_INICIAIS, '2026-11-28').length, 1, 'relato confirmado entra nos em aberto');
 });
 
 test('sem local e sem nível não quebra o painel', () => {

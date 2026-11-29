@@ -1,147 +1,79 @@
 # Contexto do projeto · AVISA.AÍ
 
-Resumo para retomar o trabalho em outro computador (por exemplo, na FATEC), por uma pessoa ou por um assistente de IA. Estado em 28/11/2026.
+Resumo para retomar o trabalho em outro chat ou computador. Estado em 28/11/2026, noite, tudo na `main`.
 
 ## O projeto em uma frase
 
-App do Hackathon FATEC Cotia (*Cotia Inteligente*): o cidadão fotografa um problema urbano, a IA valida a foto, os vizinhos confirmam e a prefeitura recebe tudo organizado. Detalhes em [README.md](README.md) e [docs/roadmap.md](docs/roadmap.md).
+App do Hackathon FATEC Cotia (*Cotia Inteligente*): o cidadão fotografa um problema urbano, a IA valida as fotos, os vizinhos confirmam o que a IA deixou em dúvida e a prefeitura vê tudo num painel com mapa. Detalhes em [README.md](README.md) e [docs/roadmap.md](docs/roadmap.md).
 
-Categorias: `buraco`, `descarte_irregular`, `esgoto`, `desmatamento` (queimadas entram aqui). Níveis de gravidade: I (leve), II (médio), III (urgente).
+Categorias: `buraco`, `descarte_irregular`, `esgoto`, `desmatamento` (queimada de vegetação entra aqui; lixo queimado é descarte). Níveis: I (leve), II (médio), III (urgente).
 
 ## Quem faz o quê
 
 | Integrante | Frente |
 | --- | --- |
-| Carlos Eduardo | IA: prompt, avaliação, API e ligação entre as frentes |
-| Maria | IA: fotos de teste, antifraude, integração |
+| Carlos Eduardo | IA, integração entre as frentes, piloto |
+| Maria | IA: fotos de teste, antifraude |
 | Felipe Vieira | App do cidadão (`app/avisa-app`) |
-| João Marcos | Base simulada, mapa de calor, modelo preditivo |
-| Grubisich | Portal de notícias (fase 2) |
+| João Marcos | Base simulada e parte preditiva do painel (ainda não feita) |
+| Grubisich | Painel da secretaria (`dados/dashboard`) |
 | Deyvis | Pitch e financiamento |
+| Lucas | Planilha Google, Docker da IA, workflow do Pages |
 
-## Onde está cada coisa
+## Como o piloto roda (decisão: Cloudflare, não GitHub Pages)
 
-| Pasta | O que tem | Estado |
-| --- | --- | --- |
-| `ia/` | Módulo de IA em Python: API `/analisar`, classificador com Claude, antifraude, testes | Funcionando com o Claude de verdade |
-| `ia/fotos_teste/` | 52 fotos de teste: 4 categorias × 3 níveis, `outro`, `falsa`, `morador_errou` | No repositório |
-| `ia/avaliar.py` | Mede o acerto da IA: categoria, nível e se percebe quando o morador errou a categoria | Pronto, ainda não rodou com a base completa |
-| `app/avisa-app/` | App React + Vite do Felipe, já chama `/analisar` no modo `http` | Esqueleto pronto |
-| `docs/` | Roadmap, grafo da equipe, próximos passos e tutorial das fotos | |
-| `dados/`, `portal/`, `pitch/` | Vazias | |
-
-Documentos que valem ler: [ia/README.md](ia/README.md) (contrato da API), [docs/proximos-passos.md](docs/proximos-passos.md) e [docs/tutorial-fotos-teste.md](docs/tutorial-fotos-teste.md).
-
-## Como a IA decide
-
-Antifraude local (foto repetida, GPS longe, foto velha, sem metadados) mais o Claude (`claude-opus-5-5`, esforço baixo, saída em JSON). A resposta traz `decisao`:
-
-- `confirmado_ia`: foto real, categoria confere, confiança de 80% ou mais. Vira protocolo e ponto no mapa.
-- `precisa_vizinhos`: dúvida, alerta de antifraude ou IA fora do ar. Vira task para os vizinhos.
-- `rejeitado`: foto repetida, falsa ou fora do tema.
-
-O modelo muda pela variável `AVISA_IA_MODELO` (ex.: `claude-sonnet-5-5`), sem mexer no código.
-
-## Rodar na FATEC
-
-### 1. Programas
-
-Git, Python 3.12 ou mais novo (marcar "Add python.exe to PATH") e, só para o app, Node.js 18 ou mais novo.
-
-### 2. Baixar e preparar
+Tudo roda no PC do Carlos e sai para a internet por um túnel gratuito do Cloudflare. O pitch é feito assim.
 
 ```powershell
-git clone https://github.com/dudumimimax-code/AVISA-AI.git
+node "C:\Users\dudu\Desktop\AVISA AI\AVISA-AI\iniciar-celular.mjs"
 ```
 
-```powershell
-cd AVISA-AI\ia
-```
+- Sobe a IA (porta 8000), o app (5173), o painel (5180, servido em `/painel/` no mesmo endereço) e o túnel, e mostra o link `https://...trycloudflare.com/?chave=...`. Abrir esse link **inteiro** no celular (ou QR code).
+- O link e a chave mudam a cada execução. Fechar sempre com `Ctrl+C` (fechar no X deixa processos presos nas portas; o script avisa e mostra o comando para liberar).
+- `node iniciar-celular.mjs --sem-tunel` roda só no PC.
+- Chaves ficam em arquivos fora do Git: `ia/.env` (URL `/exec` da planilha + `CHAVE_GRAVACAO`) e `dados/dashboard/.env` (URL + `CHAVE_LEITURA`). Modelos em `*.env.example`. O `app/avisa-app/.env` usa `VITE_API_MODE=hibrido` (só o relato vai para a IA de verdade; o resto é mock).
+- Credencial do Claude: login da CLI `ant` (`ant auth login`) ou `ANTHROPIC_API_KEY`. Modelo do piloto: `claude-sonnet-5-5`.
+- No PowerShell deste PC, `npm` dá erro de política de scripts; usar `npm.cmd` ou o Git Bash.
 
-```powershell
-python -m venv .venv
-```
+## Como a IA decide (`ia/`)
 
-```powershell
-.venv\Scripts\python -m pip install -r requirements.txt
-```
+Antifraude local + Claude com todas as fotos numa chamada. `decisao`:
+- `confirmado_ia`: fotos reais, categoria confere, confiança ≥ 80%, sem alertas.
+- `precisa_vizinhos`: dúvida ou alerta (ex.: foto sem metadados). Vira task para os vizinhos.
+- `rejeitado`: foto falsa, fora do tema, repetida, fotos de lugares diferentes **ou local fora de Cotia** (limite do IBGE em `avisa_ia/cotia_limite.geojson`; recusa sem chamar o Claude; `AVISA_SO_COTIA=0` desliga).
 
-Conferir (não gasta créditos; deve dar 42 testes passando):
+A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locais/fotos/`, servida em `/fotos/{id}.jpg`. Testes: 72 passando (`.venv\Scripts\python -m pytest`).
 
-```powershell
-.venv\Scripts\python -m pytest
-```
+## App do cidadão (`app/avisa-app`)
 
-### 3. Credencial do Claude (PC compartilhado: não deixar salva)
+- **Entrada:** só CPF; nome só para CPF novo. Sem e-mail, senha nem CEP. gov.br é a próxima fase (preparado, desligado: `VITE_GOVBR_REAL`). Botão Sair no topo.
+- **Menu:** Início · Blog · Relatar · Tasks · Pontos · Painel.
+- **Início:** cartão da cesta básica ("Faltam N ações") com botão para Relatar.
+- **Relatar:** passo 1 categoria + carrossel de avisos (onde você está pelo GPS, o que acontece depois, ponto); passo 2 guia "O que a IA aceita" + 3 a 5 fotos; passo 3 revisão e envio. Local pelo **GPS do celular** na hora (o Android tira o GPS das fotos). Fora de Cotia, o envio é bloqueado. Rascunho no IndexedDB (não perde fotos se a página recarregar).
+- **Tasks:** só relatos reais `precisa_vizinhos`, lidos da planilha pelo servidor do app (`vite.planilha.js`, chave de leitura fica no PC). "Ver relato" → descrição da IA, como chegar (Google Maps a pé), progresso de **10 vizinhos**, confirmar com foto.
+- **Pontos:** como ganhar, cesta e recompensas de parceiros com nomes **genéricos** (Pizzaria/Atacado/Mercado Parceiro). Não usar marcas reais sem acordo.
+- **Blog:** notícias reais da Prefeitura (27/11, com link), fotos de Cotia do Wikimedia Commons com crédito, patrocinados fictícios, relatório de IA com números da base simulada.
 
-Escolha uma opção:
+## Painel da secretaria (`dados/dashboard`)
 
-- **Login da CLI `ant`:** baixe `ant_<versão>_windows_amd64.zip` em github.com/anthropics/anthropic-cli/releases, extraia o `ant.exe` e rode `ant auth login`. No prompt `Code:`, cole o código que aparece no navegador. **No fim do dia: `ant auth logout`.**
-- **Chave de API só nesta janela:** `$env:ANTHROPIC_API_KEY = "sua-chave"`. Nunca use `setx` num PC compartilhado e nunca coloque a chave em arquivo do projeto.
-
-A conta precisa ter créditos no console (platform.claude.com).
-
-### 4. Avaliar a IA com as fotos
-
-```powershell
-.venv\Scripts\python avaliar.py fotos_teste
-```
-
-São 52 chamadas pagas, cerca de US$ 0,50 a 1,00 no Opus 5.5. Para comparar com o Sonnet 5.5:
-
-```powershell
-$env:AVISA_IA_MODELO = "claude-sonnet-5-5"; .venv\Scripts\python avaliar.py fotos_teste
-```
-
-### 5. Subir a API
-
-```powershell
-.venv\Scripts\python -m uvicorn avisa_ia.api:app --port 8000
-```
-
-Testar mandando uma foto em <http://localhost:8000/docs>.
-
-### 6. App do Felipe ligado na API (opcional)
-
-Em outro PowerShell, dentro de `AVISA-AI\app\avisa-app`, crie um arquivo `.env` com:
-
-```
-VITE_API_MODE=http
-VITE_API_URL=http://localhost:8000
-```
-
-Depois:
-
-```powershell
-npm install
-```
-
-```powershell
-npm run dev
-```
-
-### 7. Antes de ir embora
-
-`ant auth logout` (se usou o login) e apague a pasta `AVISA-AI` do PC.
-
-## Decisões já tomadas
-
-- Fotos de teste ficam no repositório público para rodar em qualquer PC. Não subir foto com rosto, placa ou endereço sem autorização.
-- Fotos tiradas da internet podem sair como `falsa` mesmo na categoria certa: é efeito da fonte, não erro da IA.
-- Queimada fica dentro de `desmatamento` por enquanto.
-- `outro` = foto real sem problema (gato, carro). `falsa` = imagem de problema que não foi tirada no local (gerada por IA, print, foto de tela, pintura).
+- Abas no topo: **Painel** | **Recusados pela IA** (o que a IA recusou e por quê, para o piloto).
+- Origem: **Reais | Reais + fictícios | Fictícios**.
+- 3 indicadores: recebidos, em aberto, urgentes em aberto. Situação: Em aberto (padrão), Aguardando vizinhos, Resolvidos.
+- Mapa abre em **Pontos**. "Ver no mapa" destaca com etiqueta do protocolo; tocar abre a ficha com foto, o que a IA viu e crédito.
+- "Últimos relatos recebidos" (reais) em tabela, antes de "Relatos por bairro".
+- Base fictícia (`node dados/gerar_base.mjs`): 151 relatos, 40 em aberto, um foco por categoria (buraco Caucaia do Alto, descarte Parque Miguel Mirizola, esgoto Jardim Sandra, desmatamento mata perto da Ressaca), fotos de exemplo em `public/fotos` (créditos em `creditos.json`). Testes: 17 passando (`npm.cmd test`).
 
 ## Em aberto
 
-- Rodar `avaliar.py` com a base completa, comparar Opus e Sonnet e ajustar o prompt pelos erros.
-- Câmera ao vivo no app, sem galeria, para impedir upload de foto pronta (mudar `PhotoCapture.jsx`, combinar com o Felipe).
-- Queimada ativa: o app deveria mostrar "Ligue 193" na hora.
-- Acrescentar "imagem gerada por IA" ao prompt se a avaliação mostrar que a IA deixa passar.
-- Backend de login, tasks e pontos ainda não existe. O que ele precisa entregar está em `app/avisa-app/docs/` (`CONTRATO_AUTH.md` e `CONTRATO_API.md`); até lá o app roda com `VITE_API_MODE=hibrido`.
-- Perguntas do roadmap: quem paga a cesta básica, quantas confirmações validam um relato, quem faz a base simulada.
+- Confirmações dos vizinhos contam só no aparelho; falta a API e o `Code.gs` gravarem na planilha.
+- Parte preditiva do painel (João Marcos): ideias levantadas, nada feito.
+- Fotos novas do Commons não entraram em `ia/fotos_teste` (níveis precisam de revisão do grupo).
+- Protocolo dos relatos reais é longo e empurra a tabela do painel.
+- Workflow do GitHub Pages não foi testado com estas mudanças (o piloto usa o túnel).
+- Avaliar o Sonnet com `avaliar.py`; câmera ao vivo sem galeria.
 
 ## Links
 
 - Repositório: https://github.com/dudumimimax-code/AVISA-AI
-- Roadmap vivo da equipe: https://claude.ai/artifact/Vw1mrht9PsUXWwVcp9LkxY
-- Quadro da equipe (grafo): https://claude.ai/artifact/QJupZnkkDwhPQtr1F8xtrg
+- Roadmap: https://claude.ai/artifact/Vw1mrht9PsUXWwVcp9LkxY
+- Design da aba Blog: https://claude.ai/artifact/9ZxSRVRoNhmWDFjpmrqFoV

@@ -113,8 +113,8 @@ test('relatos se espalham pelo bairro sem trocar de bairro', () => {
   }
 });
 
-test('cada categoria urbana tem um foco claro', () => {
-  const focos = { buraco: 'Caucaia do Alto', descarte_irregular: 'Parque Miguel Mirizola', esgoto: 'Jardim Sandra' };
+test('cada categoria tem um foco claro, em lugares diferentes', () => {
+  const focos = { buraco: 'Caucaia do Alto', descarte_irregular: 'Parque Miguel Mirizola', esgoto: 'Jardim Sandra', desmatamento: 'Ressaca' };
   for (const [categoria, bairro] of Object.entries(focos)) {
     const dela = base.relatos.filter((r) => r.categoria === categoria);
     const noFoco = dela.filter((r) => r.bairro === bairro).length;

@@ -37,7 +37,7 @@ const LADO = {
 };
 
 export default function Mapa({ relatos, bairros, foco, aoEscolher }) {
-  const [modo, setModo] = useState('calor');
+  const [modo, setModo] = useState('pontos'); // pontos por padrão: os focos de cada categoria aparecem mais limpos
   const caixa = useRef(null);
   const mapa = useRef(null);
   const camada = useRef(null);
@@ -97,10 +97,12 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher }) {
     m.setView([foco.lat, foco.lon], 15, { animate: false });
     destaque.current = L.circleMarker([foco.lat, foco.lon], {
       radius: 12, color: '#22282e', weight: 3, fillColor: COR[foco.categoria], fillOpacity: 0.9,
-    }).addTo(m).on('click', () => aoEscolher(foco));
+    }).addTo(m).on('click', () => aoEscolher(foco))
+      // etiqueta fixa: deixa claro qual é o relato e que tocar abre a ficha com a foto
+      .bindTooltip(`${foco.protocolo || 'Relato'} · toque para ver`, { permanent: true, interactive: true, direction: 'top', offset: [0, -12], className: 'etiqueta-foco' });
     caixa.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     return () => { destaque.current.remove(); };
-  }, [foco, bairros]);
+  }, [foco, bairros, aoEscolher]);
 
   return (
     <section className="cartao cartao--mapa">
