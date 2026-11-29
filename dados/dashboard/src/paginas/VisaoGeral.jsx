@@ -64,21 +64,21 @@ export default function VisaoGeral({
           de={`${t.recebidos.anterior} → ${t.recebidos.atual} relatos`}
         />
         <Indicador
-          rotulo="Validados pela IA"
+          rotulo="Relatos validados pela IA"
           valor={pct(kpi.porIA, kpi.validados)}
           v={t.taxaIA}
           bom="subir"
           de={t.taxaIA.variacao == null ? '' : `${inteiro(t.taxaIA.anterior)}% → ${inteiro(t.taxaIA.atual)}%`}
         />
         <Indicador
-          rotulo="Em aberto"
+          rotulo="Casos em aberto"
           valor={numero(kpi.abertos)}
           v={t.abertos}
           bom="descer"
           de={`${t.abertos.anterior} → ${t.abertos.atual} em aberto`}
         />
         <Indicador
-          rotulo="Urgentes em aberto"
+          rotulo="Casos urgentes em aberto"
           valor={numero(kpi.urgentes)}
           alerta={kpi.urgentes > 0}
           v={t.urgentes}
@@ -86,7 +86,7 @@ export default function VisaoGeral({
           de={`${t.urgentes.anterior} → ${t.urgentes.atual} urgentes`}
         />
         <Indicador
-          rotulo="Tempo até resolver"
+          rotulo="Mediana de tempo até resolver"
           valor={kpi.medianaDias == null ? '—' : `${numero(Math.round(kpi.medianaDias))} dias`}
           v={t.prazo}
           bom="descer"
