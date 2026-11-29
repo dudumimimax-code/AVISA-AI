@@ -156,10 +156,8 @@ export default function App() {
         <div className="conteudo">
           <div className="indicadores">
             <Indicador rotulo="Relatos recebidos" valor={kpi.recebidos} detalhe={`${kpi.validados} validados (${pct(kpi.validados, kpi.recebidos)})`} />
-            <Indicador rotulo="Validados pela IA" valor={pct(kpi.porIA, kpi.validados)} detalhe={`${kpi.validados - kpi.porIA} confirmados por vizinhos`} />
             <Indicador rotulo="Em aberto" valor={kpi.abertos} detalhe={`${kpi.resolvidos} já resolvidos`} />
             <Indicador rotulo="Urgentes em aberto" valor={kpi.urgentes} detalhe="Nível III sem solução" alerta={kpi.urgentes > 0} />
-            <Indicador rotulo="Tempo até resolver" valor={kpi.medianaDias === null ? '–' : `${kpi.medianaDias} dias`} detalhe="Mediana dos resolvidos" />
           </div>
 
           <Mapa relatos={relatos} bairros={base.bairros} foco={foco} aoEscolher={abrir} />
