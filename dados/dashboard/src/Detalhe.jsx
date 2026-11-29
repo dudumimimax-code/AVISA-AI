@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CATEGORIAS, NIVEIS, STATUS } from './analise.js';
 import { dataBR } from './formato.js';
+import { PrevisaoRelato } from './Agravamento.jsx';
 
 // Autor e licença das fotos de exemplo do Wikimedia Commons (as demais não têm crédito registrado).
 import CREDITOS from '../public/fotos/creditos.json';
@@ -17,7 +18,7 @@ export function Foto({ r, className, imediata = false }) {
 }
 
 /** Ficha simples de um relato: foto grande, o essencial e mais nada. */
-export default function Detalhe({ r, aoFechar }) {
+export default function Detalhe({ r, risco, aoFechar }) {
   const caixa = useRef(null);
   // Abre uma vez só. Trocar de relato com a ficha aberta só troca o conteúdo: antes, a troca fechava a janela,
   // o evento 'close' chegava depois e tirava a ficha da tela (um toque no mapa dispara dois cliques).
@@ -45,6 +46,7 @@ export default function Detalhe({ r, aoFechar }) {
         <p>{r.bairro} · {dataBR(r.data)}</p>
         {r.justificativa && <p className="detalhe__ia"><b>A IA viu:</b> {r.justificativa}</p>}
         <p className="nota">Protocolo {r.protocolo}{r.confianca ? ` · confiança da IA ${Math.round(r.confianca * 100)}%` : ''}</p>
+        {risco && <PrevisaoRelato r={r} a={risco} />}
         <div className="botoes">
           {r.foto && <a className="botao" href={r.foto} target="_blank" rel="noopener noreferrer">Abrir no Drive</a>}
           <button type="button" className="botao botao--forte" onClick={aoFechar} autoFocus>Fechar</button>

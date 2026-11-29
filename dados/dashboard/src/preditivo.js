@@ -1,0 +1,130 @@
+// Previsão de AGRAVAMENTO de cada relato em aberto: a chance de o problema piorar em 30 dias, 6 meses
+// e 2 anos, com faixa de incerteza, os fatores que mais pesaram e um texto explicando o fenômeno.
+// Sem React e sem DOM, para poder testar com `npm test`. O modelo vem de dados/modelo_risco.json.
+import { chanceAgravar } from '../../modelo/cox.mjs';
+import {
+  AGRAVAMENTO, COVARIAVEIS, HORIZONTES, chuva30Mensal, contarReincidencia, vetor,
+} from '../../modelo/covariaveis.mjs';
+
+export { AGRAVAMENTO, HORIZONTES };
+
+const DIA = 86400000;
+const idadeEmDias = (data, hoje) => Math.max(0, Math.round((Date.parse(hoje) - Date.parse(data)) / DIA));
+
+// Classes de risco pela chance de agravar em 6 meses.
+export const CLASSES = { alto: 0.5, medio: 0.25 };
+export const classe = (f180) => (f180 >= CLASSES.alto ? 'alto' : f180 >= CLASSES.medio ? 'medio' : 'baixo');
+
+const percentil = (lista, p) => {
+  const ordem = [...lista].sort((a, b) => a - b);
+  const i = (ordem.length - 1) * p;
+  const baixo = Math.floor(i);
+  return ordem[baixo] + (ordem[Math.ceil(i)] - ordem[baixo]) * (i - baixo);
+};
+
+/** Variáveis do relato no dia em que chegou: chuva do mês (ou a prevista) e reincidência no local. */
+export function prepararRelato(r, todos, chuvaMensal, chuvaReserva) {
+  const chuva30 = r.chuva_30d ?? chuva30Mensal(r.data, chuvaMensal, chuvaReserva);
+  return { ...r, chuva_30d: chuva30, reincidencia: contarReincidencia(r, todos) };
+}
+
+const pct = (v) => `${Math.round(v * 100)}%`;
+const vezes = (v) => `×${v.toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}`;
+
+/** Fatores que aumentaram o risco deste relato, do maior efeito para o menor. */
+function fatores(p, x, beta) {
+  const texto = {
+    nivel2: () => 'Gravidade II',
+    nivel3: () => 'Gravidade III',
+    clima: () => (p.categoria === 'desmatamento'
+      ? `Tempo seco (${Math.round(p.chuva_30d)} mm no mês)`
+      : `Chuva de ${Math.round(p.chuva_30d)} mm no mês`),
+    reincidencia: () => `${p.reincidencia} relato${p.reincidencia > 1 ? 's' : ''} parecido${p.reincidencia > 1 ? 's' : ''} a até 400 m no último ano`,
+  };
+  return COVARIAVEIS
+    .map((c, k) => ({ id: c.id, efeito: Math.exp(beta[k] * x[k]) }))
+    .filter((f) => f.efeito > 1.05)
+    .sort((a, b) => b.efeito - a.efeito)
+    .map((f) => ({ ...f, texto: texto[f.id](), vezes: vezes(f.efeito) }));
+}
+
+/**
+ * Avalia um relato já preparado. A chance é condicional: o relato está aberto há `idade` dias sem agravar,
+ * e a pergunta é se ele agrava nos próximos 30 dias, 6 meses e 2 anos a partir de hoje.
+ */
+export function avaliar(p, modelo, hoje) {
+  const x = vetor(p);
+  const idade = idadeEmDias(p.data, hoje);
+  const { grade } = modelo;
+  const chance = (beta, h0, horizonte) => chanceAgravar({ curva: h0[p.categoria], grade, beta, x, idade, horizonte });
+  const horizontes = HORIZONTES.map((h) => {
+    const amostras = modelo.bootstrap.map((b) => chance(b.beta, b.h0, h.dias));
+    return { ...h, chance: chance(modelo.beta, modelo.h0, h.dias), faixa: [percentil(amostras, 0.05), percentil(amostras, 0.95)] };
+  });
+  const f180 = horizontes[1].chance;
+  return {
+    id: p.id,
+    idade,
+    horizontes,
+    f30: horizontes[0].chance,
+    f180,
+    f730: horizontes[2].chance,
+    classe: classe(f180),
+    fatores: fatores(p, x, modelo.beta),
+    entrada: { categoria: p.categoria, nivel: p.nivel, chuva_30d: p.chuva_30d, reincidencia: p.reincidencia },
+  };
+}
+
+/** Avalia todos os relatos em aberto. Devolve um Map id -> avaliação. */
+export function avaliarAbertos(abertos, todos, modelo, hoje, chuvaMensal, chuvaReserva) {
+  return new Map(abertos.map((r) => [r.id, avaliar(prepararRelato(r, todos, chuvaMensal, chuvaReserva), modelo, hoje)]));
+}
+
+// O que acontece fisicamente em cada categoria (base do texto automático e contexto para o LLM).
+export const FENOMENO = {
+  buraco: 'A água da chuva entra pela falha do asfalto e enfraquece a base da via. O peso dos carros arranca o material solto, e o buraco cresce, mais rápido quando chove.',
+  descarte_irregular: 'Lixo deixado na rua atrai mais descarte, porque quem passa entende que ali pode. Com chuva, o material é arrastado para as bocas de lobo e entope a drenagem.',
+  esgoto: 'Esgoto correndo a céu aberto encharca e lava o solo. Com chuva, o volume aumenta, as margens sofrem erosão e a contaminação chega ao córrego.',
+  desmatamento: 'Área desmatada fica com vegetação seca e exposta. Na seca, um foco de fogo se espalha fácil; sem cobertura, o solo fica sujeito à erosão quando volta a chover.',
+};
+
+const ACAO = {
+  buraco: { alto: 'Tapa-buraco emergencial e sinalização da via nesta semana.', medio: 'Incluir na próxima rota de tapa-buraco, antes das chuvas.', baixo: 'Manter em observação e agrupar com reparos próximos.' },
+  descarte_irregular: { alto: 'Remoção imediata, limpeza das bocas de lobo próximas e fiscalização no ponto.', medio: 'Programar remoção e placa de proibição no local.', baixo: 'Remoção na coleta de rotina.' },
+  esgoto: { alto: 'Acionar a concessionária com prioridade e vistoriar as margens do córrego.', medio: 'Abrir chamado na concessionária e acompanhar após a próxima chuva.', baixo: 'Abrir chamado de rotina na concessionária.' },
+  desmatamento: { alto: 'Ronda ambiental imediata e aviso à Defesa Civil sobre risco de queimada.', medio: 'Incluir o ponto nas rondas ambientais da semana.', baixo: 'Registrar e verificar na próxima ronda.' },
+};
+
+const NOME_CLASSE = { alto: 'alto', medio: 'médio', baixo: 'baixo' };
+
+/** Explicação por regras: sempre funciona, sem internet. É o plano B quando o LLM não responde. */
+export function explicarAutomatico(r, a) {
+  const [h30, h180, h730] = a.horizontes;
+  const faixa = (h) => `faixa de ${pct(h.faixa[0])} a ${pct(h.faixa[1])}`;
+  const puxado = a.fatores.length ? ` Pesaram: ${a.fatores.slice(0, 3).map((f) => `${f.texto[0].toLowerCase()}${f.texto.slice(1)} (${f.vezes})`).join(', ')}.` : '';
+  return {
+    origem: 'automatico',
+    fenomeno: FENOMENO[r.categoria],
+    curto: `Em 30 dias, ${pct(h30.chance)} de chance de ${AGRAVAMENTO[r.categoria]} (${faixa(h30)}).`,
+    medio: `Em 6 meses, ${pct(h180.chance)} (${faixa(h180)}).`,
+    longo: `Em 2 anos, ${pct(h730.chance)} (${faixa(h730)}), se nada for feito.`,
+    prioridade: `Risco ${NOME_CLASSE[a.classe]} em 6 meses.${puxado}`,
+    acao: ACAO[r.categoria][a.classe],
+  };
+}
+
+/** O que vai para o LLM: só números já calculados e contexto. Ele explica; não recalcula. */
+export function pedidoExplicacao(r, a) {
+  return {
+    categoria: r.categoria,
+    agravar_significa: AGRAVAMENTO[r.categoria],
+    nivel: r.nivel,
+    bairro: r.bairro,
+    dias_em_aberto: a.idade,
+    chuva_mm_mes: Math.round(a.entrada.chuva_30d ?? 0),
+    relatos_parecidos_perto: a.entrada.reincidencia,
+    chances: a.horizontes.map((h) => ({ horizonte: h.rotulo, chance: pct(h.chance), faixa: `${pct(h.faixa[0])}–${pct(h.faixa[1])}` })),
+    classe_risco: NOME_CLASSE[a.classe],
+    fatores: a.fatores.map((f) => `${f.texto} (${f.vezes})`),
+  };
+}

@@ -28,7 +28,7 @@ O piloto está bom para o pitch. Falta:
 | Carlos Eduardo | IA, integração entre as frentes, piloto |
 | Maria | IA: fotos de teste, antifraude |
 | Felipe Vieira | App do cidadão (`app/avisa-app`) |
-| João Marcos | Base simulada e parte preditiva do painel (ainda não feita) |
+| João Marcos | Base simulada e previsão de agravamento do painel (modelo de Cox + explicação por IA) |
 | Grubisich | Painel da secretaria (`dados/dashboard`) |
 | Deyvis | Pitch e financiamento |
 | Lucas | Planilha Google, Docker da IA, workflow do Pages |
@@ -107,12 +107,12 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 - 3 indicadores: recebidos, em aberto, urgentes em aberto. Situação: Em aberto (padrão), Aguardando vizinhos, Resolvidos.
 - Mapa abre em **Pontos**. "Ver no mapa" destaca com etiqueta do protocolo; tocar abre a ficha com foto, o que a IA viu e crédito.
 - "Últimos relatos recebidos" (reais) em tabela, antes de "Relatos por bairro".
-- Base fictícia (`node dados/gerar_base.mjs`): 151 relatos, 40 em aberto, um foco por categoria (buraco Caucaia do Alto, descarte Parque Miguel Mirizola, esgoto Jardim Sandra, desmatamento mata perto da Ressaca), fotos de exemplo em `public/fotos` (créditos em `creditos.json`). Testes: 17 passando (`npm.cmd test`).
+- Base fictícia (`node dados/gerar_base.mjs`): 151 relatos, 40 em aberto, um foco por categoria (buraco Caucaia do Alto, descarte Parque Miguel Mirizola, esgoto Jardim Sandra, desmatamento mata perto da Ressaca), fotos de exemplo em `public/fotos` (créditos em `creditos.json`). Testes: 34 passando (`npm.cmd test`).
+- **Previsão de agravamento** (João Marcos, 29/11): chance de cada relato aberto piorar em 30 dias, 6 meses e 2 anos, com faixa de incerteza. Fila ordenada por "Risco de agravar" (ou "Gravidade"), ficha com barras, fatores e explicação, modo **Agravamento** no mapa e cartão com o método. Modelo de Cox treinado em histórico simulado (`npm.cmd run gerar:historico`, `npm.cmd run treinar`). Botão "Explicar com IA" usa LLM gratuito (Gemini ou Groq) com `LLM_*` em `dados/dashboard/.env`; sem chave, texto automático. Detalhes em `dados/README.md`.
 
 ## Para depois
 
 - Confirmações dos vizinhos contam só no aparelho (suficiente para o piloto); falta a API e o `Code.gs` gravarem na planilha.
-- Parte preditiva do painel (João Marcos): ideias levantadas, nada feito. Não é prioridade agora.
 - Fotos novas do Commons não entraram em `ia/fotos_teste` (níveis precisam de revisão do grupo).
 - Encurtar o protocolo dos relatos reais (ex.: `AVS-2026-MX13ONTRVDPG0D`), que empurra a tabela do painel. Só visual.
 
