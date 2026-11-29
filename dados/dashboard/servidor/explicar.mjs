@@ -210,6 +210,24 @@ export async function pedirExplicacao(pedido, config, buscar = fetch, tempoMs = 
   }
 }
 
+/**
+ * Fatos da base fictícia, calculados no próprio servidor (mesmo código do painel). Usado quando o app pede o
+ * último resumo e ninguém abriu o painel ainda. Quando o painel abre, o resumo dele (com relatos reais) substitui.
+ */
+async function fatosDaBase() {
+  const { readFileSync } = await import('node:fs');
+  const ler = (nome) => JSON.parse(readFileSync(new URL(`../../${nome}`, import.meta.url), 'utf8').replace(/^﻿/, ''));
+  const [{ fila, insights, prever }, { CUSTOS_REFERENCIA, avaliarAbertos }, { montarFatos }] = await Promise.all([
+    import('../src/analise.js'), import('../src/preditivo.js'), import('../src/resumo.js'),
+  ]);
+  const base = ler('base_simulada.json');
+  const modelo = ler('modelo_risco.json');
+  const hoje = base.gerado_para;
+  const todos = base.relatos;
+  const riscos = avaliarAbertos(fila(todos, hoje), todos, modelo, hoje, base.chuva_mensal, base.previsao_chuva.chuva_mm, base.bairros);
+  return montarFatos({ todos, base, hoje, riscos, custos: CUSTOS_REFERENCIA, previsao: prever(base), frases: insights(base) });
+}
+
 const ROTAS = {
   explicar: { valido: pedidoValido, tempoMs: 9000 },
   resumo: { valido: resumoValido, tempoMs: 15000 },
@@ -220,6 +238,8 @@ export default function explicarPlugin(env) {
   const config = { provedor: env.LLM_PROVEDOR || 'gemini', chave: env.LLM_CHAVE || '', modelo: env.LLM_MODELO || '' };
   const cache = new Map();
   const andamento = new Map();
+  let ultimoResumo = null; // o último Resumo do dia gerado, para o "Relatório de IA" do app (portal)
+  let gerandoDaBase = null;
   let janela = { inicio: Date.now(), pedidos: 0 };
   const LIMITE_POR_MINUTO = 20; // protege a cota gratuita, já que o túnel deixa o painel público
 
@@ -232,7 +252,23 @@ export default function explicarPlugin(env) {
   return {
     name: 'avisa-explicar',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
+        // Leitura do último resumo, para o app do cidadão (Blog → Relatório de IA).
+        if (/\/api\/resumo\/ultimo(\?|$)/.test(req.url || '')) {
+          if (req.method !== 'GET') return responder(res, 405, { erro: 'use GET' });
+          if (ultimoResumo) return responder(res, 200, ultimoResumo);
+          try {
+            // Ninguém abriu o painel ainda: gera a partir da base, uma vez só (pedidos ao mesmo tempo esperam o mesmo).
+            gerandoDaBase ||= fatosDaBase().then((fatos) => pedirExplicacao(fatos, config, fetch, ROTAS.resumo.tempoMs, 'resumo'));
+            const resumo = await gerandoDaBase;
+            ultimoResumo ||= { ...resumo, gerado_em: new Date().toISOString(), fonte: 'base do painel' };
+            return responder(res, 200, ultimoResumo);
+          } catch (erro) {
+            gerandoDaBase = null;
+            server.config.logger.warn(`Resumo do dia indisponível: ${erro.message}`);
+            return responder(res, 200, { origem: 'indisponivel', motivo: erro.message });
+          }
+        }
         const rota = (req.url || '').match(/\/api\/(explicar|resumo)(\?|$)/)?.[1];
         if (!rota) return next();
         if (req.method !== 'POST') return responder(res, 405, { erro: 'use POST' });
@@ -257,6 +293,7 @@ export default function explicarPlugin(env) {
             andamento.set(chaveCache, promessa);
             const explicacao = await promessa.finally(() => andamento.delete(chaveCache));
             cache.set(chaveCache, explicacao);
+            if (rota === 'resumo') ultimoResumo = { ...explicacao, gerado_em: new Date().toISOString(), fonte: 'painel' };
             responder(res, 200, explicacao);
           } catch (erro) {
             server.config.logger.warn(`Explicação por LLM indisponível: ${erro.message}`);

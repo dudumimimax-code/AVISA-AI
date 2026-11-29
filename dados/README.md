@@ -114,6 +114,7 @@ No topo da Visão geral, o LLM escreve uma manchete e 3 pontos com ação para o
 - Mesmos guarda-corpos da explicação: número fora dos fatos descarta a resposta; também são barrados urgência inventada ("imediatamente", "ainda hoje") e nomes de campo copiados. Uma segunda tentativa; se falhar, fica o resumo automático (os 3 insights).
 - O servidor guarda o resumo por versão dos fatos e junta pedidos iguais simultâneos: abrir a página de novo não gasta outra chamada.
 - O custo de esperar fica num cartão fixo ao lado, com o valor exato e o link para as premissas.
+- **Portal (app do cidadão):** o último resumo fica disponível em `GET /api/resumo/ultimo` (pelo túnel: `/painel/api/resumo/ultimo`). O "Relatório de IA" do Blog (`app/avisa-app/src/screens/RelatorioIA.jsx`) mostra a mesma manchete e os mesmos 3 pontos. Se ninguém abriu o painel ainda, o servidor gera o resumo a partir da base; se o painel estiver fora do ar, o app mostra os textos fixos com o selo "Exemplo", não "Gerado por IA".
 - Limite de 20 pedidos por minuto e cache por relato, para proteger a cota gratuita (o túnel deixa o painel público).
 
 ### Limites e próximos passos
