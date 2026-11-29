@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import base from '../../base_simulada.json';
+import modelo from '../../modelo_risco.json';
+import { avaliarAbertos } from './preditivo.js';
+import { ComoFunciona, SeloRisco } from './Agravamento.jsx';
 import {
   CATEGORIAS, FILTROS_INICIAIS, NIVEIS, PERIODOS, SITUACOES, STATUS,
   fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, prever, resolvidos,
@@ -66,6 +69,7 @@ export default function App() {
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS);
   const [foco, setFoco] = useState(null);
   const [todaFila, setTodaFila] = useState(false);
+  const [ordem, setOrdem] = useState('risco'); // 'risco' (previsão de agravamento) | 'gravidade' (nível e antiguidade)
   const mudar = (campo) => (valor) => { setFiltros((f) => ({ ...f, [campo]: valor })); setFoco(null); };
   const [reais, setReais] = useState([]);
   const [estadoReais, setEstadoReais] = useState(planilhaLigada() ? 'carregando' : 'desligada');
@@ -100,7 +104,15 @@ export default function App() {
     [todos, filtros],
   );
   const kpi = indicadores(recorte);
-  const pendentes = fila(recorte, HOJE);
+  // Previsão de agravamento de todos os relatos em aberto (não depende dos filtros, só da origem).
+  const riscos = useMemo(
+    () => avaliarAbertos(fila(todos, HOJE), todos, modelo, HOJE, base.chuva_mensal, base.previsao_chuva.chuva_mm),
+    [todos],
+  );
+  const chance = (r) => riscos.get(r.id)?.f180 ?? 0;
+  const pendentes = ordem === 'risco'
+    ? fila(recorte, HOJE).sort((a, b) => chance(b) - chance(a) || b.nivel - a.nivel)
+    : fila(recorte, HOJE);
   const previsao = useMemo(() => prever(base), []);
   const frases = useMemo(() => insights(base), []);
   const maiorRisco = Math.max(1, ...previsao.bairros.map((b) => b.esperado));
@@ -138,7 +150,7 @@ export default function App() {
       {aba === 'recusados' ? (
         <main className="main--unico">
           <Recusados relatos={todos.filter((r) => r.status === 'rejeitado')} aoEscolher={abrir} />
-          {aberto && <Detalhe r={aberto} aoFechar={() => setAberto(null)} />}
+          {aberto && <Detalhe r={aberto} risco={riscos.get(aberto.id)} aoFechar={() => setAberto(null)} />}
         </main>
       ) : (
       <main>
@@ -160,7 +172,7 @@ export default function App() {
             <Indicador rotulo="Urgentes em aberto" valor={kpi.urgentes} detalhe="Nível III sem solução" alerta={kpi.urgentes > 0} />
           </div>
 
-          <Mapa relatos={relatos} bairros={base.bairros} foco={foco} aoEscolher={abrir} previsao={previsao} />
+          <Mapa relatos={relatos} bairros={base.bairros} foco={foco} aoEscolher={abrir} previsao={previsao} riscos={riscos} />
 
           {planilhaLigada() && origem !== 'ficticios' && <Recentes relatos={recorte.filter((r) => r.real)} aoEscolher={abrir} aoFocar={setFoco} focoId={foco?.id} />}
 
@@ -170,7 +182,16 @@ export default function App() {
             <div className="cartao__topo">
               <div>
                 <h2>Fila de atendimento</h2>
-                <p className="sub">Em aberto no recorte, dos mais graves e antigos para os demais. Não segue o filtro de situação.</p>
+                <p className="sub">
+                  {ordem === 'risco'
+                    ? 'Em aberto no recorte, pela chance de agravar em 6 meses (previsão). Não segue o filtro de situação.'
+                    : 'Em aberto no recorte, dos mais graves e antigos para os demais. Não segue o filtro de situação.'}
+                </p>
+              </div>
+              <div className="alternar" role="group" aria-label="Ordem da fila">
+                {[['risco', 'Risco de agravar'], ['gravidade', 'Gravidade']].map(([id, nome]) => (
+                  <button key={id} type="button" aria-pressed={ordem === id} onClick={() => setOrdem(id)}>{nome}</button>
+                ))}
               </div>
               {pendentes.length > 8 && (
                 <button type="button" className="botao" onClick={() => setTodaFila(!todaFila)}>
@@ -182,13 +203,14 @@ export default function App() {
               <div className="rolagem">
                 <table>
                   <thead>
-                    <tr><th>Protocolo</th><th>Nível</th><th>Categoria</th><th>Bairro</th><th>Situação</th><th className="num">Dias aberto</th><th><span className="oculto">Mapa</span></th></tr>
+                    <tr><th>Protocolo</th><th>Nível</th><th>Agravar em 6 meses</th><th>Categoria</th><th>Bairro</th><th>Situação</th><th className="num">Dias aberto</th><th><span className="oculto">Mapa</span></th></tr>
                   </thead>
                   <tbody>
                     {pendentes.slice(0, todaFila ? undefined : 8).map((r) => (
                       <tr key={r.id} className={foco?.id === r.id ? 'sel' : undefined}>
                         <td className="num-fixo">{r.protocolo}</td>
                         <td><span className={`nivel nivel--${r.nivel}`}>{NIVEIS[r.nivel]}</span></td>
+                        <td><SeloRisco a={riscos.get(r.id)} /></td>
                         <td><i className="ponto" style={{ background: CAT[r.categoria].cor }} />{CAT[r.categoria].rotulo}</td>
                         <td>{r.bairro}</td>
                         <td>{STATUS[r.status]}</td>
@@ -204,6 +226,8 @@ export default function App() {
               </div>
             )}
           </section>
+
+          <ComoFunciona modelo={modelo} riscos={riscos} />
 
           <Resolvidos dados={resolvidos(recorte, HOJE)} />
 
@@ -270,7 +294,7 @@ export default function App() {
             </section>
           </div>
 
-          {aberto && <Detalhe r={aberto} aoFechar={() => setAberto(null)} />}
+          {aberto && <Detalhe r={aberto} risco={riscos.get(aberto.id)} aoFechar={() => setAberto(null)} />}
 
           <footer>
             Base simulada para o Hackathon FATEC Cotia. Nenhum número representa a situação real do município.

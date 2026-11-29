@@ -6,11 +6,14 @@ import limiteTexto from '../../limite/cotia_limite.geojson?raw';
 import { anelDoLimite } from '../../limite/geometria.mjs';
 
 const COR = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.cor]));
-const TITULO = { calor: 'Mapa de calor', pontos: 'Relatos no mapa', previsao: 'Previsão do próximo mês' };
+const TITULO = { calor: 'Mapa de calor', pontos: 'Relatos no mapa', previsao: 'Previsão do próximo mês', agravamento: 'Risco de agravar' };
+// Cor pela chance de agravar em 6 meses (mesmas faixas de preditivo.js).
+const COR_RISCO = { alto: '#d03b3b', medio: '#e0a100', baixo: '#7d8a96' };
 const LEGENDA = {
   calor: 'Cor: categoria. Mais forte: mais relatos e mais graves.',
   pontos: 'Cor: categoria. Tamanho: gravidade. Toque num ponto para ver o relato.',
   previsao: 'Cor: problema principal do bairro. Tamanho: relatos esperados. Contorno escuro: risco alto. Passe o mouse ou toque para ver o alerta.',
+  agravamento: 'Relatos em aberto. Cor e calor: chance de piorar em 6 meses (vermelho = alto). Toque num ponto para ver a previsão.',
 };
 // Limite oficial de Cotia (IBGE), convertido para a ordem [lat, lon] do Leaflet.
 const COTIA = anelDoLimite(JSON.parse(limiteTexto)).map(([lon, lat]) => [lat, lon]);
@@ -42,7 +45,7 @@ const LADO = {
   'Caucaia do Alto': 'abaixo',
 };
 
-export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao }) {
+export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao, riscos }) {
   const [modo, setModo] = useState('pontos'); // pontos por padrão: os focos de cada categoria aparecem mais limpos
   const caixa = useRef(null);
   const mapa = useRef(null);
@@ -76,7 +79,23 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao }) {
 
   useEffect(() => {
     const m = mapa.current;
-    if (modo === 'previsao') {
+    if (modo === 'agravamento') {
+      // Só os relatos em aberto (os que têm previsão), seguindo os filtros de categoria, nível, bairro e período.
+      // Com a situação "Aguardando" ou "Resolvidos" no filtro, não há relato em aberto e o mapa fica vazio.
+      const lista = relatos.filter((r) => riscos.has(r.id));
+      camada.current = L.layerGroup([
+        L.heatLayer(lista.map((r) => [r.lat, r.lon, riscos.get(r.id).f180]), {
+          radius: 22, blur: 18, maxZoom: 13, minOpacity: 0.25, gradient: { 0.25: '#f2d16b', 0.5: '#e0a100', 0.8: '#d03b3b' },
+        }),
+        ...lista.map((r) => {
+          const a = riscos.get(r.id);
+          return L.circleMarker([r.lat, r.lon], {
+            radius: 4 + a.f180 * 8, color: '#fff', weight: 1.5, fillColor: COR_RISCO[a.classe], fillOpacity: 0.95,
+          }).bindTooltip(`${Math.round(a.f180 * 100)}% de chance de piorar em 6 meses`, { direction: 'top' })
+            .on('click', () => aoEscolher(r));
+        }),
+      ]);
+    } else if (modo === 'previsao') {
       // Um círculo por bairro: tamanho = relatos esperados no mês, cor = problema principal.
       const maior = Math.max(1, ...previsao.bairros.map((b) => b.esperado));
       camada.current = L.layerGroup(previsao.bairros.filter((b) => b.esperado > 0).map((b) =>
@@ -109,7 +128,7 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao }) {
     }
     camada.current.addTo(m);
     return () => { camada.current.remove(); };
-  }, [relatos, modo, bairros, aoEscolher, previsao]);
+  }, [relatos, modo, bairros, aoEscolher, previsao, riscos]);
 
   // Relato escolhido na fila de atendimento.
   useEffect(() => {
@@ -135,7 +154,7 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao }) {
         <div className="botoes">
           <button type="button" className="botao" onClick={() => enquadrar(mapa.current)}>Ver cidade</button>
           <div className="alternar" role="group" aria-label="Tipo de mapa">
-            {[['calor', 'Calor'], ['pontos', 'Pontos'], ['previsao', 'Previsão']].map(([id, nome]) => (
+            {[['calor', 'Calor'], ['pontos', 'Pontos'], ['previsao', 'Previsão'], ['agravamento', 'Agravamento']].map(([id, nome]) => (
               <button key={id} type="button" aria-pressed={modo === id} onClick={() => setModo(id)}>{nome}</button>
             ))}
           </div>
@@ -143,7 +162,11 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao }) {
       </div>
       <div ref={caixa} className="mapa" />
       <ul className="legenda">
-        {CATEGORIAS.map((c) => <li key={c.id}><i style={{ background: c.cor }} />{c.rotulo}</li>)}
+        {modo === 'agravamento'
+          ? [['alto', 'Alto (50% ou mais em 6 meses)'], ['medio', 'Médio (25% a 50%)'], ['baixo', 'Baixo (menos de 25%)']].map(([id, nome]) => (
+            <li key={id}><i style={{ background: COR_RISCO[id] }} />{nome}</li>
+          ))
+          : CATEGORIAS.map((c) => <li key={c.id}><i style={{ background: c.cor }} />{c.rotulo}</li>)}
       </ul>
     </section>
   );

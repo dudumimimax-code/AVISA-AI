@@ -101,7 +101,7 @@ const NOME_CLASSE = { alto: 'alto', medio: 'médio', baixo: 'baixo' };
 export function explicarAutomatico(r, a) {
   const [h30, h180, h730] = a.horizontes;
   const faixa = (h) => `faixa de ${pct(h.faixa[0])} a ${pct(h.faixa[1])}`;
-  const puxado = a.fatores.length ? ` Pesaram: ${a.fatores.slice(0, 3).map((f) => `${f.texto.toLowerCase()} (${f.vezes})`).join(', ')}.` : '';
+  const puxado = a.fatores.length ? ` Pesaram: ${a.fatores.slice(0, 3).map((f) => `${f.texto[0].toLowerCase()}${f.texto.slice(1)} (${f.vezes})`).join(', ')}.` : '';
   return {
     origem: 'automatico',
     fenomeno: FENOMENO[r.categoria],
