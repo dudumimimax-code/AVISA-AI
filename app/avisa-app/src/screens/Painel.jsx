@@ -9,9 +9,10 @@ export default function Painel() {
 
   const procurar = useCallback(() => {
     setEstado('procurando');
-    // no-cors: não lemos a resposta, só queremos saber se há alguém no endereço
+    // no-cors: de outro endereço a resposta vem opaca (só sabemos que há alguém lá).
+    // No mesmo endereço dá para ver o erro do repasse quando o painel está desligado.
     fetch(url, { mode: 'no-cors' })
-      .then(() => setEstado('no-ar'))
+      .then((r) => setEstado(r.ok || r.type === 'opaque' ? 'no-ar' : 'fora'))
       .catch(() => setEstado('fora'));
   }, [url]);
 

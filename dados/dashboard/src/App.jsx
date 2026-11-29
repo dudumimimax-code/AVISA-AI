@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import base from '../../base_simulada.json';
 import {
   CATEGORIAS, FILTROS_INICIAIS, NIVEIS, PERIODOS, SITUACOES, STATUS,
@@ -7,13 +7,17 @@ import {
 import Mapa from './Mapa.jsx';
 import { buscarReais, planilhaLigada } from './reais.js';
 import Resolvidos from './Resolvidos.jsx';
+import Detalhe from './Detalhe.jsx';
+import Recentes from './Recentes.jsx';
 import { dataBR, pct } from './formato.js';
 import { Bairros, nomeMes } from './Graficos.jsx';
 
 // Com relatos reais, "hoje" é hoje de verdade (a base fictícia termina em gerado_para).
 const HOJE_REAL = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); // Brasília
 const HOJE = planilhaLigada() && HOJE_REAL > base.gerado_para ? HOJE_REAL : base.gerado_para;
-const ORIGENS = [['todos', 'Reais + fictícios'], ['reais', 'Só reais'], ['ficticios', 'Só fictícios']];
+// Relatos fictícios trazem uma foto de exemplo (dados/dashboard/public/fotos), para a ficha não ficar vazia.
+const FICTICIOS = base.relatos.map((r) => ({ ...r, fotoLocal: r.foto_exemplo || null }));
+const ORIGENS = [['reais', 'Reais'], ['todos', 'Reais + fictícios'], ['ficticios', 'Fictícios']];
 const CAT = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c]));
 const RISCO = { alto: ['▲', 'Alto'], medio: ['◆', 'Médio'], baixo: ['●', 'Baixo'] };
 const decimal = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -65,6 +69,9 @@ export default function App() {
   const [reais, setReais] = useState([]);
   const [estadoReais, setEstadoReais] = useState(planilhaLigada() ? 'carregando' : 'desligada');
   const [origem, setOrigem] = useState('todos');
+  const [aberto, setAberto] = useState(null); // relato mostrado na ficha
+  const abrir = useCallback((r) => setAberto(r), []);
+  const trocarOrigem = (v) => { setOrigem(v); setFoco(null); };
 
   useEffect(() => {
     if (!planilhaLigada()) return undefined;
@@ -79,8 +86,8 @@ export default function App() {
 
   const todos = useMemo(() => {
     if (origem === 'reais') return reais;
-    if (origem === 'ficticios') return base.relatos;
-    return [...reais, ...base.relatos];
+    if (origem === 'ficticios') return FICTICIOS;
+    return [...reais, ...FICTICIOS];
   }, [reais, origem]);
 
   const recorte = useMemo(() => filtrarRecorte(todos, filtros, HOJE), [todos, filtros]);
@@ -103,18 +110,27 @@ export default function App() {
           <p className="marca">AVISA.AÍ</p>
           <h1>Painel da Secretaria · Cotia/SP</h1>
         </div>
-        <p className="ficticio">
-          {estadoReais === 'desligada' && <><strong>Dados fictícios</strong> Demonstração. Atualizado em {dataBR(HOJE)}.</>}
-          {estadoReais === 'carregando' && <><strong>Carregando relatos reais…</strong> Base fictícia já aparece.</>}
-          {estadoReais === 'ok' && <><strong>{reais.length} relatos reais</strong> + base fictícia de demonstração. Atualiza a cada minuto.</>}
-          {estadoReais === 'erro' && <><strong>Planilha fora do ar</strong> Mostrando só a base fictícia.</>}
-        </p>
+        {planilhaLigada() && (
+          <div className="origem" role="group" aria-label="Origem dos dados">
+            {ORIGENS.map(([id, nome]) => (
+              <button key={id} type="button" aria-pressed={origem === id} onClick={() => trocarOrigem(id)}>
+                {nome}{id === 'reais' && estadoReais === 'ok' ? ` (${reais.length})` : ''}
+              </button>
+            ))}
+          </div>
+        )}
+        {/* Com a planilha no ar, o botão de origem já diz tudo. O aviso fica só quando não há dados reais. */}
+        {(estadoReais === 'desligada' || estadoReais === 'erro') && (
+          <p className="ficticio">
+            {estadoReais === 'desligada' && <><strong>Dados fictícios</strong> Demonstração. Atualizado em {dataBR(HOJE)}.</>}
+            {estadoReais === 'erro' && <><strong>Planilha fora do ar</strong> Mostrando só a base fictícia.</>}
+          </p>
+        )}
       </header>
 
       <main>
         <aside className="cartao lateral" aria-label="Filtros">
           <h2>Filtros</h2>
-          {planilhaLigada() && <Filtro rotulo="Origem dos dados" valor={origem} aoMudar={(v) => { setOrigem(v); setFoco(null); }} opcoes={ORIGENS} />}
           <Filtro rotulo="Período" valor={filtros.periodo} aoMudar={mudar('periodo')} opcoes={Object.entries(PERIODOS).reverse()} />
           <Filtro rotulo="Bairro" valor={filtros.bairro} aoMudar={mudar('bairro')} todos="Todos" opcoes={base.bairros.map((b) => [b.nome, b.nome]).sort()} />
           <Filtro rotulo="Situação (mapa e bairros)" valor={filtros.situacao} aoMudar={mudar('situacao')} opcoes={Object.entries(SITUACOES).map(([id, s]) => [id, s.rotulo])} />
@@ -133,7 +149,9 @@ export default function App() {
             <Indicador rotulo="Tempo até resolver" valor={kpi.medianaDias === null ? '–' : `${kpi.medianaDias} dias`} detalhe="Mediana dos resolvidos" />
           </div>
 
-          <Mapa relatos={relatos} bairros={base.bairros} foco={foco} />
+          <Mapa relatos={relatos} bairros={base.bairros} foco={foco} aoEscolher={abrir} />
+
+          {planilhaLigada() && origem !== 'ficticios' && <Recentes relatos={recorte.filter((r) => r.real)} aoEscolher={abrir} />}
 
           <Bairros dados={bairros} selecionado={filtros.bairro} aoEscolher={mudar('bairro')} />
 
@@ -166,7 +184,7 @@ export default function App() {
                         <td className="num">{r.dias}</td>
                         <td>
                           <button type="button" className="botao botao--mini" onClick={() => setFoco(r)}>Ver no mapa</button>
-                          {r.foto && <> <a className="botao botao--mini" href={r.foto} target="_blank" rel="noopener noreferrer">Foto</a></>}
+                           <button type="button" className="botao botao--mini" onClick={() => abrir(r)}>Ver relato</button>
                         </td>
                       </tr>
                     ))}
@@ -229,6 +247,8 @@ export default function App() {
               </ol>
             </section>
           </div>
+
+          {aberto && <Detalhe r={aberto} aoFechar={() => setAberto(null)} />}
 
           <footer>
             Base simulada para o Hackathon FATEC Cotia. Nenhum número representa a situação real do município.

@@ -36,7 +36,33 @@ function porGps() {
   });
 }
 
-const ESTRATEGIAS = { cep: porCep, gps: porGps };
+// Onde a pessoa está agora, para o relato (vale qualquer que seja o LOCATION_MODE do cadastro).
+// O endereço é só para mostrar na tela; se a busca dele falhar, o ponto continua valendo.
+export async function localAtual() {
+  if (!navigator.geolocation) throw new Error('Este aparelho não informa a localização.');
+  const p = await new Promise((ok, falha) =>
+    navigator.geolocation.getCurrentPosition(ok, (e) => falha(e), {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 60000,
+    })
+  ).catch((e) => {
+    throw new Error(e.code === 1 ? 'Sem permissão para usar a localização.' : 'Não deu para achar sua localização.');
+  });
+  const local = { lat: p.coords.latitude, lng: p.coords.longitude, origem: 'gps', cep: null, endereco: null, precisao_m: Math.round(p.coords.accuracy) };
+  if (CONFIG.API_MODE === 'mock') return local;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=17&lat=${local.lat}&lon=${local.lng}`);
+    const a = (await r.json()).address || {};
+    local.endereco = [a.road, a.suburb || a.neighbourhood, a.city || a.town].filter(Boolean).join(', ') || null;
+    local.cep = (a.postcode || '').replace(/\D/g, '') || null;
+  } catch {
+    /* sem endereço por extenso: tudo bem */
+  }
+  return local;
+}
+
+const ESTRATEGIAS ={ cep: porCep, gps: porGps };
 
 export function obterLocalizacao(dados) {
   return (ESTRATEGIAS[CONFIG.LOCATION_MODE] || porCep)(dados);

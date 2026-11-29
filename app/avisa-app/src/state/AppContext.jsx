@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { CONFIG } from '../config';
 import { api } from '../services/api';
 import { load, save, remove } from '../services/storage';
+import { localAtual } from '../services/location';
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
@@ -30,6 +31,9 @@ export function AppProvider({ children }) {
 
   const registrar = useCallback(async (dados) => iniciarSessao(await api.registrar(dados)), [iniciarSessao]);
   const entrarComEmail = useCallback(async (dados) => iniciarSessao(await api.entrar(dados)), [iniciarSessao]);
+  const entrarComCpf = useCallback(async (dados) => iniciarSessao(await api.entrarComCpf(dados)), [iniciarSessao]);
+  // TODO gov.br real: redirecionar ao Login Único e mandar o `code` da volta para o backend (api.loginGovBr).
+  const entrarComGovBr = useCallback(async () => iniciarSessao(await api.loginGovBr({ codigo: 'demo' })), [iniciarSessao]);
   const entrarComGoogle = useCallback(async (credencial) => iniciarSessao(await api.loginGoogle({ credencial })), [iniciarSessao]);
 
   const atualizarUsuario = useCallback((patch) => {
@@ -66,9 +70,18 @@ export function AppProvider({ children }) {
     atualizarPontos();
   }, [atualizarPontos]);
 
+  // Não existe mais a etapa do CEP. Para as listas "perto de você", tenta o GPS em segundo plano, sem travar nada;
+  // sem permissão, as telas usam o centro de Cotia. O relato pega o GPS de novo na hora de enviar.
+  useEffect(() => {
+    if (!usuario || usuario.localizacao) return;
+    localAtual()
+      .then((localizacao) => atualizarUsuario({ localizacao }))
+      .catch(() => {});
+  }, [usuario?.id, usuario?.localizacao, atualizarUsuario]);
+
   const value = useMemo(
-    () => ({ usuario, pontos, registrar, entrarComEmail, entrarComGoogle, sair, atualizarUsuario, atualizarPontos, aplicarPontos }),
-    [usuario, pontos, registrar, entrarComEmail, entrarComGoogle, sair, atualizarUsuario, atualizarPontos, aplicarPontos]
+    () => ({ usuario, pontos, registrar, entrarComEmail, entrarComGoogle, entrarComCpf, entrarComGovBr, sair, atualizarUsuario, atualizarPontos, aplicarPontos }),
+    [usuario, pontos, registrar, entrarComEmail, entrarComGoogle, entrarComCpf, entrarComGovBr, sair, atualizarUsuario, atualizarPontos, aplicarPontos]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -16,7 +16,7 @@ function ItemNoticia({ n }) {
     : [n.fonte, formatarData(n.data, { omitirAnoAtual: true })].filter(Boolean).join(' · ');
   const corpo = (
     <>
-      <span className="noticia__icone"><Icone /></span>
+      <span className="noticia__icone">{n.imagem ? <img src={n.imagem} alt="" loading="lazy" /> : <Icone />}</span>
       <span className="noticia__texto">
         <b>{n.titulo}</b>
         <span className="meta">{meta}</span>

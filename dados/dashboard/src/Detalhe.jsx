@@ -1,0 +1,46 @@
+import { useEffect, useRef, useState } from 'react';
+import { CATEGORIAS, NIVEIS, STATUS } from './analise.js';
+import { dataBR } from './formato.js';
+
+const CAT = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c]));
+
+/** Foto do relato: a cópia local da API; se não houver, o link do Drive. Sem foto, nada. */
+export function Foto({ r, className, imediata = false }) {
+  const [falhou, setFalhou] = useState(false);
+  if (r.fotoLocal && !falhou) {
+    return <img className={className} src={r.fotoLocal} alt={`Foto do relato: ${CAT[r.categoria].rotulo}`} loading={imediata ? 'eager' : 'lazy'} onError={() => setFalhou(true)} />;
+  }
+  return <div className={`${className} foto--vazia`}>{r.foto ? 'Foto só no Drive' : 'Sem foto'}</div>;
+}
+
+/** Ficha simples de um relato: foto grande, o essencial e mais nada. */
+export default function Detalhe({ r, aoFechar }) {
+  const caixa = useRef(null);
+  useEffect(() => {
+    const dialogo = caixa.current;
+    dialogo.showModal();
+    return () => dialogo.close();
+  }, [r]);
+
+  const cat = CAT[r.categoria];
+  return (
+    <dialog ref={caixa} className="detalhe" onClose={aoFechar} onClick={(e) => e.target === caixa.current && aoFechar()} aria-labelledby="detalhe-titulo">
+      <Foto r={r} className="detalhe__foto" imediata />
+      <div className="detalhe__corpo">
+        <h2 id="detalhe-titulo"><i className="ponto" style={{ background: cat.cor }} />{cat.rotulo}</h2>
+        <p className="detalhe__linha">
+          <span className={`nivel nivel--${r.nivel}`}>{NIVEIS[r.nivel]}</span>
+          <span>{STATUS[r.status]}</span>
+          {r.real ? <span className="selo-real">Relato real</span> : <span className="selo-ficticio">Exemplo fictício</span>}
+        </p>
+        <p>{r.bairro} · {dataBR(r.data)}</p>
+        {r.justificativa && <p className="detalhe__ia"><b>A IA viu:</b> {r.justificativa}</p>}
+        <p className="nota">Protocolo {r.protocolo}{r.confianca ? ` · confiança da IA ${Math.round(r.confianca * 100)}%` : ''}</p>
+        <div className="botoes">
+          {r.foto && <a className="botao" href={r.foto} target="_blank" rel="noopener noreferrer">Abrir no Drive</a>}
+          <button type="button" className="botao botao--forte" onClick={aoFechar} autoFocus>Fechar</button>
+        </div>
+      </div>
+    </dialog>
+  );
+}

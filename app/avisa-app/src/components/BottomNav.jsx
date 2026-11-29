@@ -3,9 +3,9 @@ import { IconCamera, IconCasa, IconPessoas, IconEstrela, IconGrafico, IconJornal
 
 const ITENS = [
   { to: '/inicio', rotulo: 'Início', Icone: IconCasa },
-  { to: '/tasks', rotulo: 'Tasks', Icone: IconPessoas },
-  { to: '/relatar', rotulo: 'Relatar', Icone: IconCamera, destaque: true },
   { to: '/blog', rotulo: 'Blog', Icone: IconJornal },
+  { to: '/relatar', rotulo: 'Relatar', Icone: IconCamera, destaque: true },
+  { to: '/tasks', rotulo: 'Tasks', Icone: IconPessoas },
   { to: '/pontos', rotulo: 'Pontos', Icone: IconEstrela },
   { to: '/painel', rotulo: 'Painel', Icone: IconGrafico },
 ];
