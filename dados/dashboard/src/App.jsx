@@ -160,7 +160,7 @@ export default function App() {
             <Indicador rotulo="Urgentes em aberto" valor={kpi.urgentes} detalhe="Nível III sem solução" alerta={kpi.urgentes > 0} />
           </div>
 
-          <Mapa relatos={relatos} bairros={base.bairros} foco={foco} aoEscolher={abrir} />
+          <Mapa relatos={relatos} bairros={base.bairros} foco={foco} aoEscolher={abrir} previsao={previsao} />
 
           {planilhaLigada() && origem !== 'ficticios' && <Recentes relatos={recorte.filter((r) => r.real)} aoEscolher={abrir} aoFocar={setFoco} focoId={foco?.id} />}
 
@@ -208,25 +208,35 @@ export default function App() {
           <Resolvidos dados={resolvidos(recorte, HOJE)} />
 
           <div className="grade-fim">
-            <section className="cartao">
+            <section className="cartao" id="previsao">
               <div className="cartao__topo">
                 <div>
-                  <h2>Previsão de buracos · {nomeMes(previsao.mes)}</h2>
+                  <h2>Onde os problemas vão surgir · {nomeMes(previsao.mes)}</h2>
                   <p className="sub">
                     Com {previsao.chuva} mm de chuva previstos (fictício), cerca de <strong>{Math.round(previsao.total)} relatos</strong> na cidade.
-                    Não segue os filtros.
+                    Não segue os filtros. No mapa, use o botão Previsão.
                   </p>
                 </div>
               </div>
+              <ul className="previsao-categorias">
+                {previsao.categorias.map((c) => (
+                  <li key={c.id}><i className="ponto" style={{ background: c.cor }} />{c.rotulo}: <b>{decimal(c.total)}</b> <small>({c.motivo})</small></li>
+                ))}
+              </ul>
               <div className="rolagem">
                 <table>
-                  <thead><tr><th>Bairro</th><th>Esperado no mês</th><th>Risco</th></tr></thead>
+                  <thead><tr><th>Bairro</th><th>Esperado no mês</th><th>O que pode acontecer</th><th>Risco</th></tr></thead>
                   <tbody>
                     {previsao.bairros.map((b) => (
                       <tr key={b.bairro}>
                         <td>{b.bairro}</td>
                         <td>
                           <span className="medidor"><span className="barras__trilho"><i style={{ width: `${(b.esperado / maiorRisco) * 100}%` }} /></span><b>{decimal(b.esperado)}</b></span>
+                        </td>
+                        <td className="alertas">
+                          {b.alertas.length ? b.alertas.map((a) => (
+                            <span key={a.categoria}><i className="ponto" style={{ background: CAT[a.categoria].cor }} />{a.texto}</span>
+                          )) : <span className="apagado">Sem alerta</span>}
                         </td>
                         <td><span className={`risco risco--${b.risco}`}><span aria-hidden="true">{RISCO[b.risco][0]}</span> {RISCO[b.risco][1]}</span></td>
                       </tr>
@@ -235,8 +245,9 @@ export default function App() {
                 </table>
               </div>
               <p className="nota">
-                Método: reta entre chuva mensal e relatos de buraco (R² = {previsao.r2.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}),
-                repartida pela fatia de cada bairro no histórico. É uma estimativa simples, não um modelo validado.
+                Método: buraco e esgoto seguem uma reta entre chuva do mês e relatos (R² {previsao.categorias.filter((c) => c.r2 != null).map((c) => `${c.rotulo.toLowerCase()} ${c.r2.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`).join(', ')});
+                desmatamento segue a época do ano; descarte, a média dos últimos 3 meses. O total é repartido pela fatia de cada bairro no histórico.
+                Os alertas somam o problema ao clima do mês. É uma estimativa simples, não um modelo validado.
               </p>
             </section>
 

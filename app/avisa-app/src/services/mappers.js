@@ -178,6 +178,15 @@ export function normalizarRelatorioIA(raw) {
       alerta: Boolean(p.alerta),
       texto: String(p.texto ?? ''),
     })),
+    previsaoMes: pick(r, 'previsaoMes', 'previsao_mes') ?? '',
+    // insights preditivos: o que pode acontecer em cada bairro no próximo mês
+    previsoes: lista(pick(r, 'previsoes', 'previsao')).map((p) => ({
+      bairro: String(p.bairro ?? ''),
+      categoria: String(p.categoria ?? ''), // buraco | descarte | esgoto | desmatamento
+      risco: ['alto', 'medio', 'baixo'].includes(p.risco) ? p.risco : 'medio',
+      texto: String(p.texto ?? ''),
+      dica: p.dica ? String(p.dica) : '',
+    })),
     categorias: lista(r.categorias).map((c) => ({ rotulo: String(c.rotulo ?? c.nome ?? ''), total: Number(c.total ?? 0) })),
     bairros: lista(r.bairros).map((b) => ({ nome: String(b.nome ?? b.rotulo ?? ''), total: Number(b.total ?? 0) })),
     patrocinio: pick(r, 'patrocinio', 'patrocinador') ?? null, // texto do selo "Patrocinado"

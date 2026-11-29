@@ -6,6 +6,12 @@ import limiteTexto from '../../limite/cotia_limite.geojson?raw';
 import { anelDoLimite } from '../../limite/geometria.mjs';
 
 const COR = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.cor]));
+const TITULO = { calor: 'Mapa de calor', pontos: 'Relatos no mapa', previsao: 'Previsão do próximo mês' };
+const LEGENDA = {
+  calor: 'Cor: categoria. Mais forte: mais relatos e mais graves.',
+  pontos: 'Cor: categoria. Tamanho: gravidade. Toque num ponto para ver o relato.',
+  previsao: 'Cor: problema principal do bairro. Tamanho: relatos esperados. Contorno escuro: risco alto. Passe o mouse ou toque para ver o alerta.',
+};
 // Limite oficial de Cotia (IBGE), convertido para a ordem [lat, lon] do Leaflet.
 const COTIA = anelDoLimite(JSON.parse(limiteTexto)).map(([lon, lat]) => [lat, lon]);
 const MUNDO = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
@@ -36,7 +42,7 @@ const LADO = {
   'Caucaia do Alto': 'abaixo',
 };
 
-export default function Mapa({ relatos, bairros, foco, aoEscolher }) {
+export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao }) {
   const [modo, setModo] = useState('pontos'); // pontos por padrão: os focos de cada categoria aparecem mais limpos
   const caixa = useRef(null);
   const mapa = useRef(null);
@@ -70,7 +76,22 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher }) {
 
   useEffect(() => {
     const m = mapa.current;
-    if (modo === 'calor') {
+    if (modo === 'previsao') {
+      // Um círculo por bairro: tamanho = relatos esperados no mês, cor = problema principal.
+      const maior = Math.max(1, ...previsao.bairros.map((b) => b.esperado));
+      camada.current = L.layerGroup(previsao.bairros.filter((b) => b.esperado > 0).map((b) =>
+        L.circleMarker([b.lat, b.lon], {
+          radius: 8 + 26 * Math.sqrt(b.esperado / maior),
+          color: b.risco === 'alto' ? '#22282e' : '#fff',
+          weight: b.risco === 'alto' ? 3 : 1.5,
+          fillColor: COR[b.principal],
+          fillOpacity: 0.55,
+        }).bindTooltip(
+          `<b>${b.bairro}</b> · cerca de ${b.esperado.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} relatos`
+            + (b.alertas.length ? `<br>${b.alertas.map((a) => a.texto).join('<br>')}` : ''),
+          { direction: 'top', className: 'rotulo-previsao' },
+        )));
+    } else if (modo === 'calor') {
       // Uma camada de calor por categoria, na mesma cor dos pontos.
       camada.current = L.layerGroup(CATEGORIAS.flatMap((c) => {
         const dela = relatos.filter((r) => r.categoria === c.id);
@@ -88,7 +109,7 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher }) {
     }
     camada.current.addTo(m);
     return () => { camada.current.remove(); };
-  }, [relatos, modo, bairros, aoEscolher]);
+  }, [relatos, modo, bairros, aoEscolher, previsao]);
 
   // Relato escolhido na fila de atendimento.
   useEffect(() => {
@@ -108,15 +129,13 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher }) {
     <section className="cartao cartao--mapa">
       <div className="cartao__topo">
         <div>
-          <h2>{modo === 'calor' ? 'Mapa de calor' : 'Relatos no mapa'}</h2>
-          <p className="sub">
-            {modo === 'calor' ? 'Cor: categoria. Mais forte: mais relatos e mais graves.' : 'Cor: categoria. Tamanho: gravidade. Toque num ponto para ver o relato.'}
-          </p>
+          <h2>{TITULO[modo]}</h2>
+          <p className="sub">{LEGENDA[modo]}</p>
         </div>
         <div className="botoes">
           <button type="button" className="botao" onClick={() => enquadrar(mapa.current)}>Ver cidade</button>
           <div className="alternar" role="group" aria-label="Tipo de mapa">
-            {[['calor', 'Calor'], ['pontos', 'Pontos']].map(([id, nome]) => (
+            {[['calor', 'Calor'], ['pontos', 'Pontos'], ['previsao', 'Previsão']].map(([id, nome]) => (
               <button key={id} type="button" aria-pressed={modo === id} onClick={() => setModo(id)}>{nome}</button>
             ))}
           </div>

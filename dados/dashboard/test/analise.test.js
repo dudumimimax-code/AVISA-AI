@@ -70,10 +70,25 @@ test('regressão recupera uma reta conhecida', () => {
   assert.ok(Math.abs(r.a - 2) < 1e-9 && Math.abs(r.b - 3) < 1e-9 && Math.abs(r.r2 - 1) < 1e-9);
 });
 
-test('previsão soma o total da cidade e cresce com a chuva', () => {
+test('previsão: bairros somam o total da cidade, nas 4 categorias', () => {
   const p = prever(base);
-  assert.ok(p.b > 0);
+  assert.equal(p.categorias.length, CATEGORIAS.length);
   assert.ok(Math.abs(p.bairros.reduce((s, b) => s + b.esperado, 0) - p.total) < 1e-6);
+  for (const c of p.categorias) {
+    const nosBairros = p.bairros.reduce((s, b) => s + b.porCategoria.find((x) => x.id === c.id).esperado, 0);
+    assert.ok(Math.abs(nosBairros - c.total) < 1e-6, c.id);
+    assert.ok(c.total >= 0, c.id);
+  }
+  // Ordenada do maior risco para o menor, e o primeiro é sempre "alto".
+  for (let i = 1; i < p.bairros.length; i++) assert.ok(p.bairros[i - 1].esperado >= p.bairros[i].esperado);
+  assert.equal(p.bairros[0].risco, 'alto');
+});
+
+test('previsão: mais chuva, mais buraco; seca, mais queimada', () => {
+  const comChuva = (mes, chuva_mm) => prever({ ...base, previsao_chuva: { mes, chuva_mm } });
+  const total = (p, id) => p.categorias.find((c) => c.id === id).total;
+  assert.ok(total(comChuva('2026-12', 260), 'buraco') > total(comChuva('2026-12', 40), 'buraco'));
+  assert.ok(total(comChuva('2027-08', 40), 'desmatamento') > total(comChuva('2026-12', 40), 'desmatamento'));
 });
 
 test('os três insights batem com o texto', () => {

@@ -181,3 +181,12 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 .main--unico { display: block; max-width: 1320px; margin: 0 auto; padding: 16px; }
 .motivo { min-width: 280px; max-width: 420px; white-space: normal; color: var(--texto-2); font-size: 14px; }
 .detalhe__credito { margin: 0; padding: 4px 18px; font-size: 12px; color: var(--texto-2); background: var(--plano); }
+
+/* Previsão: categorias do mês e alertas por bairro */
+.previsao-categorias { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; padding: 0; font-size: 14px; }
+.previsao-categorias b { font-variant-numeric: tabular-nums; }
+.previsao-categorias small { color: var(--apagado); }
+.alertas span { display: block; font-size: 13px; line-height: 1.35; }
+.alertas span + span { margin-top: 4px; }
+.alertas .apagado { color: var(--apagado); }
+.rotulo-previsao { font-weight: 700; }

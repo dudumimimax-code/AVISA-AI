@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Screen from '../components/Screen';
-import { IconAlerta, IconBuraco, IconCesta, IconIA, IconLocal } from '../components/Icons';
+import { IconAlerta, IconArvore, IconBuraco, IconCesta, IconEsgoto, IconIA, IconLixo, IconLocal } from '../components/Icons';
 import { api } from '../services/api';
 
 const ICONES = { buraco: IconBuraco, local: IconLocal, alerta: IconAlerta, info: IconIA };
+const ICONE_CATEGORIA = { buraco: IconBuraco, descarte: IconLixo, esgoto: IconEsgoto, desmatamento: IconArvore };
+const RISCO = { alto: 'Risco alto', medio: 'Risco médio', baixo: 'Atenção' };
 
 // Barras proporcionais ao maior valor, com o número escrito (nunca só a barra).
 function Barras({ itens }) {
@@ -36,7 +38,7 @@ export default function RelatorioIA() {
     <>
       <span className="selo-ia selo-ia--claro"><IconIA />Gerado por IA</span>
       <h1>{r.titulo}</h1>
-      <p className="hero__sub">{r.total} relatos validados · {r.periodo}</p>
+      <p className="hero__sub">Previsão para {r.previsaoMes || 'o próximo mês'} · a partir dos relatos de {r.periodo}</p>
     </>
   ) : (
     <h1>Relatório de IA</h1>
@@ -49,12 +51,26 @@ export default function RelatorioIA() {
 
       {r && (
         <>
-          <div className="stats">
-            <div className="stat"><strong>{r.total}</strong><span>relatos no período</span></div>
-            <div className="stat stat--ok"><strong>{r.resolvidos}</strong><span>resolvidos ({r.percentualResolvidos}%)</span></div>
-            <div className="stat stat--urgente"><strong>{r.urgentes}</strong><span>urgentes (nível III)</span></div>
-            <div className="stat"><strong>{r.emAtendimento}</strong><span>em atendimento agora</span></div>
-          </div>
+          {r.previsoes.length > 0 && (
+            <>
+              <h2 className="sub">O que pode acontecer em {r.previsaoMes || 'breve'}</h2>
+              <ul className="percepcoes">
+                {r.previsoes.map((p) => {
+                  const Icone = ICONE_CATEGORIA[p.categoria] || IconAlerta;
+                  return (
+                    <li key={p.bairro + p.categoria} className={'percepcao previsao' + (p.risco === 'alto' ? ' percepcao--alerta' : '')}>
+                      <span className="percepcao__icone"><Icone /></span>
+                      <div>
+                        <p className="previsao__topo"><b>{p.bairro}</b><span className={'previsao__risco previsao__risco--' + p.risco}>{RISCO[p.risco]}</span></p>
+                        <p>{p.texto}</p>
+                        {p.dica && <p className="previsao__dica">{p.dica}</p>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
 
           {r.percepcoes.length > 0 && (
             <>
@@ -73,13 +89,6 @@ export default function RelatorioIA() {
             </>
           )}
 
-          {r.categorias.length > 0 && (
-            <>
-              <h2 className="sub">Relatos por categoria</h2>
-              <Barras itens={r.categorias} />
-            </>
-          )}
-
           {r.bairros.length > 0 && (
             <>
               <h2 className="sub">Bairros com mais relatos</h2>
@@ -95,6 +104,13 @@ export default function RelatorioIA() {
             </>
           )}
 
+          {r.categorias.length > 0 && (
+            <>
+              <h2 className="sub">Relatos por categoria</h2>
+              <Barras itens={r.categorias} />
+            </>
+          )}
+
           {r.patrocinio && (
             <aside className="card card--premio">
               <span className="patro__icone"><IconCesta /></span>
@@ -106,7 +122,7 @@ export default function RelatorioIA() {
           )}
 
           <p className="meta">
-            Textos gerados por IA a partir dos relatos validados e revisados pela equipe AVISA.AÍ.
+            Previsão calculada pelo painel da prefeitura (chuva prevista e histórico de cada bairro); textos revisados pela equipe AVISA.AÍ.
             {r.simulado ? ' Dados da base simulada.' : ''}
           </p>
         </>

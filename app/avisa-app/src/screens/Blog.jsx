@@ -83,13 +83,9 @@ export default function Blog() {
             <span className="selo-ia"><IconIA />Gerado por IA</span>
             <div>
               <h3>{relatorio.chamada}</h3>
-              <p className="meta">Resumo dos relatos validados · {relatorio.periodo}</p>
+              <p className="meta">Previsão para {relatorio.previsaoMes || 'o próximo mês'}</p>
             </div>
-            <div className="numeros">
-              <div className="numero"><strong>{relatorio.total}</strong><span>relatos</span></div>
-              <div className="numero numero--ok"><strong>{relatorio.percentualResolvidos}%</strong><span>resolvidos</span></div>
-              <div className="numero numero--urgente"><strong>{relatorio.urgentes}</strong><span>urgentes</span></div>
-            </div>
+            <p><b>{relatorio.titulo}</b></p>
             {relatorio.resumo && <p>{relatorio.resumo}</p>}
             <Link className="btn btn--primary" to="/blog/relatorio">Ler o relatório completo</Link>
           </section>

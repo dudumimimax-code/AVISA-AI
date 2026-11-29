@@ -125,37 +125,107 @@ export function regressao(pontos) {
 
 const diasNoMes = (mes) => new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5)), 0)).getUTCDate();
 
+const media = (lista) => lista.reduce((s, v) => s + v, 0) / (lista.length || 1);
+const MESES_SECOS = ['06', '07', '08', '09'];
+const ehSeco = (mes) => MESES_SECOS.includes(mes.slice(5));
+
 /**
- * Previsão simples de buracos: uma reta chuva × buracos da cidade (meses completos),
- * repartida entre os bairros pela fatia de cada um no histórico.
+ * O que puxa cada categoria no modelo:
+ * - chuva: reta chuva do mês × relatos (buraco e esgoto pioram com chuva forte);
+ * - epoca: média dos meses da mesma época, seca (jun a set) ou chuvosa (queimada cresce na seca);
+ * - recente: média dos 3 últimos meses completos (descarte não depende do clima).
  */
-export function prever(base) {
-  const buracos = base.relatos.filter((r) => r.categoria === 'buraco' && r.status !== 'rejeitado');
-  const completos = base.chuva_mensal.filter((m) => m.dias === diasNoMes(m.mes));
-  const modelo = regressao(completos.map((m) => ({
-    x: m.chuva_mm,
-    y: buracos.filter((r) => r.data.startsWith(m.mes)).length,
-  })));
-  const total = Math.max(0, modelo.a + modelo.b * base.previsao_chuva.chuva_mm);
-  const bairros = porBairro(buracos, base.bairros).map(({ bairro, total: historico }) => ({
-    bairro,
-    historico,
-    esperado: buracos.length ? (total * historico) / buracos.length : 0,
-  }));
-  const maior = Math.max(...bairros.map((b) => b.esperado), 0);
-  return {
-    ...modelo,
-    total,
-    mes: base.previsao_chuva.mes,
-    chuva: base.previsao_chuva.chuva_mm,
-    bairros: bairros.map((b) => ({
-      ...b,
-      risco: b.esperado >= maior * 0.7 ? 'alto' : b.esperado >= maior * 0.45 ? 'medio' : 'baixo',
-    })),
-  };
+export const MOTIVOS = {
+  buraco: { tipo: 'chuva', texto: 'chuva prevista' },
+  esgoto: { tipo: 'chuva', texto: 'chuva prevista' },
+  desmatamento: { tipo: 'epoca', texto: 'época do ano' },
+  descarte_irregular: { tipo: 'recente', texto: 'média dos últimos 3 meses' },
+};
+
+// Mês com pelo menos esta chuva (mm) conta como chuvoso nos alertas.
+export const MES_CHUVOSO_MM = 150;
+// Relatos esperados no bairro, numa categoria, para ela gerar alerta.
+const MINIMO_ALERTA = 0.4;
+
+/**
+ * O que pode acontecer no bairro, além do relato em si: o problema somado ao clima do mês.
+ * Ex.: muito buraco + chuva = via interditada; esgoto + chuva = alagamento.
+ */
+const CONSEQUENCIA = {
+  buraco: (c) => (c.chuvoso ? 'Buracos com chuva: risco de via interditada e trânsito' : 'Buracos podem crescer e travar o trânsito'),
+  esgoto: (c) => (c.chuvoso ? 'Esgoto e córrego com chuva: risco de alagamento' : 'Esgoto a céu aberto perto de casas e córregos'),
+  descarte_irregular: (c) => (c.chuvoso ? 'Lixo na rua com chuva: bocas de lobo entupidas e alagamento' : 'Lixo acumulado: risco de foco de dengue e ratos'),
+  desmatamento: (c) => (c.seco ? 'Seca: risco alto de queimada na mata' : 'Mata desprotegida: risco de erosão com a chuva'),
+};
+
+export function alertas(porCategoria, clima) {
+  return porCategoria
+    .filter((c) => c.esperado >= MINIMO_ALERTA)
+    .sort((a, b) => b.esperado - a.esperado)
+    .slice(0, 2)
+    .map((c) => ({ categoria: c.id, texto: CONSEQUENCIA[c.id](clima) }));
 }
 
-const media = (lista) => lista.reduce((s, v) => s + v, 0) / (lista.length || 1);
+/**
+ * Previsão de onde os problemas vão surgir no próximo mês.
+ * Calcula o total da cidade por categoria (ver MOTIVOS) e reparte entre os bairros
+ * pela fatia de cada um no histórico daquela categoria. Usa só meses completos.
+ */
+export function prever(base) {
+  const validos = base.relatos.filter((r) => r.status !== 'rejeitado');
+  const completos = base.chuva_mensal.filter((m) => m.dias === diasNoMes(m.mes));
+  const { mes, chuva_mm: chuva } = base.previsao_chuva;
+
+  const categorias = CATEGORIAS.map((c) => {
+    const dela = validos.filter((r) => r.categoria === c.id);
+    const serie = completos.map((m) => ({ ...m, n: dela.filter((r) => r.data.startsWith(m.mes)).length }));
+    const motivo = MOTIVOS[c.id];
+    let total;
+    let r2 = null;
+    if (motivo.tipo === 'chuva') {
+      const reta = regressao(serie.map((m) => ({ x: m.chuva_mm, y: m.n })));
+      total = reta.a + reta.b * chuva;
+      r2 = reta.r2;
+    } else if (motivo.tipo === 'epoca') {
+      total = media(serie.filter((m) => ehSeco(m.mes) === ehSeco(mes)).map((m) => m.n));
+    } else {
+      total = media(serie.slice(-3).map((m) => m.n));
+    }
+    total = Math.max(0, total);
+    const fatia = Object.fromEntries(base.bairros.map((b) => [
+      b.nome,
+      dela.length ? dela.filter((r) => r.bairro === b.nome).length / dela.length : 0,
+    ]));
+    return { id: c.id, rotulo: c.rotulo, cor: c.cor, motivo: motivo.texto, total, r2, fatia };
+  });
+
+  const bairros = base.bairros.map((b) => {
+    const porCategoria = categorias.map((c) => ({ id: c.id, esperado: c.total * c.fatia[b.nome] }));
+    const principal = porCategoria.reduce((a, c) => (c.esperado > a.esperado ? c : a));
+    return {
+      bairro: b.nome,
+      lat: b.lat,
+      lon: b.lon,
+      esperado: porCategoria.reduce((s, c) => s + c.esperado, 0),
+      principal: principal.id,
+      porCategoria,
+    };
+  });
+  const maior = Math.max(...bairros.map((b) => b.esperado), 0);
+  const nivel = (v) => (v >= maior * 0.7 ? 'alto' : v >= maior * 0.45 ? 'medio' : 'baixo');
+  const clima = { chuvoso: chuva >= MES_CHUVOSO_MM, seco: ehSeco(mes) };
+
+  return {
+    mes,
+    chuva,
+    clima,
+    total: categorias.reduce((s, c) => s + c.total, 0),
+    categorias: categorias.map(({ fatia, ...c }) => c),
+    bairros: bairros
+      .map((b) => ({ ...b, risco: nivel(b.esperado), alertas: alertas(b.porCategoria, clima) }))
+      .sort((a, b) => b.esperado - a.esperado || a.bairro.localeCompare(b.bairro)),
+  };
+}
 
 /** Três frases calculadas da base inteira (não seguem os filtros). */
 export function insights(base) {
