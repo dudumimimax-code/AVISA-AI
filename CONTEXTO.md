@@ -146,7 +146,7 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 
 ## Painel da secretaria (`dados/dashboard`)
 
-- Páginas (abas com endereço próprio): **Visão geral** `#/visao` (5 indicadores com tendência de 30 dias, evolução mensal relatos × chuva e categoria × gravidade em Chart.js, insights, bairros, resolvidos) | **Mapa** `#/mapa` (modos Ocorrências: Calor/Pontos e Previsão: Onde vão surgir/Agravamento, e a tabela de onde os problemas vão surgir) | **Prioridades** `#/prioridades` (resumo de risco, fila por risco de agravar, método do modelo) | **Recusados pela IA**. Filtros na lateral valem para todas.
+- Páginas (abas com endereço próprio): **Mapa** `#/mapa` (modos Ocorrências: Calor/Pontos e Previsão: Onde vão surgir/Agravamento, e a tabela de onde os problemas vão surgir) (página inicial) | **Visão geral** `#/visao` (5 indicadores com tendência de 30 dias, evolução mensal relatos × chuva e categoria × gravidade em Chart.js, insights, bairros, resolvidos) | **Prioridades** `#/prioridades` (resumo de risco, fila por risco de agravar, método do modelo) | **Recusados pela IA**. Filtros na lateral valem para todas.
 - Origem: **Reais | Reais + fictícios | Fictícios**.
 - Situação: Em aberto (padrão), Aguardando vizinhos, Resolvidos.
 - Mapa abre em **Pontos**. "Ver no mapa" destaca com etiqueta do protocolo; tocar abre a ficha com foto, o que a IA viu e crédito.

@@ -80,7 +80,16 @@ export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao, ris
       }).addTo(m);
     }
     mapa.current = m;
-    return () => { m.remove(); mapa.current = null; };
+    // Como página inicial, o mapa pode ser criado antes de a caixa ter tamanho (e abriria no mundo inteiro):
+    // enquadra Cotia assim que ela for medida.
+    let enquadrado = false;
+    const observador = new ResizeObserver(() => {
+      if (!caixa.current?.clientWidth || !caixa.current.clientHeight) return;
+      m.invalidateSize();
+      if (!enquadrado) { enquadrar(m); enquadrado = true; }
+    });
+    observador.observe(caixa.current);
+    return () => { observador.disconnect(); m.remove(); mapa.current = null; };
   }, [bairros]);
 
   useEffect(() => {
