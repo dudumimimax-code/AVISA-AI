@@ -12,3 +12,6 @@ build/
 # IA
 ia/dados_locais/
 ia/fotos_internet/
+
+# Backend (banco e fotos locais)
+backend/dados_locais/
