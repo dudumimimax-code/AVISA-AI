@@ -14,7 +14,7 @@ O piloto está bom para o pitch. Falta:
 
 1. **Reiniciar o `iniciar-celular.mjs`** para a IA usar o prompt novo (buraco e esgoto mais rígidos).
 2. **Testar no celular** o pop-up "você não está no local" (testado só no PC, com GPS simulado).
-3. Testar o prompt novo com fotos reais pelo app: ele **ainda não foi medido**.
+3. Testar 2 ou 3 relatos reais pelo app (3 a 5 fotos) para conferir o Haiku, novo modelo do piloto.
 
 ## Regras do grupo para a IA que ajuda no projeto
 
@@ -46,7 +46,7 @@ node "C:\Users\dudu\Desktop\AVISA AI\AVISA-AI\iniciar-celular.mjs"
 - `node iniciar-celular.mjs --sem-tunel` roda só no PC.
 - A IA não recarrega sozinha: mudou o código ou o prompt em `ia/`, reiniciar.
 - Chaves ficam em arquivos fora do Git: `ia/.env` (URL `/exec` da planilha + `CHAVE_GRAVACAO`) e `dados/dashboard/.env` (URL + `CHAVE_LEITURA`). Modelos em `*.env.example`. O `app/avisa-app/.env` usa `VITE_API_MODE=hibrido` (só o relato vai para a IA de verdade; o resto é mock).
-- Credencial do Claude: login da CLI `ant` (`ant auth login`) ou `ANTHROPIC_API_KEY`. Modelo do piloto: `claude-sonnet-5-5`.
+- Credencial do Claude: login da CLI `ant` (`ant auth login`) ou `ANTHROPIC_API_KEY`. Modelo do piloto: `claude-haiku-5-5` (trocado do Sonnet em 28/11, ver comparação abaixo).
 - No PowerShell deste PC, `npm` dá erro de política de scripts; usar `npm.cmd` ou o Git Bash.
 
 ### Por que não o GitHub Pages (avaliado em 28/11)
@@ -69,11 +69,23 @@ Critérios contra relato falso (prompt em `avisa_ia/classificador.py`, espelhado
 
 A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locais/fotos/`, servida em `/fotos/{id}.jpg`. Testes: 72 passando (`.venv\Scripts\python -m pytest`).
 
-### Última avaliação (Sonnet, `fotos_teste`, 28/11, **antes** dos critérios novos)
+### Sonnet 5.5 x Haiku 5.5 (`fotos_teste`, 28/11, prompt atual, 1 foto por chamada, 1 rodada)
 
-- Categoria: 42/44. Morador errou a categoria: percebeu 8/8, acertou 7/8.
-- Nível: 15/27 exato, 25/27 com erro de até 1 (desmatamento 0/4 exato, ponto fraco).
-- As 3 recusadas como falsas parecem erro do gabarito: foto de agência com crédito (repetida em 2 pastas) e `buraco_02` (rua que parece ser do México). Revisar.
+| Medida | Sonnet | Haiku |
+| --- | --- | --- |
+| Categoria | 39/44 | 39/44 |
+| Morador errou (percebeu / acertou, de 8) | 7 / 5 | 8 / 6 |
+| Nível exato / erro até 1 (de 27) | 15 / 23 | 14 / 24 |
+| Falsas e fora do tema recusadas | 17/17 | 17/17 |
+| Problemas (35): confirmados / vizinhos / recusados | 17 / 15 / 3 | 15 / 17 / 3 |
+| Tempo mediano (máximo) | 2,4 s (3,3) | 1,9 s (5,9) |
+| Custo das 52 fotos | US$ 0,54 | US$ 0,03 |
+
+- Os dois recusaram os mesmos 3 problemas: a foto de agência (repetida em 2 pastas, recusa correta) e `buraco_08` (asfalto remendado e raso; revisar o gabarito).
+- Decisão calculada sem o antifraude local (EXIF, local, repetidas). Não testado com várias fotos por relato.
+- O Haiku não tem modelo reserva no servidor se recusar uma foto (o relato vai para os vizinhos).
+- **O piloto passou para o Haiku.** Para voltar: `AVISA_IA_MODELO=claude-sonnet-5-5` em `ia/.env` e reiniciar.
+- Antes dos critérios novos, o Sonnet marcava 42/44 na categoria; a queda vem de casos de buraco e esgoto duvidosos que agora vão para os vizinhos ou são recusados.
 - "Treinar" aqui é avaliar e ajustar o prompt; não há treinamento de modelo.
 
 ## App do cidadão (`app/avisa-app`)

@@ -109,7 +109,7 @@ for (const porta of [8000, 5173, 5180]) {
 }
 
 const env = { ...process.env, ...lerEnv(join(IA, '.env')) };
-env.AVISA_IA_MODELO ||= 'claude-sonnet-5-5';
+env.AVISA_IA_MODELO ||= 'claude-haiku-5-5';
 // Sem chave própria, cria uma a cada execução: só quem tem o link consegue gastar os créditos.
 env.AVISA_CHAVE_LANCAMENTO ||= randomBytes(9).toString('base64url');
 
