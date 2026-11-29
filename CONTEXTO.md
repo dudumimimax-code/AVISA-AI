@@ -28,8 +28,8 @@ O piloto está bom para o pitch. Falta:
 | Carlos Eduardo | IA, integração entre as frentes, piloto |
 | Maria | IA: fotos de teste, antifraude |
 | Felipe Vieira | App do cidadão (`app/avisa-app`) |
-| João Marcos | Base simulada e previsão de agravamento do painel (modelo de Cox + explicação por IA) |
-| Grubisich | Painel da secretaria (`dados/dashboard`) |
+| João Marcos | Painel da secretaria (`dados/dashboard`): base simulada, indicadores, mapa, insights e previsões (Cox + explicação por IA), como no grafo e no roadmap |
+| Grubisich | Portal de notícias (Fase 2); colaborou no painel |
 | Deyvis | Pitch e financiamento |
 | Lucas | Planilha Google, Docker da IA, workflow do Pages |
 
@@ -98,17 +98,17 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 - **Tasks:** só relatos reais `precisa_vizinhos`, lidos da planilha pelo servidor do app (`vite.planilha.js`, chave de leitura fica no PC). "Ver relato" → descrição da IA, como chegar (Google Maps a pé), progresso de **10 vizinhos**, confirmar com foto.
 - **Fora do local:** a mais de 150 m do problema, um pop-up (`components/AvisoLocal.jsx`) avisa e oferece a rota, sem abrir a câmera. A margem do GPS conta até 100 m a favor. `VITE_RAIO_CONFIRMACAO` muda o raio. Para demonstrar a confirmação no pitch, é preciso estar perto do ponto ou aumentar o raio.
 - **Pontos:** como ganhar, cesta e recompensas de parceiros com nomes **genéricos** (Pizzaria/Atacado/Mercado Parceiro).
-- **Blog:** notícias reais da Prefeitura (27/11, com link), fotos de Cotia do Wikimedia Commons com crédito, patrocinados fictícios, relatório de IA com números da base simulada.
+- **Blog:** notícias reais da Prefeitura (27/11, com link), fotos de Cotia do Wikimedia Commons com crédito, patrocinados fictícios, "Relatório de IA" com a manchete e os 3 pontos escritos pelo LLM no painel (`/painel/api/resumo/ultimo`); sem painel, os textos fixos aparecem com o selo "Exemplo".
 
 ## Painel da secretaria (`dados/dashboard`)
 
-- Abas no topo: **Painel** | **Recusados pela IA** (o que a IA recusou e por quê, para o piloto).
+- Páginas (abas com endereço próprio): **Visão geral** `#/visao` (5 indicadores com tendência de 30 dias, evolução mensal relatos × chuva e categoria × gravidade em Chart.js, insights, bairros, resolvidos) | **Mapa** `#/mapa` (modos Ocorrências: Calor/Pontos e Previsão: Onde vão surgir/Agravamento, e a tabela de onde os problemas vão surgir) | **Prioridades** `#/prioridades` (resumo de risco, fila por risco de agravar, método do modelo) | **Recusados pela IA**. Filtros na lateral valem para todas.
 - Origem: **Reais | Reais + fictícios | Fictícios**.
-- 3 indicadores: recebidos, em aberto, urgentes em aberto. Situação: Em aberto (padrão), Aguardando vizinhos, Resolvidos.
+- Situação: Em aberto (padrão), Aguardando vizinhos, Resolvidos.
 - Mapa abre em **Pontos**. "Ver no mapa" destaca com etiqueta do protocolo; tocar abre a ficha com foto, o que a IA viu e crédito.
-- "Últimos relatos recebidos" (reais) em tabela, antes de "Relatos por bairro".
+- "Últimos relatos recebidos" (reais) em tabela, na página Mapa.
 - Base fictícia (`node dados/gerar_base.mjs`): 151 relatos, 40 em aberto, um foco por categoria (buraco Caucaia do Alto, descarte Parque Miguel Mirizola, esgoto Jardim Sandra, desmatamento mata perto da Ressaca), fotos de exemplo em `public/fotos` (créditos em `creditos.json`). Testes: 34 passando (`npm.cmd test`).
-- **Previsão de agravamento** (João Marcos, 29/11): chance de cada relato aberto piorar em 30 dias, 6 meses e 2 anos, com faixa de incerteza. Fila ordenada por "Risco de agravar" (ou "Gravidade"), ficha com barras, fatores e explicação, modo **Agravamento** no mapa e cartão com o método. Modelo de Cox treinado em histórico simulado (`npm.cmd run gerar:historico`, `npm.cmd run treinar`). Botão "Explicar com IA" usa LLM gratuito (Gemini ou Groq) com `LLM_*` em `dados/dashboard/.env`; sem chave, texto automático. Detalhes em `dados/README.md`.
+- **Previsão de agravamento** (João Marcos, 29/11): chance de cada relato aberto piorar em 30 dias, 6 meses e 2 anos, com faixa de incerteza. Fila ordenada por "Risco de agravar" (ou "Gravidade"), ficha com barras, fatores e explicação, modo **Agravamento** no mapa e cartão com o método. Modelo de Cox treinado em histórico simulado (`npm.cmd run gerar:historico`, `npm.cmd run treinar`). LLM gratuito (Groq `openai/gpt-oss-120b`, chave em `LLM_*` no `dados/dashboard/.env` do PC que roda o painel) escreve a explicação de cada relato ("Explicar com IA") e o "Resumo do dia" da Visão geral; um verificador descarta número que não veio dos dados; sem chave, texto automático. Detalhes em `dados/README.md`.
 
 ## Para depois
 

@@ -1,6 +1,6 @@
 # Dados e dashboard · AVISA.AÍ
 
-Painel da secretaria com **dados fictícios** de Cotia: indicadores, mapa de calor, relatos por bairro, fila de atendimento, problemas resolvidos, previsão de buracos e 3 insights.
+Painel da secretaria com **dados fictícios** de Cotia, em três páginas: **Visão geral** (o que aconteceu: indicadores com tendência, evolução mensal relatos × chuva, categorias, bairros, resolvidos e insights), **Mapa** (onde está e onde vai estar: ocorrências e previsões) e **Prioridades** (o que fazer primeiro: fila pelo risco de agravar, com previsão e explicação por IA na ficha). Os gráficos usam Chart.js.
 
 Nenhum número representa a situação real do município.
 
@@ -68,7 +68,13 @@ O painel tem duas previsões, que respondem perguntas diferentes:
 
 - gravidade dada pela IA (II e III comparados com I);
 - clima desfavorável: chuva do mês em centenas de mm; para desmatamento, a falta de chuva (seca);
-- reincidência: relatos da mesma categoria a até 400 m no último ano (entra como log(1 + n)).
+- reincidência: relatos da mesma categoria a até 400 m no último ano (entra como log(1 + n));
+- **características do local** (`modelo/territorio.mjs`), **simuladas** porque o projeto não tem cadastro real de vias, córregos e população por bairro:
+  - tipo de via: arterial (1), coletora (0,5), local ou mata (0), sorteado de forma fixa por célula de ~500 m, com mais vias arteriais perto do centro dos bairros;
+  - perto de córrego: a até 300 m de 3 cursos d'água de **traçado ilustrativo** (não é a hidrografia oficial), desenhados no modo Agravamento do mapa;
+  - bairro adensado: 4.000 hab/km² ou mais, com densidades de referência por bairro (não são dados do IBGE).
+
+  Como saem só da posição, o histórico, a base do painel e os relatos reais recebem os mesmos valores para o mesmo ponto. Com dados reais, basta trocar `territorio.mjs` pelo cadastro viário, pela hidrografia e pelo censo, e treinar de novo.
 
 **Método.** Cox de riscos proporcionais, com um risco base separado por categoria (estratificado), em JavaScript puro (`modelo/cox.mjs`, Newton-Raphson, empates de Breslow). Ele trata quem foi **consertado antes de piorar** ou ainda está **em observação** como caso censurado, em vez de "não piorou", o que evitaria subestimar o risco. A chance mostrada é condicional: o relato está aberto há N dias sem piorar, e a pergunta é se ele piora nos próximos 30 dias, 6 meses ou 2 anos a partir de hoje.
 
@@ -84,13 +90,31 @@ O painel tem duas previsões, que respondem perguntas diferentes:
 | `treinar_modelo.mjs` → `modelo_risco.json` | pesos, risco base, bootstrap e validação, lidos pelo painel | `npm run treinar` |
 | `dashboard/src/preditivo.js` | aplica o modelo aos relatos em aberto e monta a explicação | — |
 
+### Economia estimada (custo de esperar)
+
+Para cada relato em aberto: economia = chance de agravar em 6 meses × (custo de atender depois de agravar − custo de atender agora). A soma aparece no topo da página Prioridades e no "Resumo do dia" da Visão geral, e a fila pode ser ordenada por ela.
+
+Os custos por categoria (`CUSTOS_REFERENCIA` em `dashboard/src/preditivo.js`) são **valores de referência ilustrativos, não preços da Prefeitura**. Dá para editá-los na tela (Prioridades → "Premissas de custo") e simular outros cenários. Antes de citar um valor no pitch, trocar pelos custos reais de contratos ou da tabela da secretaria.
+
 ### Explicação por IA
 
 O modelo estatístico calcula as chances; um LLM gratuito (Gemini ou Groq) só **explica** o fenômeno, a evolução por prazo, a prioridade e a ação recomendada. O botão "Explicar com IA" na ficha chama `POST /api/explicar`, servido pelo Vite do painel (`dashboard/servidor/explicar.mjs`), então a chave nunca vai para o navegador.
 
-- Configurar em `dados/dashboard/.env`: `LLM_PROVEDOR` (`gemini` ou `groq`), `LLM_CHAVE` e, se quiser, `LLM_MODELO`. Reiniciar o painel.
+- Configurar em `dados/dashboard/.env`: `LLM_PROVEDOR` (`groq`, padrão e mais estável, ou `gemini`), `LLM_CHAVE` e, se quiser, `LLM_MODELO` (Groq: `openai/gpt-oss-120b` por padrão). Reiniciar o painel.
 - Sem chave, com erro ou no limite gratuito, a ficha mantém o texto automático (regras em `preditivo.js`) e diz o motivo.
-- Guarda-corpo: se o LLM escrever uma porcentagem que não veio do modelo, a resposta é descartada.
+- O pedido leva a classe de risco, os fatores, as características do local, a **ação-base** do sistema e **quem atende** (prefeitura ou concessionária). O LLM explica o fenômeno e detalha a ação; a prioridade tem de começar pela classe calculada.
+- Guarda-corpo: se o texto trouxer **qualquer número** que não está no pedido (porcentagem, prazo, custo, quantidade), a resposta é descartada; o servidor tenta mais uma vez e, se falhar de novo, a ficha usa o texto automático.
+- Testado em 29/11/2026 com Groq (`openai/gpt-oss-120b`): cerca de 1 s por explicação, nas 4 categorias.
+
+### Resumo do dia (LLM)
+
+No topo da Visão geral, o LLM escreve uma manchete e 3 pontos com ação para o secretário (`POST /api/resumo`).
+
+- O painel junta os fatos da **cidade inteira** (não seguem os filtros) em `dashboard/src/resumo.js`: indicadores, comparação com 30 dias atrás, fila e risco, bairros com mais risco, fluxo do último mês, funil e previsão do próximo mês. A direção de cada tendência já vai escrita ("subiu: piorou", "estável") para o LLM não inverter.
+- Mesmos guarda-corpos da explicação: número fora dos fatos descarta a resposta; também são barrados urgência inventada ("imediatamente", "ainda hoje") e nomes de campo copiados. Uma segunda tentativa; se falhar, fica o resumo automático (os 3 insights).
+- O servidor guarda o resumo por versão dos fatos e junta pedidos iguais simultâneos: abrir a página de novo não gasta outra chamada.
+- O custo de esperar fica num cartão fixo ao lado, com o valor exato e o link para as premissas.
+- **Portal (app do cidadão):** o último resumo fica disponível em `GET /api/resumo/ultimo` (pelo túnel: `/painel/api/resumo/ultimo`). O "Relatório de IA" do Blog (`app/avisa-app/src/screens/RelatorioIA.jsx`) mostra a mesma manchete e os mesmos 3 pontos. Se ninguém abriu o painel ainda, o servidor gera o resumo a partir da base; se o painel estiver fora do ar, o app mostra os textos fixos com o selo "Exemplo", não "Gerado por IA".
 - Limite de 20 pedidos por minuto e cache por relato, para proteger a cota gratuita (o túnel deixa o painel público).
 
 ### Limites e próximos passos

@@ -7,7 +7,13 @@ export const COVARIAVEIS = [
   { id: 'nivel3', rotulo: 'Gravidade III (urgente)' },
   { id: 'clima', rotulo: 'Clima desfavorável', detalhe: 'chuva forte; para desmatamento, seca' },
   { id: 'reincidencia', rotulo: 'Reincidência no local', detalhe: 'relatos parecidos a até 400 m no último ano' },
+  // Características do local (simuladas, ver territorio.mjs):
+  { id: 'via', rotulo: 'Via de tráfego intenso', detalhe: 'arterial = 1; coletora = 0,5; local ou mata = 0' },
+  { id: 'corrego', rotulo: 'Perto de córrego', detalhe: 'a até 300 m de um curso d’água' },
+  { id: 'adensado', rotulo: 'Bairro adensado', detalhe: '4.000 hab/km² ou mais' },
 ];
+
+const VALOR_VIA = { arterial: 1, coletora: 0.5 };
 
 // Horizontes da previsão, em dias.
 export const HORIZONTES = [
@@ -34,12 +40,15 @@ export function clima(categoria, chuva30) {
 }
 
 /** Vetor x na ordem de COVARIAVEIS. */
-export function vetor({ categoria, nivel, chuva_30d: chuva30, reincidencia }) {
+export function vetor({ categoria, nivel, chuva_30d: chuva30, reincidencia, tipo_via: via, perto_corrego: corrego, bairro_adensado: adensado }) {
   return [
     nivel === 2 ? 1 : 0,
     nivel === 3 ? 1 : 0,
     clima(categoria, chuva30),
     Math.log1p(reincidencia || 0),
+    VALOR_VIA[via] ?? 0,
+    corrego ? 1 : 0,
+    adensado ? 1 : 0,
   ];
 }
 

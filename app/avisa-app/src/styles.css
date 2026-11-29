@@ -250,6 +250,11 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .selo-ia { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--azul); color: var(--branco); font-size: 14px; font-weight: 700; }
 .selo-ia svg { width: 16px; height: 16px; }
 .selo-ia--claro { background: var(--sinal-claro); color: var(--texto); margin-bottom: 8px; }
+/* Relatório de IA: selo só no bloco escrito pela IA; textos fixos levam "Exemplo" */
+.selo-ia--mini { padding: 1px 8px; font-size: 12px; vertical-align: middle; margin-left: 6px; }
+.selo-ia--mini svg { width: 13px; height: 13px; }
+.selo-exemplo { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--cinza-claro, #e6e6e1); color: var(--texto); font-size: 12px; font-weight: 700; vertical-align: middle; }
+.ia-manchete { font-weight: 700; font-size: 17px; line-height: 1.4; margin: 4px 0 10px; }
 .ia { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--azul-claro); }
 .ia h3 { font-size: 20px; font-weight: 700; color: var(--azul); }
 .numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

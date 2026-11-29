@@ -59,12 +59,18 @@ main {
 
 /* Indicadores */
 .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-.indicador { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; }
+.indicador { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: var(--superficie); border: 1px solid var(--borda); border-left: 6px solid var(--magnitude); border-radius: 12px; }
 .indicador span { font-size: 13px; font-weight: 700; color: var(--texto-2); }
 .indicador strong { font-size: 32px; line-height: 1.15; font-weight: 700; }
 .indicador small { font-size: 13px; color: var(--apagado); }
-.indicador--alerta { border-left: 6px solid var(--critico); }
-.indicador--alerta span::before { content: '▲ '; color: var(--critico); }
+/* Faixa lateral pela tendência de 30 dias: verde melhorou, vermelho piorou, cinza-azulado neutro. */
+.indicador--boa { border-left-color: #087a08; }
+.indicador--ruim { border-left-color: var(--critico); }
+/* Urgentes em aberto: com casos nível III, a faixa fica sempre vermelha, qualquer que seja a tendência. */
+.indicador.indicador--alerta { border-left-color: var(--critico); }
+/* O símbolo da tendência (▲ ▼ ■) acompanha a cor do texto, em vez do estilo dos títulos dos cards. */
+.indicador .variacao > span { color: inherit; font-size: inherit; font-weight: inherit; }
+.indicador--alerta > span::before { content: '▲ '; color: var(--critico); }
 
 /* Cartões */
 .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; padding: 16px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -191,6 +197,104 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 .alertas .apagado { color: var(--apagado); }
 .rotulo-previsao { font-weight: 700; }
 
+/* Páginas: abas logo abaixo do cabeçalho, sempre à vista */
+.abas { position: sticky; top: 0; z-index: 1000; background: var(--superficie); border-bottom: 1px solid var(--borda); box-shadow: 0 1px 4px rgba(11, 11, 11, 0.06); }
+.abas__lista { display: flex; gap: 4px; max-width: 1352px; margin: 0 auto; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.abas a {
+  display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-bottom: 4px solid transparent;
+  color: var(--texto-2); font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.abas a:hover { color: var(--texto); background: var(--plano); }
+.abas a[aria-current='page'] { color: var(--texto); border-bottom-color: var(--sinal); }
+.lateral { top: 64px; max-height: calc(100vh - 80px); }
+.pagina__titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.pagina__titulo h2 { font-size: 22px; }
+.pagina__titulo p { color: var(--texto-2); font-size: 14px; }
+
+/* Visão geral */
+/* Cards do topo: 5 sempre na mesma fileira e cada linha de texto numa linha só (no celular, 2 por fileira). */
+.indicadores--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.indicadores--5 .indicador { padding: 12px 14px; min-width: 0; }
+.indicadores--5 .indicador > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.indicadores--5 .indicador > span { font-size: 12.5px; }
+.indicadores--5 .indicador strong { font-size: 28px; }
+.indicadores--5 .indicador small { font-size: 12px; }
+.indicador .variacao__de { color: var(--apagado); font-variant-numeric: tabular-nums; }
+/* Com casos nível III o card já fica vermelho: o ▲ no título sairia do espaço do rótulo. */
+.indicadores--5 .indicador--alerta > span::before { content: none; }
+/* Faixas de risco (Prioridades): 4 na mesma fileira, sem quebrar texto. */
+.numeros--risco { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.numeros--risco > div { min-width: 0; }
+.numeros--risco > div > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Larguras intermediárias (filtros ao lado numa tela média, ou 5 cards numa tela estreita):
+   filtros mais estreitos e cards compactos, para tudo caber sem "…". */
+@media (min-width: 961px) and (max-width: 1240px) {
+  main { grid-template-columns: minmax(0, 1fr) 220px; }
+}
+@media (min-width: 961px) and (max-width: 1240px), (min-width: 721px) and (max-width: 880px) {
+  .indicadores--5 { gap: 8px; }
+  .indicadores--5 .indicador { padding: 10px 10px 10px 12px; }
+  .indicadores--5 .indicador > span { font-size: 11.5px; }
+  .indicadores--5 .indicador strong { font-size: 24px; }
+  .indicadores--5 .indicador small { font-size: 11px; }
+}
+@media (max-width: 720px) {
+  .indicadores--5, .numeros--risco { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.indicador .variacao { font-weight: 700; color: var(--texto-2); }
+.indicador .variacao--ruim { color: var(--critico); }
+.indicador .variacao--boa { color: #087a08; }
+.grafico { position: relative; height: 260px; }
+.grafico--alto { height: 340px; }
+.grade-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+
+/* Mapa grande na página Mapa, com os modos agrupados */
+.cartao--mapa-grande .mapa { flex-basis: 620px; }
+/* Os seletores ficam fixos à direita; quem quebra linha é o título/descrição (que muda de tamanho a cada modo). */
+.cartao--mapa .cartao__topo { flex-wrap: nowrap; }
+.cartao--mapa .cartao__topo > div:first-child { flex: 1 1 auto; min-width: 0; }
+.cartao--mapa .cartao__topo > .botoes { flex: none; flex-wrap: nowrap; align-items: flex-end; }
+@media (max-width: 820px) {
+  .cartao--mapa .cartao__topo, .cartao--mapa .cartao__topo > .botoes { flex-wrap: wrap; }
+}
+.grupo-modo { display: flex; flex-direction: column; gap: 2px; }
+.grupo-modo > span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--apagado); }
+
+/* Prioridades */
+.acoes { display: flex; gap: 6px; }
+
+/* Resumo do dia: insights lado a lado, o de dinheiro em destaque */
+.insights--grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.insights__dinheiro { border-left-color: var(--resolvido) !important; }
+.insights__dinheiro b { color: #087a08; }
+.insights a { color: var(--texto); font-weight: 700; }
+
+/* Funil do relato */
+.funil { display: flex; flex-direction: column; gap: 12px; }
+.funil li { display: flex; flex-direction: column; gap: 4px; }
+.funil__cabeca { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.funil__cabeca span { font-size: 13px; font-weight: 700; color: var(--texto-2); min-width: 120px; }
+.funil__cabeca strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.funil__cabeca small { font-size: 12px; color: var(--apagado); }
+.funil__barra { display: block; height: 14px; border-radius: 4px; background: var(--magnitude); }
+.funil li:nth-child(2) .funil__barra { background: #4a3aa7; }
+.funil li:nth-child(3) .funil__barra { background: #2a78d6; }
+.funil li:nth-child(4) .funil__barra { background: var(--resolvido); }
+.funil__nota { font-size: 12px; color: var(--texto-2); }
+
+/* Economia estimada */
+.economia { border-left: 6px solid var(--resolvido); }
+.economia__topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+.economia__topo > div { flex: 1 1 320px; display: flex; flex-direction: column; gap: 4px; }
+.economia__rotulo { font-size: 13px; font-weight: 700; color: var(--texto-2); }
+.economia__valor { font-size: 34px; line-height: 1.1; color: #087a08; font-variant-numeric: tabular-nums; }
+.economia__categorias { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.economia__categorias b { font-variant-numeric: tabular-nums; }
+.economia__categorias small { color: var(--apagado); }
+.premissas summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+.premissas[open] { display: flex; flex-direction: column; gap: 8px; }
+.premissas input { width: 96px; height: 32px; padding: 0 6px; border: 1px solid var(--eixo); border-radius: 6px; text-align: right; font: inherit; font-variant-numeric: tabular-nums; }
+
 /* Previsão de agravamento (modelo de Cox) */
 .detalhe { width: min(600px, calc(100% - 24px)); }
 .previsao-relato { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--grade); }
@@ -207,6 +311,8 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 .risco-fundo--medio { background: #e0a100; }
 .risco-fundo--baixo { background: #9aa6b1; }
 .fatores { display: flex; flex-wrap: wrap; gap: 6px; }
+.local-relato { font-size: 13px; color: var(--texto-2); }
+.local-relato small { color: var(--apagado); }
 .fatores li { padding: 3px 10px; border-radius: 999px; background: var(--plano); border: 1px solid var(--borda); font-size: 13px; }
 .explicacao { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 8px; background: var(--plano); border-left: 5px solid var(--sinal); font-size: 14px; }
 .explicacao__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
@@ -220,8 +326,14 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 .numeros--risco .risco-borda--alto { border-left-color: var(--critico); }
 .numeros--risco .risco-borda--medio { border-left-color: #e0a100; }
 .numeros--risco .risco-borda--baixo { border-left-color: #9aa6b1; }
+.numeros--risco .risco-borda--media { border-left-color: var(--asfalto); }
+dl.numeros--risco.cartao { display: grid; flex-direction: unset; }
 .apagado { color: var(--apagado); }
 @media (max-width: 520px) {
   .horizontes li { grid-template-columns: 56px minmax(0, 1fr) 40px; }
   .horizontes small { display: none; }
 }
+
+/* Resumo do dia escrito pelo LLM */
+.resumo__manchete { font-size: 17px; font-weight: 700; line-height: 1.4; padding: 10px 14px; border-radius: 8px; background: var(--plano); border-left: 5px solid var(--asfalto); }
+.selo-carregando { padding: 2px 10px; border-radius: 999px; background: var(--grade); color: var(--texto-2); font-size: 12px; font-weight: 700; }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CATEGORIAS, FILTROS_INICIAIS, STATUS,
-  fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, prever, regressao, resolvidos,
+  diasEntre, fila, filtrar, fluxoMensal, funil, filtrarRecorte, indicadores, insights, porBairro, porCategoriaNivel, porMes, prever, regressao, resolvidos, tendencia,
 } from '../src/analise.js';
 import { anelDoLimite, dentro, maisProximo } from '../../limite/geometria.mjs';
 import { FLORESTAS } from '../../limite/florestas.mjs';
@@ -145,4 +145,52 @@ test('o desmatamento se concentra nas áreas de mata', () => {
   };
   assert.ok(fracao('desmatamento') >= 0.85, `desmatamento: ${fracao('desmatamento')}`);
   for (const c of ['buraco', 'descarte_irregular', 'esgoto']) assert.ok(fracao(c) < 0.4, `${c}: ${fracao(c)}`);
+});
+
+test('série mensal: soma por categoria bate com o total e marca o mês incompleto', () => {
+  const serie = porMes(base.relatos, base.chuva_mensal);
+  assert.equal(serie.length, base.chuva_mensal.length);
+  for (const m of serie) assert.equal(Object.values(m.porCategoria).reduce((a, b) => a + b, 0), m.total, m.mes);
+  assert.equal(serie.reduce((s, m) => s + m.total, 0), base.relatos.filter((r) => r.status !== 'rejeitado').length);
+  assert.ok(serie.at(-1).parcial, 'o mês corrente ainda não terminou');
+});
+
+test('categoria por gravidade soma todos os relatos', () => {
+  const grupos = porCategoriaNivel(base.relatos);
+  assert.equal(grupos.flatMap((g) => g.niveis).reduce((a, b) => a + b, 0), base.relatos.length);
+});
+
+test('tendência compara as duas janelas de 30 dias', () => {
+  const t = tendencia(base.relatos, FILTROS_INICIAIS, hoje);
+  const ultimos60 = base.relatos.filter((r) => diasEntre(r.data, hoje) < 60).length;
+  assert.equal(t.recebidos.atual + t.recebidos.anterior, ultimos60);
+  if (t.recebidos.anterior) assert.equal(t.recebidos.variacao, Math.round((t.recebidos.atual / t.recebidos.anterior - 1) * 100));
+});
+
+test('tendência: o estoque em aberto de hoje bate com o indicador, e todo card tem comparação', () => {
+  const t = tendencia(base.relatos, FILTROS_INICIAIS, hoje);
+  const kpi = indicadores(filtrarRecorte(base.relatos, FILTROS_INICIAIS, hoje));
+  assert.equal(t.abertos.atual, kpi.abertos);
+  assert.equal(t.urgentes.atual, kpi.urgentes);
+  for (const campo of ['recebidos', 'taxaIA', 'abertos', 'urgentes', 'prazo']) {
+    assert.ok(t[campo].variacao != null, `${campo} sem comparação`);
+  }
+  assert.equal(t.taxaIA.unidade, 'pp');
+  assert.ok(t.taxaIA.atual >= 0 && t.taxaIA.atual <= 100);
+});
+
+test('fluxo mensal: o estoque cresce com as entradas e cai com as saídas', () => {
+  const fluxo = fluxoMensal(base.relatos, base.chuva_mensal, hoje);
+  for (let i = 1; i < fluxo.length; i++) {
+    assert.equal(fluxo[i].estoque, fluxo[i - 1].estoque + fluxo[i].entradas - fluxo[i].saidas, fluxo[i].mes);
+  }
+  const kpi = indicadores(base.relatos);
+  assert.equal(fluxo.at(-1).estoque, kpi.abertos, 'o estoque de hoje é o total em aberto');
+});
+
+test('funil: as etapas somam o que chegou', () => {
+  const f = funil(base.relatos);
+  assert.equal(f.recebidos, f.barrados + f.aguardando + f.validados);
+  assert.equal(f.validados, f.porIA + f.porVizinhos);
+  assert.ok(f.resolvidos <= f.validados);
 });

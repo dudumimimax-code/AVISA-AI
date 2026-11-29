@@ -3,6 +3,23 @@ import { useNavigate } from 'react-router-dom';
 import Screen from '../components/Screen';
 import { IconAlerta, IconArvore, IconBuraco, IconCesta, IconEsgoto, IconIA, IconLixo, IconLocal } from '../components/Icons';
 import { api } from '../services/api';
+import { CONFIG } from '../config';
+
+// Resumo do dia escrito pelo LLM no painel da prefeitura (dados/dashboard, rota /api/resumo/ultimo).
+// Os mesmos 3 insights da Visão geral do painel. Sem painel ou sem IA, a tela mostra os textos de exemplo.
+const URL_RESUMO = `${CONFIG.DASHBOARD_URL.replace(/\/?$/, '/')}api/resumo/ultimo`;
+
+function buscarResumoIA() {
+  const controle = new AbortController();
+  const relogio = setTimeout(() => controle.abort(), 20000);
+  return fetch(URL_RESUMO, { signal: controle.signal })
+    .then((r) => r.json())
+    .then((corpo) => {
+      if (corpo.origem !== 'llm' || !corpo.manchete || !Array.isArray(corpo.pontos)) throw new Error(corpo.motivo || 'sem resumo');
+      return corpo;
+    })
+    .finally(() => clearTimeout(relogio));
+}
 
 const ICONES = { buraco: IconBuraco, local: IconLocal, alerta: IconAlerta, info: IconIA };
 const ICONE_CATEGORIA = { buraco: IconBuraco, descarte: IconLixo, esgoto: IconEsgoto, desmatamento: IconArvore };
@@ -29,14 +46,22 @@ export default function RelatorioIA() {
   const navigate = useNavigate();
   const [r, setR] = useState(null);
   const [erro, setErro] = useState(false);
+  const [ia, setIa] = useState(null); // resumo escrito pelo LLM no painel
+  const [estadoIa, setEstadoIa] = useState('carregando'); // carregando | ok | sem
 
   useEffect(() => {
     api.obterRelatorioIA().then(setR).catch(() => setErro(true));
+    let vivo = true;
+    buscarResumoIA()
+      .then((resumo) => { if (vivo) { setIa(resumo); setEstadoIa('ok'); } })
+      .catch(() => { if (vivo) setEstadoIa('sem'); });
+    return () => { vivo = false; };
   }, []);
 
+  // O selo de IA fica só no bloco que a IA escreveu de verdade (as previsões vêm calculadas do painel).
   const hero = r ? (
     <>
-      <span className="selo-ia selo-ia--claro"><IconIA />Gerado por IA</span>
+      <span className="selo-ia selo-ia--claro"><IconIA />Relatório do painel</span>
       <h1>{r.titulo}</h1>
       <p className="hero__sub">Previsão para {r.previsaoMes || 'o próximo mês'} · a partir dos relatos de {r.periodo}</p>
     </>
@@ -72,9 +97,29 @@ export default function RelatorioIA() {
             </>
           )}
 
-          {r.percepcoes.length > 0 && (
+          {ia ? (
             <>
-              <h2 className="sub">O que a IA percebeu</h2>
+              <h2 className="sub">O que a IA percebeu <span className="selo-ia selo-ia--mini"><IconIA />Gerado por IA</span></h2>
+              <p className="ia-manchete">{ia.manchete}</p>
+              <ul className="percepcoes">
+                {ia.pontos.map((p) => (
+                  <li key={p.titulo} className="percepcao">
+                    <span className="percepcao__icone"><IconIA /></span>
+                    <div>
+                      <p><b>{p.titulo}</b></p>
+                      <p>{p.texto}</p>
+                      <p className="previsao__dica">O que fazer: {p.acao}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : r.percepcoes.length > 0 && (
+            <>
+              <h2 className="sub">
+                {estadoIa === 'carregando' ? 'O que a IA percebeu' : 'Leituras de exemplo'}
+                {' '}<span className="selo-exemplo">{estadoIa === 'carregando' ? 'Gerando com IA…' : 'Exemplo'}</span>
+              </h2>
               <ul className="percepcoes">
                 {r.percepcoes.map((p) => {
                   const Icone = ICONES[p.icone] || IconIA;
@@ -122,7 +167,10 @@ export default function RelatorioIA() {
           )}
 
           <p className="meta">
-            Previsão calculada pelo painel da prefeitura (chuva prevista e histórico de cada bairro); textos revisados pela equipe AVISA.AÍ.
+            Previsão calculada pelo painel da prefeitura (chuva prevista e histórico de cada bairro).
+            {ia
+              ? ` As leituras foram escritas por IA (${ia.modelo}) a partir dos números do painel; um verificador descarta qualquer número que não veio dos dados.`
+              : ' As leituras acima são exemplos escritos pela equipe AVISA.AÍ (o painel com IA não respondeu).'}
             {r.simulado ? ' Dados da base simulada.' : ''}
           </p>
         </>

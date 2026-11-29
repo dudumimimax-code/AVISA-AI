@@ -111,6 +111,103 @@ export function fila(relatos, hoje) {
     .sort((a, b) => b.nivel - a.nivel || b.dias - a.dias);
 }
 
+/**
+ * Série mensal para o gráfico de evolução: relatos recebidos (sem os recusados) por categoria e a chuva do mês.
+ * Recebe a lista já filtrada por categoria, nível e bairro; o período é a série inteira.
+ */
+export function porMes(relatos, chuvaMensal) {
+  return chuvaMensal.map((m) => {
+    const doMes = relatos.filter((r) => r.data.startsWith(m.mes) && r.status !== 'rejeitado');
+    return {
+      mes: m.mes,
+      chuva: m.chuva_mm,
+      parcial: m.dias !== diasNoMes(m.mes),
+      total: doMes.length,
+      porCategoria: Object.fromEntries(CATEGORIAS.map((c) => [c.id, doMes.filter((r) => r.categoria === c.id).length])),
+    };
+  });
+}
+
+/**
+ * Entradas × saídas por mês: relatos validados que chegaram, relatos resolvidos no mês e o estoque
+ * em aberto no fim do mês (ou hoje, no mês em andamento). Mostra se a fila cresce ou diminui.
+ */
+export function fluxoMensal(relatos, chuvaMensal, hoje) {
+  const validados = relatos.filter((r) => VALIDADOS.includes(r.status));
+  return chuvaMensal.map((m) => {
+    const fim = m.dias === diasNoMes(m.mes) ? `${m.mes}-${String(m.dias).padStart(2, '0')}` : hoje;
+    return {
+      mes: m.mes,
+      parcial: m.dias !== diasNoMes(m.mes),
+      entradas: validados.filter((r) => r.data.startsWith(m.mes)).length,
+      saidas: validados.filter((r) => r.resolvido_em?.startsWith(m.mes)).length,
+      estoque: validados.filter((r) => r.data <= fim && !(r.resolvido_em && r.resolvido_em <= fim)).length,
+    };
+  });
+}
+
+/**
+ * Funil do relato no recorte: o que chegou, o que a IA barrou, o que foi validado (pela IA ou pelos
+ * vizinhos), o que ainda espera os vizinhos e o que já foi resolvido.
+ */
+export function funil(recorte) {
+  const validados = recorte.filter((r) => VALIDADOS.includes(r.status));
+  return {
+    recebidos: recorte.length,
+    barrados: recorte.filter((r) => r.status === 'rejeitado').length,
+    aguardando: recorte.filter((r) => r.status === 'aguardando').length,
+    validados: validados.length,
+    porIA: validados.filter((r) => r.validado_por === 'ia').length,
+    porVizinhos: validados.filter((r) => r.validado_por === 'vizinhos').length,
+    resolvidos: validados.filter((r) => r.status === 'resolvido').length,
+  };
+}
+
+/** Relatos por categoria e gravidade (para o gráfico de barras empilhadas). */
+export function porCategoriaNivel(relatos) {
+  return CATEGORIAS.map((c) => ({
+    ...c,
+    niveis: [1, 2, 3].map((n) => relatos.filter((r) => r.categoria === c.id && r.nivel === n).length),
+  }));
+}
+
+/**
+ * Tendência de cada indicador: hoje (ou os últimos `dias` dias) contra `dias` dias atrás, com os mesmos filtros
+ * (menos o período). `variacao` é em % (ou em pontos percentuais quando `unidade` é 'pp'); null sem base de comparação.
+ * - recebidos, taxa da IA e prazo: comparam as duas janelas de `dias` dias;
+ * - em aberto e urgentes: comparam o estoque de hoje com o de `dias` dias atrás.
+ */
+export function tendencia(relatos, filtros, hoje, dias = 30) {
+  const lista = filtrarRecorte(relatos, { ...filtros, periodo: '100000' }, hoje);
+  const antes = new Date(Date.parse(hoje) - dias * DIA).toISOString().slice(0, 10);
+  const naJanela = (data, ate) => { const d = diasEntre(data, ate); return d >= 0 && d < dias; };
+
+  const recebidos = (ate) => lista.filter((r) => naJanela(r.data, ate));
+  const taxaIA = (doPeriodo) => {
+    const validados = doPeriodo.filter((r) => VALIDADOS.includes(r.status));
+    return validados.length ? (validados.filter((r) => r.validado_por === 'ia').length / validados.length) * 100 : null;
+  };
+  // Em aberto numa data: validado, já recebido e ainda não resolvido naquele dia.
+  const emAberto = (ate) => lista.filter((r) => VALIDADOS.includes(r.status) && r.data <= ate && !(r.resolvido_em && r.resolvido_em <= ate));
+  const prazo = (ate) => mediana(lista.filter((r) => r.resolvido_em && naJanela(r.resolvido_em, ate)).map((r) => diasEntre(r.data, r.resolvido_em)));
+
+  const comparar = (atual, anterior) => ({
+    atual, anterior, variacao: anterior && atual != null ? Math.round((atual / anterior - 1) * 100) : null,
+  });
+  const pontos = (atual, anterior) => ({
+    atual, anterior, unidade: 'pp', variacao: atual == null || anterior == null ? null : Math.round(atual - anterior),
+  });
+  const urgentes = (ate) => emAberto(ate).filter((r) => r.nivel === 3).length;
+  return {
+    dias,
+    recebidos: comparar(recebidos(hoje).length, recebidos(antes).length),
+    taxaIA: pontos(taxaIA(recebidos(hoje)), taxaIA(recebidos(antes))),
+    abertos: comparar(emAberto(hoje).length, emAberto(antes).length),
+    urgentes: comparar(urgentes(hoje), urgentes(antes)),
+    prazo: comparar(prazo(hoje), prazo(antes)),
+  };
+}
+
 /** Reta de mínimos quadrados y = a + b·x */
 export function regressao(pontos) {
   const n = pontos.length;

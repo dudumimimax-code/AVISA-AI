@@ -5,11 +5,15 @@ import { chanceAgravar } from '../../modelo/cox.mjs';
 import {
   AGRAVAMENTO, COVARIAVEIS, HORIZONTES, chuva30Mensal, contarReincidencia, vetor,
 } from '../../modelo/covariaveis.mjs';
+import { VIAS, caracteristicas } from '../../modelo/territorio.mjs';
 
 export { AGRAVAMENTO, HORIZONTES };
 
 const DIA = 86400000;
 const idadeEmDias = (data, hoje) => Math.max(0, Math.round((Date.parse(hoje) - Date.parse(data)) / DIA));
+
+// Matriz de prioridade (página Prioridades): risco ≥ 40% e 60+ dias em aberto = "agir já".
+export const MATRIZ = { risco: 0.4, dias: 60 };
 
 // Classes de risco pela chance de agravar em 6 meses.
 export const CLASSES = { alto: 0.5, medio: 0.25 };
@@ -22,10 +26,13 @@ const percentil = (lista, p) => {
   return ordem[baixo] + (ordem[Math.ceil(i)] - ordem[baixo]) * (i - baixo);
 };
 
-/** Variáveis do relato no dia em que chegou: chuva do mês (ou a prevista) e reincidência no local. */
-export function prepararRelato(r, todos, chuvaMensal, chuvaReserva) {
+/**
+ * Variáveis do relato no dia em que chegou: chuva do mês (ou a prevista), reincidência no local e
+ * características do local (tipo de via, córrego, densidade do bairro), calculadas pela posição.
+ */
+export function prepararRelato(r, todos, chuvaMensal, chuvaReserva, bairros = []) {
   const chuva30 = r.chuva_30d ?? chuva30Mensal(r.data, chuvaMensal, chuvaReserva);
-  return { ...r, chuva_30d: chuva30, reincidencia: contarReincidencia(r, todos) };
+  return { ...r, chuva_30d: chuva30, reincidencia: contarReincidencia(r, todos), ...caracteristicas(r, bairros) };
 }
 
 const pct = (v) => `${Math.round(v * 100)}%`;
@@ -40,6 +47,9 @@ function fatores(p, x, beta) {
       ? `Tempo seco (${Math.round(p.chuva_30d)} mm no mês)`
       : `Chuva de ${Math.round(p.chuva_30d)} mm no mês`),
     reincidencia: () => `${p.reincidencia} relato${p.reincidencia > 1 ? 's' : ''} parecido${p.reincidencia > 1 ? 's' : ''} a até 400 m no último ano`,
+    via: () => VIAS[p.tipo_via].rotulo[0].toUpperCase() + VIAS[p.tipo_via].rotulo.slice(1),
+    corrego: () => `Córrego a ${p.corrego_m} m`,
+    adensado: () => `Bairro adensado (${p.densidade.toLocaleString('pt-BR')} hab/km²)`,
   };
   return COVARIAVEIS
     .map((c, k) => ({ id: c.id, efeito: Math.exp(beta[k] * x[k]) }))
@@ -72,12 +82,41 @@ export function avaliar(p, modelo, hoje) {
     classe: classe(f180),
     fatores: fatores(p, x, modelo.beta),
     entrada: { categoria: p.categoria, nivel: p.nivel, chuva_30d: p.chuva_30d, reincidencia: p.reincidencia },
+    // Características do local, para a ficha e para o LLM.
+    local: { tipo_via: p.tipo_via, corrego_m: p.corrego_m, densidade: p.densidade },
   };
 }
 
 /** Avalia todos os relatos em aberto. Devolve um Map id -> avaliação. */
-export function avaliarAbertos(abertos, todos, modelo, hoje, chuvaMensal, chuvaReserva) {
-  return new Map(abertos.map((r) => [r.id, avaliar(prepararRelato(r, todos, chuvaMensal, chuvaReserva), modelo, hoje)]));
+export function avaliarAbertos(abertos, todos, modelo, hoje, chuvaMensal, chuvaReserva, bairros = []) {
+  return new Map(abertos.map((r) => [r.id, avaliar(prepararRelato(r, todos, chuvaMensal, chuvaReserva, bairros), modelo, hoje)]));
+}
+
+/**
+ * Custos de REFERÊNCIA (R$ por ocorrência), ilustrativos para a demonstração: não são preços da Prefeitura de Cotia.
+ * `agora`: atender o problema como está hoje. `agravado`: atender depois que ele agravou.
+ * Podem ser editados na tela (página Prioridades) para simular outros cenários.
+ */
+export const CUSTOS_REFERENCIA = {
+  buraco: { agora: 400, agravado: 6000, agoraTexto: 'tapa-buraco', agravadoTexto: 'recuperação do trecho da via' },
+  descarte_irregular: { agora: 800, agravado: 4000, agoraTexto: 'remoção do lixo', agravadoTexto: 'limpeza de ponto crônico e desobstrução da drenagem' },
+  esgoto: { agora: 1500, agravado: 15000, agoraTexto: 'reparo da rede', agravadoTexto: 'contenção de erosão e recuperação do córrego' },
+  desmatamento: { agora: 1000, agravado: 20000, agoraTexto: 'fiscalização e isolamento', agravadoTexto: 'combate a queimada e recuperação da área' },
+};
+
+/**
+ * Economia esperada ao atender agora em vez de esperar 6 meses:
+ * esperar custa, em média, F(6m)·agravado + (1 − F(6m))·agora; atender agora custa `agora`.
+ * A diferença é F(6m)·(agravado − agora).
+ */
+export function economia(categoria, f180, custos = CUSTOS_REFERENCIA) {
+  const c = custos[categoria];
+  return c ? f180 * Math.max(0, c.agravado - c.agora) : 0;
+}
+
+/** Soma da economia esperada de uma lista de relatos em aberto (só os que têm previsão). */
+export function economiaTotal(relatos, riscos, custos = CUSTOS_REFERENCIA) {
+  return relatos.reduce((s, r) => s + (riscos.has(r.id) ? economia(r.categoria, riscos.get(r.id).f180, custos) : 0), 0);
 }
 
 // O que acontece fisicamente em cada categoria (base do texto automático e contexto para o LLM).
@@ -123,8 +162,16 @@ export function pedidoExplicacao(r, a) {
     dias_em_aberto: a.idade,
     chuva_mm_mes: Math.round(a.entrada.chuva_30d ?? 0),
     relatos_parecidos_perto: a.entrada.reincidencia,
+    tipo_de_via: VIAS[a.local.tipo_via].rotulo,
+    distancia_corrego_m: a.local.corrego_m,
+    densidade_bairro_hab_km2: a.local.densidade,
     chances: a.horizontes.map((h) => ({ horizonte: h.rotulo, chance: pct(h.chance), faixa: `${pct(h.faixa[0])}–${pct(h.faixa[1])}` })),
     classe_risco: NOME_CLASSE[a.classe],
     fatores: a.fatores.map((f) => `${f.texto} (${f.vezes})`),
+    // O LLM detalha esta ação; não troca por outra nem inventa prazo ou obra.
+    acao_base: ACAO[r.categoria][a.classe],
+    quem_atende: r.categoria === 'esgoto'
+      ? 'a concessionária de saneamento (a prefeitura abre o chamado e acompanha)'
+      : r.categoria === 'desmatamento' ? 'a fiscalização ambiental, com a Defesa Civil' : 'a secretaria de obras e zeladoria',
   };
 }
