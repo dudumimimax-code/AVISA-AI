@@ -1,6 +1,6 @@
 # Contexto do projeto · AVISA.AÍ
 
-Resumo para retomar o trabalho em outro chat ou computador. Estado em 28/11/2026, fim da noite, tudo na `main`.
+Resumo para retomar o trabalho em outro chat ou computador. Estado em 29/11/2026, tudo na `main`.
 
 ## O projeto em uma frase
 
@@ -8,13 +8,56 @@ App do Hackathon FATEC Cotia (*Cotia Inteligente*): o cidadão fotografa um prob
 
 Categorias: `buraco`, `descarte_irregular`, `esgoto`, `desmatamento` (queimada de vegetação entra aqui; lixo queimado é descarte). Níveis: I (leve), II (médio), III (urgente).
 
-## Onde paramos
+## Foco agora: o pitch
 
-O piloto está bom para o pitch. Falta:
+O produto está bom para apresentar: **prioridade total no pitch** (7 minutos), sem funcionalidade nova que não ajude a apresentação.
 
-1. **Reiniciar o `iniciar-celular.mjs`** para a IA usar o prompt novo (buraco e esgoto mais rígidos).
-2. **Testar no celular** o pop-up "você não está no local" (testado só no PC, com GPS simulado).
-3. Testar 2 ou 3 relatos reais pelo app (3 a 5 fotos) para conferir o Haiku, novo modelo do piloto.
+- **Roteiro (doc de 7 min):** https://claude.ai/artifact/9SJzXUXdCuKTzV2VrQyypE
+- **Quadro do grupo:** https://claude.ai/artifact/QJupZnkkDwhPQtr1F8xtrg (verde = feito, azul = em andamento, branco = a fazer, contorno terracota = prioridade)
+- Pitch e financiamento: Deyvis.
+
+### Números com fonte (usar só estes; fontes no doc)
+
+- Guarda Ambiental de Cotia: **3 agentes e 1 viatura** (Prefeitura, nov/2025).
+- Cotia: cerca de **300 mil habitantes**, 325 km².
+- Sabesp: **64% de coleta e 39% de tratamento** de esgoto (out/2026).
+- Inspetor Fiscal Ambiental: R$ 5.501,63 (edital 04/2024, 1 vaga).
+- "Precisa de 10 fiscais" **não tem fonte**: não usar.
+- Vender o app como **multiplicador dos fiscais**, não substituto.
+- Custo da IA (medido em 28/11, 1 foto por chamada): cerca de **US$ 0,60 por 1.000 relatos** no Haiku (US$ 10 no Sonnet). Com 3 a 5 fotos, sobe.
+
+### O que dizer com honestidade (a banca pode perguntar)
+
+- A base do painel é **simulada**; só os relatos do piloto são reais.
+- A chuva da previsão é **fictícia** e o modelo de agravamento (Cox) foi treinado em **histórico simulado**.
+- A previsão por bairro no app é texto fixo; as recompensas e os parceiros são exemplos genéricos.
+- gov.br é próxima fase; confirmações dos vizinhos ainda contam só no aparelho.
+
+### Vídeo do app (`pitch/video/`)
+
+- Vídeo de cerca de 1 minuto feito em Remotion: roteiro e narração em [pitch/video/narracao.md](pitch/video/narracao.md).
+- Arquivos prontos em `pitch/video/out/` (`avisa-ai.mp4` e `avisa-ai-60s.mp4`). A pasta `out/` **não vai para o Git**: levar os MP4 em pendrive ou Drive.
+- Renderizar de novo: `npm.cmd install` e `npm.cmd run render` dentro de `pitch/video`.
+
+### Checklist antes de apresentar (FATEC)
+
+1. Rodar o piloto e conferir `Modelo: claude-haiku-5-5` e `Planilha: ligada`.
+2. Abrir o link completo no celular e fazer **um relato real** (3 fotos) até aparecer no painel.
+3. Ainda não testados no celular: o Haiku com várias fotos e o pop-up "você não está no local".
+4. Confirmar relato exige estar a menos de 150 m (`VITE_RAIO_CONFIRMACAO` no `app/avisa-app/.env` aumenta o raio para demonstrar).
+5. Relato fora de Cotia é recusado: conferir se a FATEC e o GPS caem dentro do município.
+6. **Plano B:** se a rede bloquear o túnel, usar o 4G do celular como internet do PC; se falhar, mostrar o vídeo.
+
+### Levar o piloto para outro computador
+
+Se for o mesmo notebook, basta rodar o comando da próxima seção. Em outro PC:
+
+1. Instalar Git, Node, Python e o `cloudflared` (`winget install --id Cloudflare.cloudflared`).
+2. `git clone https://github.com/dudumimimax-code/AVISA-AI`
+3. Em `ia/`: `python -m venv .venv` e `.venv\Scripts\python -m pip install -r requirements.txt`.
+4. `npm.cmd install --prefix app/avisa-app` e `npm.cmd install --prefix dados/dashboard`.
+5. Copiar do PC do Carlos, por meio privado, o que **não está no Git**: `ia/.env`, `app/avisa-app/.env`, `dados/dashboard/.env` e, para as fotos dos relatos já feitos, a pasta `ia/dados_locais/`.
+6. Credencial do Claude: `ant auth login` ou `ANTHROPIC_API_KEY`. Nunca colar chave no chat nem no Git.
 
 ## Regras do grupo para a IA que ajuda no projeto
 
@@ -98,7 +141,8 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 - **Tasks:** só relatos reais `precisa_vizinhos`, lidos da planilha pelo servidor do app (`vite.planilha.js`, chave de leitura fica no PC). "Ver relato" → descrição da IA, como chegar (Google Maps a pé), progresso de **10 vizinhos**, confirmar com foto.
 - **Fora do local:** a mais de 150 m do problema, um pop-up (`components/AvisoLocal.jsx`) avisa e oferece a rota, sem abrir a câmera. A margem do GPS conta até 100 m a favor. `VITE_RAIO_CONFIRMACAO` muda o raio. Para demonstrar a confirmação no pitch, é preciso estar perto do ponto ou aumentar o raio.
 - **Pontos:** como ganhar, cesta e recompensas de parceiros com nomes **genéricos** (Pizzaria/Atacado/Mercado Parceiro).
-- **Blog:** notícias reais da Prefeitura (27/11, com link), fotos de Cotia do Wikimedia Commons com crédito, patrocinados fictícios, "Relatório de IA" com a manchete e os 3 pontos escritos pelo LLM no painel (`/painel/api/resumo/ultimo`); sem painel, os textos fixos aparecem com o selo "Exemplo".
+- **Blog:** notícias reais da Prefeitura com link (meio ambiente, saneamento, zeladoria e saúde), fotos de Cotia do Wikimedia Commons com crédito nas principais, patrocinados fictícios.
+- **Relatório de IA (Blog):** previsão por bairro para o próximo mês, a manchete e os 3 pontos escritos pelo LLM no painel (`/painel/api/resumo/ultimo`; sem painel, textos fixos com o selo "Exemplo"), bairros com mais relatos e relatos por categoria. A previsão por bairro e os números são **fixos** em `services/adapters/mock.js`: se o painel ou a base mudar, atualizar à mão.
 
 ## Painel da secretaria (`dados/dashboard`)
 
@@ -107,12 +151,14 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 - Situação: Em aberto (padrão), Aguardando vizinhos, Resolvidos.
 - Mapa abre em **Pontos**. "Ver no mapa" destaca com etiqueta do protocolo; tocar abre a ficha com foto, o que a IA viu e crédito.
 - "Últimos relatos recebidos" (reais) em tabela, na página Mapa.
-- Base fictícia (`node dados/gerar_base.mjs`): 151 relatos, 40 em aberto, um foco por categoria (buraco Caucaia do Alto, descarte Parque Miguel Mirizola, esgoto Jardim Sandra, desmatamento mata perto da Ressaca), fotos de exemplo em `public/fotos` (créditos em `creditos.json`). Testes: 34 passando (`npm.cmd test`).
+- Base fictícia (`node dados/gerar_base.mjs`): 151 relatos, 40 em aberto, um foco por categoria (buraco Caucaia do Alto, descarte Parque Miguel Mirizola, esgoto Jardim Sandra, desmatamento mata perto da Ressaca), fotos de exemplo em `public/fotos` (créditos em `creditos.json`). Testes: 48 passando (`npm.cmd test`).
 - **Previsão de agravamento** (João Marcos, 29/11): chance de cada relato aberto piorar em 30 dias, 6 meses e 2 anos, com faixa de incerteza. Fila ordenada por "Risco de agravar" (ou "Gravidade"), ficha com barras, fatores e explicação, modo **Agravamento** no mapa e cartão com o método. Modelo de Cox treinado em histórico simulado (`npm.cmd run gerar:historico`, `npm.cmd run treinar`). LLM gratuito (Groq `openai/gpt-oss-120b`, chave em `LLM_*` no `dados/dashboard/.env` do PC que roda o painel) escreve a explicação de cada relato ("Explicar com IA") e o "Resumo do dia" da Visão geral; um verificador descarta número que não veio dos dados; sem chave, texto automático. Detalhes em `dados/README.md`.
+- **Previsão do próximo mês** (`src/analise.js`): 4 categorias por bairro, com alertas (via interditada, alagamento, queimada), no modo Previsão › **Onde vão surgir** da página Mapa. Buraco e esgoto seguem reta chuva × relatos; desmatamento, a época do ano; descarte, a média dos últimos 3 meses. A chuva prevista é **fictícia**; é uma estimativa simples, não um modelo validado. Dizer isso no pitch.
 
 ## Para depois
 
 - Confirmações dos vizinhos contam só no aparelho (suficiente para o piloto); falta a API e o `Code.gs` gravarem na planilha.
+- Previsão: trocar a chuva fictícia por previsão do tempo real, validar o método com dados reais e ligar o relatório do app ao cálculo do painel. Há um plano (ainda não executado) em `dados/planejado.md`: dados reais de via, córrego, densidade e chuva, calibração do modelo de agravamento e preços com fonte.
 - Fotos novas do Commons não entraram em `ia/fotos_teste` (níveis precisam de revisão do grupo).
 - Encurtar o protocolo dos relatos reais (ex.: `AVS-2026-MX13ONTRVDPG0D`), que empurra a tabela do painel. Só visual.
 
