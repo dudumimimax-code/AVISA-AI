@@ -1,156 +1,152 @@
 id,protocolo,categoria,nivel,bairro,lat,lon,data,chuva_mm_7d,status,validado_por,confirmacoes,resolvido_em,foto_exemplo
 R0001,AVS-2025-00001,descarte_irregular,2,Parque Miguel Mirizola,-23.57642,-46.91739,2025-12-03,15,resolvido,vizinhos,4,2025-12-17,./fotos/descarte_irregular_2_1.jpg
 R0002,AVS-2025-00002,buraco,1,Granja Viana,-23.59183,-46.8641,2025-12-04,15,resolvido,vizinhos,4,2026-01-04,./fotos/buraco_1_2.jpg
-R0003,AVS-2025-00003,buraco,3,Caucaia do Alto,-23.6845,-47.00942,2025-12-06,15,resolvido,ia,2,2025-12-28,./fotos/buraco_3_1.jpg
+R0003,AVS-2025-00003,buraco,3,Caucaia do Alto,-23.6845,-47.00942,2025-12-06,15,resolvido,ia,2,2025-12-28,./fotos/buraco_3_3.jpg
 R0004,AVS-2025-00004,descarte_irregular,1,Água Espraiada,-23.70119,-47.05317,2025-12-07,26,resolvido,ia,2,2025-12-23,./fotos/descarte_irregular_1_4.jpg
-R0005,AVS-2025-00005,esgoto,2,Atalaia,-23.62223,-46.95256,2025-12-11,46,resolvido,ia,0,2026-01-16,./fotos/esgoto_2_2.jpg
+R0005,AVS-2025-00005,esgoto,2,Atalaia,-23.62223,-46.95256,2025-12-11,46,resolvido,ia,0,2026-01-16,./fotos/esgoto_2_5.jpg
 R0006,AVS-2025-00006,esgoto,1,Jardim Sandra,-23.63548,-46.94116,2025-12-16,48,resolvido,ia,2,2026-02-15,./fotos/esgoto_1_2.jpg
 R0007,AVS-2025-00007,esgoto,3,Jardim Japão,-23.67014,-47.08128,2025-12-18,27,resolvido,ia,0,2025-12-24,./fotos/esgoto_3_1.jpg
 R0008,AVS-2025-00008,buraco,2,Caucaia do Alto,-23.69671,-47.01746,2025-12-24,49,resolvido,vizinhos,6,2026-01-16,./fotos/buraco_2_2.jpg
-R0009,AVS-2025-00009,buraco,2,Caucaia do Alto,-23.69418,-47.01894,2025-12-26,84,resolvido,ia,2,2026-01-06,./fotos/buraco_2_1.jpg
-R0010,AVS-2025-00010,buraco,2,Água Espraiada,-23.67566,-47.05292,2025-12-26,84,resolvido,vizinhos,6,2026-02-04,./fotos/buraco_2_2.jpg
-R0011,AVS-2025-00011,buraco,2,Caucaia do Alto,-23.69747,-47.01625,2025-12-30,77,resolvido,ia,2,2026-01-25,./fotos/buraco_2_1.jpg
-R0012,AVS-2025-00012,descarte_irregular,2,Parque Miguel Mirizola,-23.58275,-46.91648,2025-12-30,77,resolvido,ia,2,2026-02-01,./fotos/descarte_irregular_2_2.jpg
-R0013,AVS-2025-00013,desmatamento,2,Caucaia do Alto,-23.73886,-46.97456,2025-12-31,77,resolvido,ia,2,2026-01-31,./fotos/desmatamento_2_1.jpg
-R0014,AVS-2026-00014,descarte_irregular,2,Parque Miguel Mirizola,-23.57226,-46.9234,2026-01-01,41,resolvido,vizinhos,5,2026-02-11,./fotos/descarte_irregular_2_2.jpg
-R0015,AVS-2026-00015,esgoto,2,Jardim Sandra,-23.63837,-46.94957,2026-01-01,41,resolvido,ia,2,2026-02-17,./fotos/esgoto_2_3.jpg
-R0016,AVS-2026-00016,descarte_irregular,1,Parque Miguel Mirizola,-23.57306,-46.91748,2026-01-02,41,resolvido,ia,1,2026-01-25,./fotos/descarte_irregular_1_4.jpg
-R0017,AVS-2026-00017,buraco,1,Água Espraiada,-23.6922,-47.04541,2026-01-08,64,resolvido,ia,0,2026-06-10,./fotos/buraco_1_2.jpg
-R0018,AVS-2026-00018,esgoto,3,Jardim Sandra,-23.63646,-46.94936,2026-01-08,64,resolvido,ia,1,2026-01-16,./fotos/esgoto_3_2.jpg
-R0019,AVS-2026-00019,desmatamento,1,Ressaca,-23.69783,-46.93598,2026-01-08,64,resolvido,ia,2,2026-03-01,./fotos/desmatamento_3_1.jpg
-R0020,AVS-2026-00020,buraco,3,Granja Viana,-23.5889,-46.84918,2026-01-10,40,resolvido,vizinhos,3,2026-01-22,./fotos/buraco_3_2.jpg
-R0021,AVS-2026-00021,buraco,3,Caucaia do Alto,-23.69039,-47.01718,2026-01-10,40,resolvido,ia,0,2026-01-16,./fotos/buraco_3_1.jpg
-R0022,AVS-2026-00022,buraco,1,Centro,-23.59593,-46.92368,2026-01-18,90,resolvido,vizinhos,5,2026-02-16,./fotos/buraco_1_1.jpg
-R0023,AVS-2026-00023,buraco,1,Atalaia,-23.59757,-46.95112,2026-01-19,117,resolvido,ia,0,2026-03-12,./fotos/buraco_1_2.jpg
-R0024,AVS-2026-00024,buraco,3,Granja Viana,-23.60695,-46.85852,2026-01-19,117,resolvido,vizinhos,4,2026-01-26,./fotos/buraco_3_2.jpg
-R0025,AVS-2026-00025,esgoto,2,Jardim Sandra,-23.6327,-46.96733,2026-01-21,126,resolvido,ia,0,2026-02-15,./fotos/esgoto_2_1.jpg
-R0026,,esgoto,2,Jardim Sandra,-23.63735,-46.93724,2026-01-21,126,rejeitado,,0,,./fotos/esgoto_2_2.jpg
-R0027,AVS-2026-00026,buraco,1,Portão,-23.61365,-46.88573,2026-01-22,115,resolvido,ia,1,2026-04-15,./fotos/buraco_1_3.jpg
-R0028,AVS-2026-00027,descarte_irregular,2,Parque Miguel Mirizola,-23.58382,-46.92324,2026-01-26,48,resolvido,vizinhos,5,2026-02-11,./fotos/descarte_irregular_2_2.jpg
-R0029,AVS-2026-00028,descarte_irregular,1,Parque Miguel Mirizola,-23.58833,-46.91348,2026-01-29,48,resolvido,ia,0,2026-03-03,./fotos/descarte_irregular_1_1.jpg
-R0030,AVS-2026-00029,buraco,1,Caucaia do Alto,-23.69211,-47.02686,2026-01-31,48,resolvido,vizinhos,6,2026-02-25,./fotos/buraco_1_3.jpg
-R0031,AVS-2026-00030,buraco,1,Caucaia do Alto,-23.6978,-47.02729,2026-02-03,107,resolvido,ia,1,2026-05-21,./fotos/buraco_1_1.jpg
-R0032,AVS-2026-00031,descarte_irregular,2,Parque Miguel Mirizola,-23.5779,-46.91266,2026-02-03,107,resolvido,ia,0,2026-04-20,./fotos/descarte_irregular_2_2.jpg
-R0033,AVS-2026-00032,descarte_irregular,1,Atalaia,-23.60407,-46.95282,2026-02-08,119,resolvido,vizinhos,5,2026-05-02,./fotos/descarte_irregular_1_1.jpg
-R0034,AVS-2026-00033,buraco,3,Caucaia do Alto,-23.68975,-47.03039,2026-02-11,51,resolvido,ia,1,2026-02-18,./fotos/buraco_3_2.jpg
-R0035,AVS-2026-00034,buraco,3,Caucaia do Alto,-23.68366,-47.01585,2026-02-11,51,resolvido,ia,2,2026-02-25,./fotos/buraco_3_1.jpg
-R0036,AVS-2026-00035,buraco,1,Caucaia do Alto,-23.69107,-47.0255,2026-02-11,51,resolvido,vizinhos,3,2026-06-03,./fotos/buraco_1_3.jpg
-R0037,AVS-2026-00036,esgoto,2,Jardim Sandra,-23.62655,-46.94103,2026-02-12,56,resolvido,ia,0,2026-03-09,./fotos/esgoto_2_1.jpg
-R0038,AVS-2026-00037,buraco,2,Portão,-23.61855,-46.88986,2026-02-14,42,resolvido,ia,2,2026-03-04,./fotos/buraco_2_2.jpg
-R0039,,descarte_irregular,1,Centro,-23.59617,-46.93295,2026-02-17,18,rejeitado,,0,,./fotos/descarte_irregular_1_3.jpg
-R0040,,buraco,3,Caucaia do Alto,-23.68485,-47.01362,2026-02-19,13,rejeitado,,0,,./fotos/buraco_3_2.jpg
-R0041,AVS-2026-00038,desmatamento,2,Caucaia do Alto,-23.70526,-46.9833,2026-02-20,10,resolvido,ia,1,2026-03-30,./fotos/desmatamento_2_1.jpg
-R0042,AVS-2026-00039,esgoto,2,Jardim Sandra,-23.62952,-46.94134,2026-02-26,44,em_atendimento,vizinhos,4,,./fotos/esgoto_2_3.jpg
-R0043,AVS-2026-00040,esgoto,1,Caucaia do Alto,-23.70605,-47.02324,2026-02-26,44,resolvido,vizinhos,4,2026-03-28,./fotos/esgoto_1_1.jpg
-R0044,AVS-2026-00041,buraco,3,Caucaia do Alto,-23.68796,-47.01453,2026-02-28,50,resolvido,ia,0,2026-03-28,./fotos/buraco_3_2.jpg
-R0045,AVS-2026-00042,buraco,2,Caucaia do Alto,-23.6987,-47.02026,2026-03-02,57,resolvido,ia,0,2026-04-20,./fotos/buraco_2_1.jpg
-R0046,AVS-2026-00043,descarte_irregular,1,Parque Miguel Mirizola,-23.57842,-46.91358,2026-03-04,25,resolvido,ia,2,2026-03-23,./fotos/descarte_irregular_1_2.jpg
-R0047,AVS-2026-00044,buraco,2,Portão,-23.61898,-46.90326,2026-03-06,29,resolvido,ia,1,2026-03-21,./fotos/buraco_2_1.jpg
-R0048,AVS-2026-00045,esgoto,2,Centro,-23.60811,-46.91504,2026-03-10,20,resolvido,ia,2,2026-03-24,./fotos/esgoto_2_3.jpg
-R0049,,descarte_irregular,2,Parque Miguel Mirizola,-23.58036,-46.92338,2026-03-13,23,rejeitado,,0,,./fotos/descarte_irregular_2_1.jpg
-R0050,AVS-2026-00046,buraco,1,Caucaia do Alto,-23.69947,-47.02076,2026-03-19,32,resolvido,ia,1,2026-04-09,./fotos/buraco_1_2.jpg
-R0051,AVS-2026-00047,buraco,3,Centro,-23.62298,-46.90789,2026-03-23,41,resolvido,ia,0,2026-04-05,./fotos/buraco_3_1.jpg
-R0052,AVS-2026-00048,descarte_irregular,3,Parque Miguel Mirizola,-23.57768,-46.9207,2026-03-23,41,resolvido,vizinhos,3,2026-04-27,./fotos/descarte_irregular_3_1.jpg
-R0053,AVS-2026-00049,descarte_irregular,1,Portão,-23.60444,-46.8991,2026-03-23,41,resolvido,ia,1,2026-05-01,./fotos/descarte_irregular_1_1.jpg
-R0054,AVS-2026-00050,desmatamento,2,Ressaca,-23.76945,-46.94665,2026-03-24,38,resolvido,ia,2,2026-04-06,./fotos/desmatamento_2_2.jpg
-R0055,AVS-2026-00051,esgoto,2,Jardim Japão,-23.65447,-47.0545,2026-03-27,81,resolvido,ia,2,2026-04-11,./fotos/esgoto_2_1.jpg
-R0056,AVS-2026-00052,buraco,1,Caucaia do Alto,-23.6964,-47.02698,2026-03-30,104,resolvido,ia,2,2026-07-14,./fotos/buraco_1_2.jpg
-R0057,,buraco,3,Caucaia do Alto,-23.69112,-47.02869,2026-03-30,104,rejeitado,,0,,./fotos/buraco_3_1.jpg
-R0058,AVS-2026-00053,buraco,2,Caucaia do Alto,-23.70183,-47.008,2026-03-30,104,resolvido,ia,1,2026-04-23,./fotos/buraco_2_2.jpg
-R0059,AVS-2026-00054,esgoto,2,Jardim Sandra,-23.62763,-46.94352,2026-03-30,104,resolvido,ia,0,2026-04-24,./fotos/esgoto_2_2.jpg
-R0060,AVS-2026-00055,buraco,3,Jardim da Glória,-23.61481,-46.84594,2026-04-04,33,resolvido,ia,1,2026-04-18,./fotos/buraco_3_2.jpg
-R0061,AVS-2026-00056,esgoto,3,Portão,-23.60818,-46.89069,2026-04-06,34,resolvido,vizinhos,6,2026-05-09,./fotos/esgoto_3_1.jpg
-R0062,AVS-2026-00057,buraco,2,Jardim da Glória,-23.60557,-46.81199,2026-04-11,21,resolvido,ia,2,2026-05-06,./fotos/buraco_2_2.jpg
-R0063,AVS-2026-00058,descarte_irregular,3,Portão,-23.59239,-46.90192,2026-04-11,21,resolvido,vizinhos,5,2026-04-20,./fotos/descarte_irregular_3_3.jpg
-R0064,AVS-2026-00059,descarte_irregular,1,Atalaia,-23.62299,-46.96067,2026-04-20,9,resolvido,ia,1,2026-06-04,./fotos/descarte_irregular_1_4.jpg
-R0065,AVS-2026-00060,descarte_irregular,1,Jardim da Glória,-23.58238,-46.831,2026-04-22,9,resolvido,vizinhos,3,2026-05-07,./fotos/descarte_irregular_1_1.jpg
-R0066,AVS-2026-00061,esgoto,3,Jardim Sandra,-23.64923,-46.95031,2026-04-23,9,resolvido,ia,0,2026-05-06,./fotos/esgoto_3_2.jpg
-R0067,AVS-2026-00062,descarte_irregular,2,Parque Miguel Mirizola,-23.58549,-46.91062,2026-04-24,9,resolvido,ia,1,2026-06-29,./fotos/descarte_irregular_2_1.jpg
-R0068,AVS-2026-00063,desmatamento,2,Ressaca,-23.69151,-46.94603,2026-04-25,8,resolvido,ia,2,2026-05-23,./fotos/desmatamento_2_2.jpg
-R0069,AVS-2026-00064,esgoto,1,Água Espraiada,-23.6762,-47.04708,2026-04-26,8,resolvido,ia,2,2026-06-20,./fotos/esgoto_1_1.jpg
-R0070,AVS-2026-00065,buraco,2,Centro,-23.59078,-46.93797,2026-04-30,35,resolvido,ia,2,2026-05-20,./fotos/buraco_2_2.jpg
-R0071,AVS-2026-00066,buraco,1,Caucaia do Alto,-23.67824,-47.02405,2026-04-30,35,resolvido,ia,1,2026-05-16,./fotos/buraco_1_2.jpg
-R0072,AVS-2026-00067,buraco,1,Caucaia do Alto,-23.69409,-47.01272,2026-05-09,45,resolvido,ia,1,2026-08-10,./fotos/buraco_1_3.jpg
-R0073,AVS-2026-00068,buraco,2,Caucaia do Alto,-23.69686,-47.02496,2026-05-11,47,resolvido,vizinhos,3,2026-06-19,./fotos/buraco_2_1.jpg
-R0074,AVS-2026-00069,esgoto,1,Jardim Sandra,-23.63312,-46.94003,2026-05-11,47,resolvido,ia,2,2026-05-28,./fotos/esgoto_1_2.jpg
-R0075,AVS-2026-00070,buraco,2,Granja Viana,-23.58477,-46.8462,2026-05-13,47,resolvido,vizinhos,3,2026-06-03,./fotos/buraco_2_1.jpg
-R0076,AVS-2026-00071,descarte_irregular,1,Parque Rincão,-23.59118,-46.88733,2026-05-15,2,resolvido,ia,0,2026-06-28,./fotos/descarte_irregular_1_4.jpg
-R0077,AVS-2026-00072,desmatamento,2,Ressaca,-23.67266,-46.92443,2026-05-15,2,resolvido,vizinhos,4,2026-06-06,./fotos/desmatamento_2_1.jpg
-R0078,AVS-2026-00073,descarte_irregular,2,Jardim da Glória,-23.58089,-46.83606,2026-05-19,0,resolvido,vizinhos,3,2026-06-17,./fotos/descarte_irregular_2_2.jpg
-R0079,AVS-2026-00074,esgoto,3,Água Espraiada,-23.70434,-47.04989,2026-05-19,0,em_atendimento,ia,0,,./fotos/esgoto_3_1.jpg
-R0080,AVS-2026-00075,descarte_irregular,1,Jardim Sandra,-23.62852,-46.94383,2026-05-23,3,resolvido,ia,1,2026-06-28,./fotos/descarte_irregular_1_4.jpg
-R0081,AVS-2026-00076,buraco,1,Caucaia do Alto,-23.68729,-47.02072,2026-05-26,9,resolvido,ia,2,2026-06-11,./fotos/buraco_1_3.jpg
-R0082,AVS-2026-00077,esgoto,1,Jardim Sandra,-23.62822,-46.94295,2026-06-03,14,resolvido,ia,0,2026-09-26,./fotos/esgoto_1_2.jpg
-R0083,AVS-2026-00078,desmatamento,3,Caucaia do Alto,-23.70775,-46.99054,2026-06-06,10,resolvido,ia,1,2026-06-13,./fotos/desmatamento_3_1.jpg
-R0084,AVS-2026-00079,buraco,1,Caucaia do Alto,-23.68055,-47.0259,2026-06-12,0,resolvido,ia,1,2026-09-25,./fotos/buraco_1_3.jpg
-R0085,AVS-2026-00080,descarte_irregular,1,Portão,-23.62521,-46.90239,2026-06-19,55,resolvido,ia,1,2026-07-09,./fotos/descarte_irregular_1_1.jpg
-R0086,AVS-2026-00081,descarte_irregular,2,Água Espraiada,-23.67071,-47.02504,2026-06-20,53,resolvido,ia,1,2026-07-06,./fotos/descarte_irregular_2_2.jpg
-R0087,AVS-2026-00082,esgoto,3,Jardim Sandra,-23.6394,-46.93821,2026-06-20,53,resolvido,vizinhos,4,2026-07-12,./fotos/esgoto_3_1.jpg
-R0088,AVS-2026-00083,desmatamento,2,Caucaia do Alto,-23.74856,-46.97785,2026-06-20,53,resolvido,vizinhos,6,2026-07-01,./fotos/desmatamento_2_2.jpg
-R0089,AVS-2026-00084,buraco,3,Caucaia do Alto,-23.68602,-47.01315,2026-06-21,53,resolvido,ia,1,2026-07-07,./fotos/buraco_3_1.jpg
-R0090,AVS-2026-00085,descarte_irregular,1,Parque Miguel Mirizola,-23.5837,-46.91395,2026-06-22,53,resolvido,ia,0,2026-08-01,./fotos/descarte_irregular_1_2.jpg
-R0091,AVS-2026-00086,desmatamento,3,Ressaca,-23.68411,-46.93621,2026-06-22,53,resolvido,ia,0,2026-06-30,./fotos/desmatamento_3_1.jpg
-R0092,AVS-2026-00087,descarte_irregular,3,Parque Rincão,-23.57095,-46.88619,2026-06-24,30,resolvido,vizinhos,4,2026-06-30,./fotos/descarte_irregular_3_2.jpg
-R0093,AVS-2026-00088,buraco,1,Parque Rincão,-23.59084,-46.89238,2026-06-25,0,resolvido,ia,2,2026-07-28,./fotos/buraco_1_3.jpg
-R0094,AVS-2026-00089,desmatamento,2,Ressaca,-23.73057,-46.94194,2026-06-29,0,resolvido,ia,2,2026-08-07,./fotos/desmatamento_2_2.jpg
-R0095,AVS-2026-00090,esgoto,2,Caucaia do Alto,-23.6867,-47.01841,2026-07-02,0,resolvido,ia,0,2026-08-11,./fotos/esgoto_2_2.jpg
-R0096,AVS-2026-00091,desmatamento,2,Ressaca,-23.6761,-46.91622,2026-07-05,0,resolvido,ia,0,2026-09-06,./fotos/desmatamento_2_2.jpg
-R0097,AVS-2026-00092,desmatamento,2,Caucaia do Alto,-23.71363,-46.98068,2026-07-06,0,resolvido,ia,0,2026-08-29,./fotos/desmatamento_2_1.jpg
-R0098,AVS-2026-00093,esgoto,2,Jardim Sandra,-23.64103,-46.94697,2026-07-09,1,resolvido,vizinhos,3,2026-08-10,./fotos/esgoto_2_2.jpg
-R0099,AVS-2026-00094,descarte_irregular,2,Parque Miguel Mirizola,-23.58411,-46.91131,2026-07-17,12,resolvido,ia,2,2026-10-02,./fotos/descarte_irregular_2_1.jpg
-R0100,,desmatamento,2,Ressaca,-23.68925,-46.92868,2026-07-18,19,rejeitado,,0,,./fotos/desmatamento_2_2.jpg
-R0101,AVS-2026-00095,desmatamento,1,Ressaca,-23.73564,-46.94429,2026-07-20,19,resolvido,ia,0,2026-09-14,./fotos/desmatamento_2_1.jpg
-R0102,AVS-2026-00096,descarte_irregular,1,Ressaca,-23.67384,-46.92435,2026-07-23,27,em_atendimento,ia,1,,./fotos/descarte_irregular_1_2.jpg
-R0103,AVS-2026-00097,buraco,1,Caucaia do Alto,-23.69297,-47.0253,2026-07-25,20,resolvido,vizinhos,6,2026-08-26,./fotos/buraco_1_1.jpg
-R0104,AVS-2026-00098,buraco,3,Água Espraiada,-23.70073,-47.04458,2026-07-25,20,resolvido,vizinhos,6,2026-08-08,./fotos/buraco_3_2.jpg
-R0105,AVS-2026-00099,descarte_irregular,3,Parque Miguel Mirizola,-23.58684,-46.91259,2026-07-27,20,resolvido,vizinhos,3,2026-08-15,./fotos/descarte_irregular_3_3.jpg
-R0106,AVS-2026-00100,buraco,3,Caucaia do Alto,-23.68052,-47.02181,2026-07-31,0,resolvido,ia,0,2026-08-06,./fotos/buraco_3_2.jpg
-R0107,AVS-2026-00101,descarte_irregular,1,Portão,-23.61898,-46.90072,2026-08-01,0,resolvido,ia,1,2026-10-18,./fotos/descarte_irregular_1_3.jpg
-R0108,AVS-2026-00102,desmatamento,3,Caucaia do Alto,-23.74178,-47.00333,2026-08-04,0,resolvido,vizinhos,5,2026-08-11,./fotos/desmatamento_3_2.jpg
-R0109,AVS-2026-00103,desmatamento,2,Jardim Sandra,-23.63274,-46.97642,2026-08-06,30,resolvido,vizinhos,3,2026-09-12,./fotos/desmatamento_2_1.jpg
-R0110,AVS-2026-00104,esgoto,3,Jardim Sandra,-23.64096,-46.94211,2026-08-08,30,resolvido,ia,2,2026-08-30,./fotos/esgoto_3_2.jpg
-R0111,AVS-2026-00105,buraco,2,Caucaia do Alto,-23.68361,-47.01522,2026-08-10,30,em_atendimento,ia,0,,./fotos/buraco_2_1.jpg
-R0112,AVS-2026-00106,descarte_irregular,3,Parque Miguel Mirizola,-23.57939,-46.93534,2026-08-10,30,resolvido,ia,0,2026-08-27,./fotos/descarte_irregular_3_1.jpg
-R0113,,descarte_irregular,2,Parque Miguel Mirizola,-23.57402,-46.91624,2026-08-14,0,rejeitado,,0,,./fotos/descarte_irregular_2_1.jpg
-R0114,AVS-2026-00107,desmatamento,2,Jardim Sandra,-23.64132,-46.96943,2026-08-21,0,resolvido,ia,2,2026-09-27,./fotos/desmatamento_2_2.jpg
-R0115,AVS-2026-00108,buraco,1,Caucaia do Alto,-23.68802,-47.01096,2026-08-22,0,resolvido,ia,2,2026-11-03,./fotos/buraco_1_1.jpg
-R0116,AVS-2026-00109,esgoto,2,Jardim Sandra,-23.63747,-46.93842,2026-08-23,0,em_atendimento,vizinhos,3,,./fotos/esgoto_2_2.jpg
-R0117,AVS-2026-00110,buraco,2,Caucaia do Alto,-23.68402,-47.02709,2026-08-27,8,resolvido,ia,1,2026-09-07,./fotos/buraco_2_1.jpg
-R0118,AVS-2026-00111,descarte_irregular,2,Parque Miguel Mirizola,-23.58499,-46.91935,2026-08-30,8,resolvido,vizinhos,6,2026-10-13,./fotos/descarte_irregular_2_2.jpg
-R0119,AVS-2026-00112,esgoto,2,Portão,-23.60926,-46.88876,2026-09-02,0,resolvido,ia,0,2026-09-16,./fotos/esgoto_2_2.jpg
-R0120,AVS-2026-00113,desmatamento,2,Ressaca,-23.70137,-46.94296,2026-09-02,0,resolvido,ia,2,2026-10-10,./fotos/desmatamento_2_2.jpg
-R0121,AVS-2026-00114,buraco,1,Caucaia do Alto,-23.69558,-47.02857,2026-09-06,5,confirmado,vizinhos,6,,./fotos/buraco_1_1.jpg
-R0122,AVS-2026-00115,descarte_irregular,2,Parque Miguel Mirizola,-23.577,-46.91124,2026-09-07,5,resolvido,vizinhos,4,2026-09-24,./fotos/descarte_irregular_2_2.jpg
-R0123,AVS-2026-00116,descarte_irregular,1,Parque Miguel Mirizola,-23.5765,-46.92318,2026-09-10,3,confirmado,vizinhos,6,,./fotos/descarte_irregular_1_3.jpg
-R0124,AVS-2026-00117,desmatamento,1,Caucaia do Alto,-23.75448,-46.97172,2026-09-12,3,resolvido,ia,0,2026-10-12,./fotos/desmatamento_3_2.jpg
-R0125,AVS-2026-00118,descarte_irregular,2,Parque Miguel Mirizola,-23.57959,-46.91962,2026-09-15,7,resolvido,ia,1,2026-10-04,./fotos/descarte_irregular_2_1.jpg
-R0126,AVS-2026-00119,desmatamento,2,Caucaia do Alto,-23.73862,-46.97793,2026-09-17,4,em_atendimento,ia,1,,./fotos/desmatamento_2_2.jpg
-R0127,AVS-2026-00120,esgoto,1,Jardim Sandra,-23.63122,-46.94619,2026-09-18,4,resolvido,ia,1,2026-10-19,./fotos/esgoto_1_1.jpg
-R0128,AVS-2026-00121,desmatamento,2,Ressaca,-23.74432,-46.94129,2026-09-20,4,resolvido,ia,2,2026-10-02,./fotos/desmatamento_2_2.jpg
-R0129,AVS-2026-00122,buraco,1,Caucaia do Alto,-23.6842,-47.0103,2026-09-23,25,resolvido,ia,0,2026-10-14,./fotos/buraco_1_3.jpg
-R0130,AVS-2026-00123,buraco,2,Centro,-23.60585,-46.91426,2026-09-26,28,em_atendimento,ia,2,,./fotos/buraco_2_2.jpg
-R0131,AVS-2026-00124,descarte_irregular,2,Ressaca,-23.69195,-46.92288,2026-09-27,28,confirmado,ia,0,,./fotos/descarte_irregular_2_1.jpg
-R0132,AVS-2026-00125,buraco,1,Parque Rincão,-23.57017,-46.8954,2026-10-02,51,em_atendimento,ia,0,,./fotos/buraco_1_3.jpg
-R0133,AVS-2026-00126,buraco,2,Caucaia do Alto,-23.68328,-47.01825,2026-10-03,50,resolvido,vizinhos,5,2026-10-16,./fotos/buraco_2_1.jpg
-R0134,AVS-2026-00127,descarte_irregular,2,Parque Miguel Mirizola,-23.58025,-46.94208,2026-10-03,50,resolvido,ia,2,2026-11-14,./fotos/descarte_irregular_2_2.jpg
-R0135,AVS-2026-00128,desmatamento,3,Caucaia do Alto,-23.74349,-47.0016,2026-10-07,10,resolvido,ia,2,2026-10-17,./fotos/desmatamento_3_1.jpg
-R0136,AVS-2026-00129,buraco,2,Parque Rincão,-23.5846,-46.87844,2026-10-14,17,em_atendimento,ia,1,,./fotos/buraco_2_2.jpg
-R0137,AVS-2026-00130,esgoto,3,Jardim Sandra,-23.65431,-46.92615,2026-10-16,17,em_atendimento,ia,1,,./fotos/esgoto_3_1.jpg
-R0138,,descarte_irregular,1,Parque Miguel Mirizola,-23.58431,-46.91928,2026-10-19,48,rejeitado,,0,,./fotos/descarte_irregular_1_2.jpg
-R0139,AVS-2026-00131,descarte_irregular,3,Parque Miguel Mirizola,-23.58602,-46.90981,2026-10-20,31,confirmado,vizinhos,5,,./fotos/descarte_irregular_3_1.jpg
-R0140,AVS-2026-00132,buraco,1,Caucaia do Alto,-23.67664,-47.02301,2026-10-27,57,resolvido,vizinhos,5,2026-11-17,./fotos/buraco_1_2.jpg
-R0141,AVS-2026-00133,descarte_irregular,3,Parque Miguel Mirizola,-23.5764,-46.91255,2026-10-27,57,em_atendimento,ia,2,,./fotos/descarte_irregular_3_3.jpg
-R0142,AVS-2026-00134,esgoto,2,Jardim Sandra,-23.63072,-46.94685,2026-10-28,64,resolvido,vizinhos,3,2026-11-12,./fotos/esgoto_2_1.jpg
-R0143,AVS-2026-00135,esgoto,2,Jardim Sandra,-23.63138,-46.94157,2026-10-30,44,resolvido,ia,0,2026-11-15,./fotos/esgoto_2_2.jpg
-R0144,AVS-2026-00136,descarte_irregular,2,Jardim Japão,-23.65393,-47.052,2026-11-01,8,em_atendimento,vizinhos,6,,./fotos/descarte_irregular_2_2.jpg
-R0145,AVS-2026-00137,esgoto,1,Jardim da Glória,-23.58559,-46.84103,2026-11-02,8,em_atendimento,vizinhos,4,,./fotos/esgoto_1_1.jpg
-R0146,AVS-2026-00138,desmatamento,3,Caucaia do Alto,-23.68045,-46.98699,2026-11-02,8,resolvido,vizinhos,6,2026-11-11,./fotos/desmatamento_3_2.jpg
-R0147,AVS-2026-00139,buraco,1,Caucaia do Alto,-23.69525,-47.0122,2026-11-04,30,confirmado,ia,2,,./fotos/buraco_1_3.jpg
-R0148,AVS-2026-00140,descarte_irregular,1,Parque Miguel Mirizola,-23.58076,-46.91044,2026-11-04,30,confirmado,ia,1,,./fotos/descarte_irregular_1_4.jpg
-R0149,AVS-2026-00141,buraco,1,Atalaia,-23.62078,-46.97203,2026-11-05,30,em_atendimento,vizinhos,5,,./fotos/buraco_1_2.jpg
-R0150,AVS-2026-00142,esgoto,3,Jardim Japão,-23.65905,-47.07836,2026-11-10,67,confirmado,vizinhos,3,,./fotos/esgoto_3_2.jpg
-R0151,AVS-2026-00143,buraco,1,Atalaia,-23.59849,-46.93977,2026-11-11,42,confirmado,ia,0,,./fotos/buraco_1_1.jpg
-R0152,AVS-2026-00144,esgoto,2,Jardim Sandra,-23.65201,-46.95284,2026-11-15,33,em_atendimento,ia,2,,./fotos/esgoto_2_2.jpg
-R0153,,descarte_irregular,3,Parque Miguel Mirizola,-23.57883,-46.9133,2026-11-20,19,aguardando,,0,,./fotos/descarte_irregular_3_3.jpg
-R0154,,buraco,1,Ressaca,-23.6775,-46.91337,2026-11-21,2,rejeitado,,0,,./fotos/buraco_1_1.jpg
-R0155,AVS-2026-00145,buraco,2,Caucaia do Alto,-23.68306,-47.02275,2026-11-24,9,confirmado,ia,2,,./fotos/buraco_2_1.jpg
+R0009,AVS-2025-00009,buraco,2,Caucaia do Alto,-23.69418,-47.01894,2025-12-26,84,resolvido,ia,2,2026-01-06,./fotos/buraco_2_3.jpg
+R0010,AVS-2025-00010,buraco,2,Água Espraiada,-23.67566,-47.05292,2025-12-26,84,resolvido,vizinhos,6,2026-02-04,./fotos/buraco_2_1.jpg
+R0011,AVS-2025-00011,buraco,2,Caucaia do Alto,-23.69747,-47.01625,2025-12-30,77,resolvido,ia,2,2026-01-25,./fotos/buraco_2_2.jpg
+R0012,AVS-2025-00012,descarte_irregular,2,Parque Miguel Mirizola,-23.58275,-46.91648,2025-12-30,77,resolvido,ia,2,2026-02-01,./fotos/descarte_irregular_2_4.jpg
+R0013,AVS-2025-00013,desmatamento,2,Ressaca,-23.6987,-46.94214,2025-12-31,77,resolvido,ia,2,2026-01-31,./fotos/desmatamento_2_1.jpg
+R0014,AVS-2026-00014,buraco,1,Jardim Japão,-23.6554,-47.07018,2026-01-01,41,resolvido,vizinhos,4,2026-02-10,./fotos/buraco_1_4.jpg
+R0015,AVS-2026-00015,buraco,1,Parque Miguel Mirizola,-23.5913,-46.92521,2026-01-01,41,em_atendimento,ia,2,,./fotos/buraco_1_5.jpg
+R0016,AVS-2026-00016,buraco,1,Atalaia,-23.61116,-46.96476,2026-01-03,66,resolvido,ia,1,2026-03-14,./fotos/buraco_1_1.jpg
+R0017,AVS-2026-00017,buraco,3,Caucaia do Alto,-23.67662,-47.02252,2026-01-05,73,confirmado,ia,1,,./fotos/buraco_3_2.jpg
+R0018,AVS-2026-00018,buraco,1,Jardim Japão,-23.65644,-47.06273,2026-01-06,53,resolvido,ia,0,2026-04-20,./fotos/buraco_1_3.jpg
+R0019,AVS-2026-00019,buraco,3,Caucaia do Alto,-23.69039,-47.01718,2026-01-10,40,resolvido,vizinhos,3,2026-01-22,./fotos/buraco_3_1.jpg
+R0020,AVS-2026-00020,descarte_irregular,2,Parque Miguel Mirizola,-23.58382,-46.92324,2026-01-17,50,resolvido,vizinhos,6,2026-02-23,./fotos/descarte_irregular_2_4.jpg
+R0021,AVS-2026-00021,esgoto,3,Jardim Sandra,-23.63646,-46.94936,2026-01-18,90,resolvido,vizinhos,3,2026-01-26,./fotos/esgoto_3_3.jpg
+R0022,AVS-2026-00022,desmatamento,2,Ressaca,-23.70001,-46.94294,2026-01-19,117,resolvido,ia,1,2026-02-20,./fotos/desmatamento_2_1.jpg
+R0023,AVS-2026-00023,descarte_irregular,2,Parque Miguel Mirizola,-23.58833,-46.91348,2026-01-23,79,resolvido,ia,2,2026-05-09,./fotos/descarte_irregular_2_3.jpg
+R0024,,buraco,2,Granja Viana,-23.60695,-46.85852,2026-01-24,79,rejeitado,,0,,./fotos/buraco_2_3.jpg
+R0025,AVS-2026-00024,descarte_irregular,1,Parque Rincão,-23.57433,-46.89088,2026-01-28,44,resolvido,vizinhos,4,2026-03-13,./fotos/descarte_irregular_1_5.jpg
+R0026,AVS-2026-00025,buraco,1,Granja Viana,-23.58327,-46.85822,2026-01-29,48,resolvido,ia,0,2026-02-20,./fotos/buraco_1_1.jpg
+R0027,AVS-2026-00026,esgoto,1,Caucaia do Alto,-23.69659,-47.0305,2026-01-29,48,resolvido,ia,0,2026-03-03,./fotos/esgoto_1_1.jpg
+R0028,AVS-2026-00027,esgoto,2,Jardim Sandra,-23.63735,-46.93724,2026-01-30,48,resolvido,ia,2,2026-02-10,./fotos/esgoto_2_3.jpg
+R0029,AVS-2026-00028,desmatamento,3,Caucaia do Alto,-23.73886,-46.97456,2026-02-03,107,resolvido,ia,0,2026-02-23,./fotos/desmatamento_3_2.jpg
+R0030,AVS-2026-00029,esgoto,2,Jardim Sandra,-23.62655,-46.94103,2026-02-05,103,resolvido,vizinhos,6,2026-02-26,./fotos/esgoto_2_5.jpg
+R0031,AVS-2026-00030,buraco,1,Caucaia do Alto,-23.69107,-47.0255,2026-02-06,103,resolvido,vizinhos,6,2026-06-21,./fotos/buraco_1_1.jpg
+R0032,AVS-2026-00031,esgoto,2,Parque Rincão,-23.57457,-46.90015,2026-02-09,40,em_atendimento,ia,1,,./fotos/esgoto_2_2.jpg
+R0033,AVS-2026-00032,buraco,2,Caucaia do Alto,-23.68711,-46.99823,2026-02-10,59,resolvido,ia,0,2026-03-15,./fotos/buraco_2_3.jpg
+R0034,AVS-2026-00033,buraco,2,Caucaia do Alto,-23.68796,-47.01453,2026-02-10,59,resolvido,vizinhos,5,2026-04-04,./fotos/buraco_2_1.jpg
+R0035,AVS-2026-00034,esgoto,1,Jardim Sandra,-23.62952,-46.94134,2026-02-10,59,confirmado,vizinhos,5,,./fotos/esgoto_1_1.jpg
+R0036,AVS-2026-00035,buraco,2,Caucaia do Alto,-23.68975,-47.03039,2026-02-11,51,resolvido,vizinhos,3,2026-02-21,./fotos/buraco_2_3.jpg
+R0037,AVS-2026-00036,buraco,2,Caucaia do Alto,-23.68366,-47.01585,2026-02-12,56,resolvido,ia,2,2026-03-11,./fotos/buraco_2_1.jpg
+R0038,AVS-2026-00037,descarte_irregular,2,Portão,-23.61855,-46.88986,2026-02-12,56,resolvido,vizinhos,4,2026-03-02,./fotos/descarte_irregular_2_2.jpg
+R0039,AVS-2026-00038,descarte_irregular,1,Centro,-23.59547,-46.92592,2026-02-15,43,resolvido,ia,2,2026-04-11,./fotos/descarte_irregular_1_4.jpg
+R0040,AVS-2026-00039,descarte_irregular,2,Parque Miguel Mirizola,-23.5779,-46.91266,2026-02-24,12,resolvido,vizinhos,3,2026-03-06,./fotos/descarte_irregular_2_4.jpg
+R0041,AVS-2026-00040,buraco,1,Caucaia do Alto,-23.68485,-47.01362,2026-02-26,44,confirmado,ia,1,,./fotos/buraco_1_1.jpg
+R0042,AVS-2026-00041,buraco,2,Caucaia do Alto,-23.6978,-47.02729,2026-02-28,50,confirmado,vizinhos,4,,./fotos/buraco_2_3.jpg
+R0043,AVS-2026-00042,buraco,1,Caucaia do Alto,-23.69112,-47.02869,2026-03-03,57,resolvido,vizinhos,6,2026-03-21,./fotos/buraco_1_3.jpg
+R0044,AVS-2026-00043,descarte_irregular,2,Ressaca,-23.6797,-46.91884,2026-03-03,57,resolvido,vizinhos,4,2026-04-05,./fotos/descarte_irregular_2_4.jpg
+R0045,AVS-2026-00044,desmatamento,3,Ressaca,-23.69783,-46.93598,2026-03-05,33,resolvido,ia,0,2026-03-26,./fotos/desmatamento_3_3.jpg
+R0046,,buraco,1,Portão,-23.62408,-46.89725,2026-03-07,22,rejeitado,,0,,./fotos/buraco_1_1.jpg
+R0047,AVS-2026-00045,desmatamento,2,Ressaca,-23.68712,-46.93568,2026-03-07,22,resolvido,vizinhos,3,2026-04-18,./fotos/desmatamento_2_2.jpg
+R0048,AVS-2026-00046,descarte_irregular,2,Parque Miguel Mirizola,-23.58887,-46.91626,2026-03-08,18,confirmado,ia,0,,./fotos/descarte_irregular_2_4.jpg
+R0049,,buraco,3,Caucaia do Alto,-23.6987,-47.02026,2026-03-10,20,rejeitado,,0,,./fotos/buraco_3_1.jpg
+R0050,AVS-2026-00047,buraco,1,Parque Miguel Mirizola,-23.56591,-46.91397,2026-03-11,20,resolvido,vizinhos,6,2026-04-01,./fotos/buraco_1_5.jpg
+R0051,AVS-2026-00048,buraco,2,Jardim da Glória,-23.62028,-46.82759,2026-03-17,24,resolvido,ia,0,2026-05-01,./fotos/buraco_2_3.jpg
+R0052,AVS-2026-00049,esgoto,3,Parque Miguel Mirizola,-23.58531,-46.91274,2026-03-19,32,em_atendimento,vizinhos,4,,./fotos/esgoto_3_1.jpg
+R0053,AVS-2026-00050,buraco,3,Centro,-23.60316,-46.92568,2026-03-23,41,resolvido,ia,0,2026-04-05,./fotos/buraco_3_2.jpg
+R0054,AVS-2026-00051,buraco,2,Portão,-23.60444,-46.8991,2026-03-28,95,resolvido,vizinhos,6,2026-04-30,./fotos/buraco_2_3.jpg
+R0055,AVS-2026-00052,descarte_irregular,1,Parque Miguel Mirizola,-23.57768,-46.9207,2026-03-28,95,resolvido,ia,2,2026-04-19,./fotos/descarte_irregular_1_5.jpg
+R0056,AVS-2026-00053,esgoto,1,Jardim Sandra,-23.63134,-46.94123,2026-03-30,104,resolvido,ia,0,2026-05-16,./fotos/esgoto_1_2.jpg
+R0057,AVS-2026-00054,esgoto,1,Jardim da Glória,-23.61273,-46.81848,2026-03-31,104,resolvido,ia,2,2026-05-13,./fotos/esgoto_1_1.jpg
+R0058,AVS-2026-00055,esgoto,1,Ressaca,-23.67492,-46.89573,2026-04-01,123,resolvido,ia,0,2026-05-05,./fotos/esgoto_1_2.jpg
+R0059,AVS-2026-00056,buraco,1,Caucaia do Alto,-23.67824,-47.02405,2026-04-03,70,resolvido,vizinhos,6,2026-06-09,./fotos/buraco_1_4.jpg
+R0060,AVS-2026-00057,descarte_irregular,1,Parque Rincão,-23.59118,-46.88733,2026-04-07,34,resolvido,ia,2,2026-05-14,./fotos/descarte_irregular_1_5.jpg
+R0061,AVS-2026-00058,buraco,2,Parque Rincão,-23.57359,-46.88022,2026-04-11,21,resolvido,ia,2,2026-05-10,./fotos/buraco_2_1.jpg
+R0062,AVS-2026-00059,esgoto,3,Atalaia,-23.59219,-46.94326,2026-04-11,21,resolvido,ia,0,2026-04-28,./fotos/esgoto_3_2.jpg
+R0063,AVS-2026-00060,buraco,2,Portão,-23.60818,-46.89069,2026-04-16,3,resolvido,ia,2,2026-04-28,./fotos/buraco_2_3.jpg
+R0064,AVS-2026-00061,buraco,1,Centro,-23.59078,-46.93797,2026-04-19,9,resolvido,ia,2,2026-08-16,./fotos/buraco_1_4.jpg
+R0065,AVS-2026-00062,descarte_irregular,3,Parque Miguel Mirizola,-23.58549,-46.91062,2026-04-24,9,resolvido,ia,2,2026-05-09,./fotos/descarte_irregular_3_2.jpg
+R0066,AVS-2026-00063,desmatamento,2,Caucaia do Alto,-23.70526,-46.9833,2026-04-25,8,resolvido,vizinhos,4,2026-05-10,./fotos/desmatamento_2_3.jpg
+R0067,AVS-2026-00064,descarte_irregular,2,Parque Miguel Mirizola,-23.56767,-46.9099,2026-04-26,8,resolvido,vizinhos,3,2026-05-14,./fotos/descarte_irregular_2_3.jpg
+R0068,AVS-2026-00065,descarte_irregular,3,Jardim Japão,-23.65406,-47.079,2026-05-05,0,resolvido,ia,1,2026-05-17,./fotos/descarte_irregular_3_2.jpg
+R0069,AVS-2026-00066,descarte_irregular,1,Portão,-23.62521,-46.90239,2026-05-05,0,resolvido,ia,2,2026-06-12,./fotos/descarte_irregular_1_4.jpg
+R0070,,descarte_irregular,3,Parque Miguel Mirizola,-23.58197,-46.92442,2026-05-06,0,rejeitado,,0,,./fotos/descarte_irregular_3_1.jpg
+R0071,AVS-2026-00067,buraco,2,Caucaia do Alto,-23.68729,-47.02072,2026-05-09,45,resolvido,ia,0,2026-05-24,./fotos/buraco_2_2.jpg
+R0072,AVS-2026-00068,buraco,1,Caucaia do Alto,-23.69409,-47.01272,2026-05-11,47,resolvido,vizinhos,6,2026-06-26,./fotos/buraco_1_2.jpg
+R0073,AVS-2026-00069,buraco,3,Atalaia,-23.60219,-46.96099,2026-05-13,47,resolvido,ia,2,2026-06-02,./fotos/buraco_3_1.jpg
+R0074,AVS-2026-00070,desmatamento,3,Ressaca,-23.76945,-46.94665,2026-05-14,47,resolvido,ia,0,2026-05-19,./fotos/desmatamento_3_2.jpg
+R0075,AVS-2026-00071,esgoto,3,Caucaia do Alto,-23.67691,-47.00954,2026-05-24,3,resolvido,ia,2,2026-06-03,./fotos/esgoto_3_3.jpg
+R0076,AVS-2026-00072,buraco,2,Parque Rincão,-23.58918,-46.87921,2026-05-27,7,resolvido,ia,1,2026-06-11,./fotos/buraco_2_1.jpg
+R0077,AVS-2026-00073,esgoto,1,Centro,-23.59255,-46.91899,2026-05-27,7,resolvido,ia,1,2026-07-22,./fotos/esgoto_1_1.jpg
+R0078,AVS-2026-00074,desmatamento,2,Ressaca,-23.6995,-46.9407,2026-06-01,14,resolvido,vizinhos,6,2026-06-15,./fotos/desmatamento_2_3.jpg
+R0079,AVS-2026-00075,desmatamento,2,Ressaca,-23.68783,-46.935,2026-06-06,10,resolvido,ia,0,2026-06-18,./fotos/desmatamento_2_1.jpg
+R0080,AVS-2026-00076,desmatamento,3,Ressaca,-23.70124,-46.92932,2026-06-15,3,confirmado,vizinhos,6,,./fotos/desmatamento_3_2.jpg
+R0081,AVS-2026-00077,buraco,1,Centro,-23.59145,-46.93231,2026-06-17,26,resolvido,vizinhos,6,2026-09-19,./fotos/buraco_1_1.jpg
+R0082,AVS-2026-00078,buraco,1,Centro,-23.60299,-46.92896,2026-06-19,55,resolvido,vizinhos,4,2026-08-11,./fotos/buraco_1_2.jpg
+R0083,AVS-2026-00079,buraco,1,Caucaia do Alto,-23.6867,-47.01532,2026-06-20,53,confirmado,vizinhos,6,,./fotos/buraco_1_3.jpg
+R0084,AVS-2026-00080,descarte_irregular,2,Parque Miguel Mirizola,-23.57578,-46.91982,2026-06-23,43,resolvido,ia,0,2026-07-06,./fotos/descarte_irregular_2_4.jpg
+R0085,AVS-2026-00081,esgoto,1,Parque Rincão,-23.59514,-46.88723,2026-06-23,43,resolvido,ia,1,2026-07-19,./fotos/esgoto_1_1.jpg
+R0086,,esgoto,1,Água Espraiada,-23.68804,-47.04201,2026-06-24,30,rejeitado,,0,,./fotos/esgoto_1_2.jpg
+R0087,AVS-2026-00082,descarte_irregular,1,Parque Miguel Mirizola,-23.57956,-46.91099,2026-06-26,0,resolvido,ia,2,2026-09-24,./fotos/descarte_irregular_1_2.jpg
+R0088,AVS-2026-00083,desmatamento,3,Ressaca,-23.69151,-46.94603,2026-06-26,0,confirmado,ia,0,,./fotos/desmatamento_3_1.jpg
+R0089,AVS-2026-00084,descarte_irregular,3,Parque Miguel Mirizola,-23.5837,-46.91395,2026-06-29,0,resolvido,vizinhos,6,2026-07-20,./fotos/descarte_irregular_3_2.jpg
+R0090,AVS-2026-00085,buraco,2,Caucaia do Alto,-23.69259,-47.01362,2026-07-01,0,resolvido,vizinhos,5,2026-07-28,./fotos/buraco_2_3.jpg
+R0091,AVS-2026-00086,desmatamento,2,Ressaca,-23.6892,-46.94072,2026-07-06,0,resolvido,ia,0,2026-08-29,./fotos/desmatamento_2_1.jpg
+R0092,AVS-2026-00087,desmatamento,2,Caucaia do Alto,-23.70775,-46.99054,2026-07-07,1,confirmado,vizinhos,3,,./fotos/desmatamento_2_2.jpg
+R0093,AVS-2026-00088,descarte_irregular,1,Parque Miguel Mirizola,-23.58684,-46.91259,2026-07-09,1,resolvido,ia,1,2026-09-12,./fotos/descarte_irregular_1_3.jpg
+R0094,,descarte_irregular,2,Jardim Japão,-23.65007,-47.06377,2026-07-11,1,rejeitado,,0,,./fotos/descarte_irregular_2_2.jpg
+R0095,AVS-2026-00089,buraco,3,Caucaia do Alto,-23.68052,-47.02181,2026-07-13,1,resolvido,ia,1,2026-08-04,./fotos/buraco_3_2.jpg
+R0096,AVS-2026-00090,buraco,1,Parque Rincão,-23.59017,-46.89759,2026-07-15,12,resolvido,ia,0,2026-11-20,./fotos/buraco_1_1.jpg
+R0097,AVS-2026-00091,descarte_irregular,1,Centro,-23.59389,-46.93091,2026-07-18,19,confirmado,ia,2,,./fotos/descarte_irregular_1_2.jpg
+R0098,AVS-2026-00092,desmatamento,1,Ressaca,-23.67266,-46.92443,2026-07-23,27,em_atendimento,ia,1,,./fotos/desmatamento_2_2.jpg
+R0099,AVS-2026-00093,desmatamento,1,Ressaca,-23.69583,-46.94083,2026-07-23,27,resolvido,vizinhos,3,2026-08-07,./fotos/desmatamento_2_3.jpg
+R0100,AVS-2026-00094,esgoto,2,Jardim Sandra,-23.63414,-46.93667,2026-07-26,20,resolvido,vizinhos,6,2026-08-21,./fotos/esgoto_2_5.jpg
+R0101,AVS-2026-00095,desmatamento,3,Ressaca,-23.69123,-46.94236,2026-07-27,20,resolvido,vizinhos,3,2026-08-15,./fotos/desmatamento_3_2.jpg
+R0102,AVS-2026-00096,esgoto,3,Jardim Sandra,-23.64103,-46.94697,2026-07-29,0,resolvido,vizinhos,6,2026-08-23,./fotos/esgoto_3_3.jpg
+R0103,AVS-2026-00097,descarte_irregular,3,Parque Miguel Mirizola,-23.58618,-46.92167,2026-08-02,0,confirmado,ia,2,,./fotos/descarte_irregular_3_1.jpg
+R0104,AVS-2026-00098,esgoto,1,Jardim Sandra,-23.63263,-46.94794,2026-08-06,30,em_atendimento,ia,1,,./fotos/esgoto_1_2.jpg
+R0105,AVS-2026-00099,desmatamento,2,Ressaca,-23.68901,-46.94574,2026-08-06,30,resolvido,vizinhos,3,2026-09-12,./fotos/desmatamento_2_3.jpg
+R0106,AVS-2026-00100,esgoto,3,Jardim Sandra,-23.6312,-46.93616,2026-08-09,30,resolvido,ia,0,2026-08-26,./fotos/esgoto_3_1.jpg
+R0107,AVS-2026-00101,buraco,1,Portão,-23.59852,-46.91331,2026-08-12,30,resolvido,ia,2,2026-10-20,./fotos/buraco_1_2.jpg
+R0108,AVS-2026-00102,descarte_irregular,1,Água Espraiada,-23.68395,-47.03216,2026-08-13,0,confirmado,ia,2,,./fotos/descarte_irregular_1_3.jpg
+R0109,AVS-2026-00103,buraco,1,Atalaia,-23.60964,-46.95496,2026-08-16,0,confirmado,ia,0,,./fotos/buraco_1_4.jpg
+R0110,AVS-2026-00104,descarte_irregular,1,Parque Miguel Mirizola,-23.58395,-46.91105,2026-08-17,0,resolvido,ia,1,2026-11-12,./fotos/descarte_irregular_1_5.jpg
+R0111,AVS-2026-00105,descarte_irregular,1,Parque Miguel Mirizola,-23.58709,-46.91437,2026-08-18,0,confirmado,vizinhos,3,,./fotos/descarte_irregular_1_1.jpg
+R0112,AVS-2026-00106,desmatamento,1,Ressaca,-23.68411,-46.93621,2026-08-18,0,em_atendimento,ia,2,,./fotos/desmatamento_3_1.jpg
+R0113,AVS-2026-00107,desmatamento,2,Ressaca,-23.73057,-46.94194,2026-08-21,0,resolvido,ia,2,2026-09-27,./fotos/desmatamento_2_2.jpg
+R0114,AVS-2026-00108,desmatamento,1,Ressaca,-23.68966,-46.92982,2026-08-22,0,resolvido,vizinhos,5,2026-09-22,./fotos/desmatamento_3_3.jpg
+R0115,AVS-2026-00109,buraco,1,Jardim Sandra,-23.63016,-46.91921,2026-08-24,0,resolvido,ia,1,2026-09-13,./fotos/buraco_1_5.jpg
+R0116,AVS-2026-00110,desmatamento,3,Caucaia do Alto,-23.71363,-46.98068,2026-09-02,0,resolvido,vizinhos,5,2026-09-20,./fotos/desmatamento_3_2.jpg
+R0117,AVS-2026-00111,buraco,1,Centro,-23.62807,-46.91753,2026-09-04,5,em_atendimento,vizinhos,6,,./fotos/buraco_1_2.jpg
+R0118,AVS-2026-00112,buraco,2,Caucaia do Alto,-23.68422,-47.02333,2026-09-05,5,em_atendimento,vizinhos,5,,./fotos/buraco_2_1.jpg
+R0119,AVS-2026-00113,descarte_irregular,1,Caucaia do Alto,-23.70793,-47.0178,2026-09-09,8,resolvido,vizinhos,6,2026-10-20,./fotos/descarte_irregular_1_4.jpg
+R0120,AVS-2026-00114,esgoto,1,Jardim Sandra,-23.63049,-46.94227,2026-09-15,7,resolvido,ia,0,2026-10-12,./fotos/esgoto_1_2.jpg
+R0121,AVS-2026-00115,desmatamento,3,Ressaca,-23.6761,-46.91622,2026-09-15,7,resolvido,vizinhos,5,2026-09-26,./fotos/desmatamento_3_1.jpg
+R0122,AVS-2026-00116,descarte_irregular,2,Parque Miguel Mirizola,-23.58207,-46.91105,2026-09-16,4,em_atendimento,ia,0,,./fotos/descarte_irregular_2_2.jpg
+R0123,AVS-2026-00117,desmatamento,3,Ressaca,-23.69514,-46.93317,2026-09-16,4,resolvido,ia,1,2026-09-28,./fotos/desmatamento_3_3.jpg
+R0124,AVS-2026-00118,descarte_irregular,2,Parque Miguel Mirizola,-23.58041,-46.92295,2026-09-21,8,confirmado,vizinhos,6,,./fotos/descarte_irregular_2_4.jpg
+R0125,AVS-2026-00119,desmatamento,3,Caucaia do Alto,-23.74856,-46.97785,2026-09-22,8,resolvido,ia,0,2026-10-20,./fotos/desmatamento_3_2.jpg
+R0126,AVS-2026-00120,buraco,2,Centro,-23.60828,-46.92556,2026-09-26,28,em_atendimento,ia,2,,./fotos/buraco_2_3.jpg
+R0127,AVS-2026-00121,esgoto,2,Jardim Sandra,-23.63787,-46.94757,2026-09-28,21,resolvido,ia,0,2026-10-08,./fotos/esgoto_2_2.jpg
+R0128,AVS-2026-00122,buraco,1,Caucaia do Alto,-23.68187,-46.99517,2026-10-02,51,resolvido,vizinhos,3,2026-11-23,./fotos/buraco_1_3.jpg
+R0129,AVS-2026-00123,buraco,1,Caucaia do Alto,-23.68358,-47.0242,2026-10-04,50,em_atendimento,ia,0,,./fotos/buraco_1_4.jpg
+R0130,AVS-2026-00124,descarte_irregular,1,Parque Miguel Mirizola,-23.57592,-46.92259,2026-10-04,50,resolvido,vizinhos,5,2026-10-24,./fotos/descarte_irregular_1_5.jpg
+R0131,AVS-2026-00125,desmatamento,3,Ressaca,-23.68925,-46.92868,2026-10-10,0,confirmado,vizinhos,3,,./fotos/desmatamento_3_2.jpg
+R0132,AVS-2026-00126,desmatamento,2,Ressaca,-23.73564,-46.94429,2026-10-17,17,confirmado,ia,1,,./fotos/desmatamento_2_3.jpg
+R0133,AVS-2026-00127,buraco,1,Caucaia do Alto,-23.69405,-47.03026,2026-10-18,17,em_atendimento,ia,2,,./fotos/buraco_1_3.jpg
+R0134,AVS-2026-00128,descarte_irregular,2,Centro,-23.61945,-46.9098,2026-10-18,17,confirmado,vizinhos,6,,./fotos/descarte_irregular_2_2.jpg
+R0135,AVS-2026-00129,esgoto,3,Jardim Sandra,-23.63394,-46.93774,2026-10-19,48,resolvido,vizinhos,4,2026-10-31,./fotos/esgoto_3_3.jpg
+R0136,AVS-2026-00130,esgoto,2,Ressaca,-23.68898,-46.92273,2026-10-22,31,resolvido,vizinhos,3,2026-11-23,./fotos/esgoto_2_1.jpg
+R0137,AVS-2026-00131,descarte_irregular,2,Parque Miguel Mirizola,-23.57931,-46.92107,2026-10-23,52,confirmado,ia,1,,./fotos/descarte_irregular_2_1.jpg
+R0138,AVS-2026-00132,descarte_irregular,1,Granja Viana,-23.61344,-46.87347,2026-10-27,57,resolvido,vizinhos,5,2026-11-17,./fotos/descarte_irregular_1_3.jpg
+R0139,,buraco,1,Granja Viana,-23.59528,-46.84987,2026-10-31,8,rejeitado,,0,,./fotos/buraco_1_4.jpg
+R0140,AVS-2026-00133,esgoto,2,Jardim Sandra,-23.63073,-46.95149,2026-11-02,8,resolvido,ia,1,2026-11-17,./fotos/esgoto_2_5.jpg
+R0141,AVS-2026-00134,buraco,1,Caucaia do Alto,-23.69174,-47.02165,2026-11-03,13,em_atendimento,vizinhos,4,,./fotos/buraco_1_1.jpg
+R0142,AVS-2026-00135,buraco,2,Caucaia do Alto,-23.68894,-47.01167,2026-11-06,34,confirmado,vizinhos,6,,./fotos/buraco_2_1.jpg
+R0143,AVS-2026-00136,esgoto,1,Jardim Sandra,-23.63543,-46.95401,2026-11-07,62,confirmado,ia,2,,./fotos/esgoto_1_1.jpg
+R0144,AVS-2026-00137,esgoto,2,Jardim Sandra,-23.63807,-46.95005,2026-11-09,65,confirmado,ia,0,,./fotos/esgoto_2_4.jpg
+R0145,AVS-2026-00138,buraco,1,Granja Viana,-23.58259,-46.85533,2026-11-10,67,em_atendimento,ia,0,,./fotos/buraco_1_5.jpg
+R0146,AVS-2026-00139,buraco,1,Caucaia do Alto,-23.67813,-47.02196,2026-11-10,67,confirmado,ia,1,,./fotos/buraco_1_1.jpg
+R0147,,descarte_irregular,1,Parque Miguel Mirizola,-23.57521,-46.91669,2026-11-10,67,rejeitado,,0,,./fotos/descarte_irregular_1_2.jpg
+R0148,AVS-2026-00140,desmatamento,2,Jardim Sandra,-23.63274,-46.97642,2026-11-10,67,em_atendimento,ia,0,,./fotos/desmatamento_2_1.jpg
+R0149,AVS-2026-00141,buraco,3,Caucaia do Alto,-23.68799,-47.00918,2026-11-14,33,confirmado,ia,1,,./fotos/buraco_3_2.jpg
+R0150,,descarte_irregular,1,Parque Miguel Mirizola,-23.58273,-46.91378,2026-11-21,2,aguardando,,0,,./fotos/descarte_irregular_1_5.jpg
+R0151,AVS-2026-00142,descarte_irregular,1,Parque Miguel Mirizola,-23.57906,-46.90881,2026-11-28,38,confirmado,ia,1,,./fotos/descarte_irregular_1_1.jpg

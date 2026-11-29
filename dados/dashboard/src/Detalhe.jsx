@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { CATEGORIAS, NIVEIS, STATUS } from './analise.js';
 import { dataBR } from './formato.js';
 
+// Autor e licença das fotos de exemplo do Wikimedia Commons (as demais não têm crédito registrado).
+import CREDITOS from '../public/fotos/creditos.json';
+
 const CAT = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c]));
 
 /** Foto do relato: a cópia local da API; se não houver, o link do Drive. Sem foto, nada. */
@@ -27,6 +30,11 @@ export default function Detalhe({ r, aoFechar }) {
   return (
     <dialog ref={caixa} className="detalhe" onClose={aoFechar} onClick={(e) => e.target === caixa.current && aoFechar()} aria-labelledby="detalhe-titulo">
       <Foto r={r} className="detalhe__foto" imediata />
+      {CREDITOS[r.fotoLocal] && (
+        <p className="detalhe__credito">
+          Foto de exemplo: <a href={CREDITOS[r.fotoLocal].pagina} target="_blank" rel="noopener noreferrer">{CREDITOS[r.fotoLocal].autor}</a>, {CREDITOS[r.fotoLocal].licenca}, via Wikimedia Commons
+        </p>
+      )}
       <div className="detalhe__corpo">
         <h2 id="detalhe-titulo"><i className="ponto" style={{ background: cat.cor }} />{cat.rotulo}</h2>
         <p className="detalhe__linha">

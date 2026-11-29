@@ -42,13 +42,18 @@ const VOLUME = {
 };
 
 // Foco de cada categoria: um bairro concentra boa parte dos relatos, num raio pequeno em volta de um ponto.
-// Desmatamento não tem foco de bairro: ele já se concentra nas áreas de mata.
+// Desmatamento: um foco numa área de mata própria (perto da Ressaca); o resto continua nas outras matas.
+const FOCO_MATA = { lat: -23.695, lon: -46.9371, raioKm: 1.2, fracao: 0.45 };
 const FOCOS = {
   buraco: { bairro: 'Caucaia do Alto', fracao: 0.55, raioKm: 1.3 },
   descarte_irregular: { bairro: 'Parque Miguel Mirizola', fracao: 0.55, raioKm: 0.9 },
   esgoto: { bairro: 'Jardim Sandra', fracao: 0.5, raioKm: 1 },
 };
 const acasoFoco = criarSorteio(SEMENTE + 3);
+
+// Chance de um relato validado já estar resolvido (menor = mais casos em aberto no painel).
+const FECHA_ANTIGO = 0.85;
+const FECHA_RECENTE = 0.5;
 
 // Fotos de exemplo (da internet, as mesmas de ia/fotos_teste) copiadas para dados/dashboard/public/fotos.
 // Cada relato fictício recebe uma foto da sua categoria e nível, para a ficha do painel não ficar vazia.
@@ -187,6 +192,12 @@ function pontoNoFoco(bairro, raioKm) {
 // Desmatamento vai quase todo para a mata; as outras categorias ficam nos bairros.
 function posicao(categoria, bairro) {
   const urbana = pontoNoBairro(bairro);
+  if (categoria === 'desmatamento' && acasoFoco() < FOCO_MATA.fracao) {
+    for (let tentativa = 0; tentativa < 1000; tentativa++) {
+      const { lat, lon } = noCirculo(FOCO_MATA, FOCO_MATA.raioKm, acasoFoco);
+      if (dentro(lat, lon, LIMITE)) return { bairro: maisProximo(lat, lon, BAIRROS), lat, lon };
+    }
+  }
   return categoria === 'desmatamento' && acasoMata() < FRACAO_NA_MATA ? pontoNaMata() : urbana;
 }
 
@@ -204,7 +215,7 @@ function situacao(data, idade, nivel) {
   };
   // Urgentes são resolvidos mais rápido; parte nunca é resolvida no período.
   const prazo = Math.max(2, Math.round({ 1: 48, 2: 32, 3: 17 }[nivel] * (0.3 - Math.log(1 - acaso()) * 0.75)));
-  if (prazo <= idade && acaso() < (idade > 120 ? 0.97 : 0.84)) {
+  if (prazo <= idade && acaso() < (idade > 120 ? FECHA_ANTIGO : FECHA_RECENTE)) {
     return { ...validado, status: 'resolvido', resolvido_em: iso(ms(data) + prazo * DIA) };
   }
   return { ...validado, status: idade > 4 && acaso() < 0.4 ? 'em_atendimento' : 'confirmado' };

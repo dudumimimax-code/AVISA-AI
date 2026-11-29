@@ -1,0 +1,62 @@
+{
+ "./fotos/buraco_1_4.jpg": {
+  "autor": "PilinsaurioRex",
+  "licenca": "CC0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Bache_peque%C3%B1o_CDMX.jpg"
+ },
+ "./fotos/buraco_1_5.jpg": {
+  "autor": "El bananin alocado",
+  "licenca": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Bache_destruido.jpg"
+ },
+ "./fotos/buraco_2_3.jpg": {
+  "autor": "Nalilanii",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Bache_grande_1.jpg"
+ },
+ "./fotos/buraco_3_3.jpg": {
+  "autor": "Agência CNT de Notícias",
+  "licenca": "CC BY 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cear%C3%A1_(6276101325).jpg"
+ },
+ "./fotos/descarte_irregular_1_5.jpg": {
+  "autor": "Carla Antonini",
+  "licenca": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Waste_Albufera.jpg"
+ },
+ "./fotos/descarte_irregular_2_3.jpg": {
+  "autor": "Alexander Murvanidze",
+  "licenca": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Garbage_-_panoramio_(2).jpg"
+ },
+ "./fotos/descarte_irregular_2_4.jpg": {
+  "autor": "Itala Moreno Marcani",
+  "licenca": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Terreno_Abandonado.jpg"
+ },
+ "./fotos/esgoto_2_4.jpg": {
+  "autor": "Valter Campanato/Agência Brasil",
+  "licenca": "CC BY 3.0 BR",
+  "pagina": "https://commons.wikimedia.org/wiki/File:EsgotoCeuAbertoValterCampanatoAgenciaBrasil.jpg"
+ },
+ "./fotos/esgoto_2_5.jpg": {
+  "autor": "SuSanA Secretariat (Yaniv Malz)",
+  "licenca": "CC BY 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Open_sewer_(2731597018).jpg"
+ },
+ "./fotos/esgoto_3_3.jpg": {
+  "autor": "Jhordan19",
+  "licenca": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Desag%C3%BCes_en_putrefacci%C3%B3n.jpg"
+ },
+ "./fotos/desmatamento_2_3.jpg": {
+  "autor": "Themium",
+  "licenca": "CC0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Desmatamento_da_Mata_Atl%C3%A2ntica,_Caraguatatuba.jpg"
+ },
+ "./fotos/desmatamento_3_3.jpg": {
+  "autor": "Alini Galli",
+  "licenca": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Inc%C3%AAndio_ou_%C3%A1rea_queimada-PE_da_Mata_Atl%C3%A2ntica-Alini_Galli(001).jpg"
+ }
+}
