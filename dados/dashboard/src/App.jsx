@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import base from '../../base_simulada.json';
 import modelo from '../../modelo_risco.json';
-import { avaliarAbertos } from './preditivo.js';
+import { CUSTOS_REFERENCIA, avaliarAbertos, economia, economiaTotal } from './preditivo.js';
 import {
   CATEGORIAS, FILTROS_INICIAIS, NIVEIS, PERIODOS, SITUACOES,
-  fila, filtrar, filtrarRecorte, indicadores, insights, porBairro, porCategoriaNivel, porMes, prever, resolvidos, tendencia,
+  fila, filtrar, filtrarRecorte, fluxoMensal, funil, indicadores, insights, porBairro, porCategoriaNivel, porMes, prever,
+  resolvidos, tendencia,
 } from './analise.js';
 import { buscarReais, planilhaLigada } from './reais.js';
 import Detalhe from './Detalhe.jsx';
@@ -66,7 +67,8 @@ export default function App() {
   const [pagina, setPagina] = useState(paginaDoEndereco);
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS);
   const [foco, setFoco] = useState(null);
-  const [ordem, setOrdem] = useState('risco'); // 'risco' (previsão de agravamento) | 'gravidade' (nível e antiguidade)
+  const [ordem, setOrdem] = useState('risco'); // 'risco' (previsão) | 'economia' (custo evitado) | 'gravidade' (nível e antiguidade)
+  const [custos, setCustos] = useState(CUSTOS_REFERENCIA); // premissas de custo, editáveis em Prioridades
   const mudar = (campo) => (valor) => { setFiltros((f) => ({ ...f, [campo]: valor })); setFoco(null); };
   const [reais, setReais] = useState([]);
   const [estadoReais, setEstadoReais] = useState(planilhaLigada() ? 'carregando' : 'desligada');
@@ -122,9 +124,18 @@ export default function App() {
     [todos],
   );
   const chance = (r) => riscos.get(r.id)?.f180 ?? 0;
-  const pendentes = ordem === 'risco'
-    ? fila(recorte, HOJE).sort((a, b) => chance(b) - chance(a) || b.nivel - a.nivel)
-    : fila(recorte, HOJE);
+  const valor = (r) => economia(r.categoria, chance(r), custos);
+  const ORDENAR = {
+    risco: (a, b) => chance(b) - chance(a) || b.nivel - a.nivel,
+    economia: (a, b) => valor(b) - valor(a) || chance(b) - chance(a),
+  };
+  const emAberto = fila(recorte, HOJE);
+  const pendentes = ORDENAR[ordem] ? [...emAberto].sort(ORDENAR[ordem]) : emAberto;
+  // A série de entradas × saídas usa os filtros, menos o período (como a evolução mensal).
+  const fluxo = useMemo(
+    () => fluxoMensal(filtrarRecorte(todos, { ...filtros, periodo: '100000' }, HOJE), base.chuva_mensal, HOJE),
+    [todos, filtros],
+  );
   const previsao = useMemo(() => prever(base), []);
   const frases = useMemo(() => insights(base), []);
   const verNoMapa = (r) => { setFoco(r); irPara('mapa'); };
@@ -195,6 +206,10 @@ export default function App() {
               kpi={indicadores(recorte)}
               tendencia={tendencia(todos, filtros, HOJE)}
               serie={serie}
+              fluxo={fluxo}
+              funil={funil(recorte)}
+              economia={{ total: economiaTotal(emAberto, riscos, custos), quantidade: emAberto.length }}
+              aoIrPrioridades={() => irPara('prioridades')}
               grupos={porCategoriaNivel(recorte)}
               bairros={bairros}
               bairroSelecionado={filtros.bairro}
@@ -224,6 +239,8 @@ export default function App() {
               aoMudarOrdem={setOrdem}
               aoAbrir={abrir}
               aoVerNoMapa={verNoMapa}
+              custos={custos}
+              aoMudarCustos={setCustos}
             />
           )}
           {pagina === 'recusados' && <Recusados relatos={todos.filter((r) => r.status === 'rejeitado')} aoEscolher={abrir} />}

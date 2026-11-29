@@ -84,6 +84,12 @@ O painel tem duas previsões, que respondem perguntas diferentes:
 | `treinar_modelo.mjs` → `modelo_risco.json` | pesos, risco base, bootstrap e validação, lidos pelo painel | `npm run treinar` |
 | `dashboard/src/preditivo.js` | aplica o modelo aos relatos em aberto e monta a explicação | — |
 
+### Economia estimada (custo de esperar)
+
+Para cada relato em aberto: economia = chance de agravar em 6 meses × (custo de atender depois de agravar − custo de atender agora). A soma aparece no topo da página Prioridades e no "Resumo do dia" da Visão geral, e a fila pode ser ordenada por ela.
+
+Os custos por categoria (`CUSTOS_REFERENCIA` em `dashboard/src/preditivo.js`) são **valores de referência ilustrativos, não preços da Prefeitura**. Dá para editá-los na tela (Prioridades → "Premissas de custo") e simular outros cenários. Antes de citar um valor no pitch, trocar pelos custos reais de contratos ou da tabela da secretaria.
+
 ### Explicação por IA
 
 O modelo estatístico calcula as chances; um LLM gratuito (Gemini ou Groq) só **explica** o fenômeno, a evolução por prazo, a prioridade e a ação recomendada. O botão "Explicar com IA" na ficha chama `POST /api/explicar`, servido pelo Vite do painel (`dashboard/servidor/explicar.mjs`), então a chave nunca vai para o navegador.
