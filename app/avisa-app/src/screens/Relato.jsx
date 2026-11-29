@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Screen from '../components/Screen';
 import PhotoCapture, { Miniatura } from '../components/PhotoCapture';
 import CategoryPicker from '../components/CategoryPicker';
+import AvisosRelato from '../components/AvisosRelato';
 import { IconCheck } from '../components/Icons';
 import { CATEGORIAS, CONFIG, GUIA_CATEGORIA } from '../config';
 import { useApp } from '../state/AppContext';
@@ -19,7 +20,7 @@ const PASSOS = ['Qual é o problema?', 'Fotografe o problema', 'Confira e envie'
 
 // Um assunto por tela: (1) tipo  (2) fotos  (3) revisão e envio.
 export default function Relato() {
-  const { usuario, atualizarPontos } = useApp();
+  const { usuario, pontos, atualizarPontos } = useApp();
   const nav = useNavigate();
   const [passo, setPasso] = useState(0);
   const [fotos, setFotos] = useState([]);
@@ -147,6 +148,14 @@ export default function Relato() {
         </details>
       )}
       {passo === 1 && <PhotoCapture fotos={fotos} onChange={setFotos} />}
+      {passo === 1 && (
+        <AvisosRelato
+          local={onde}
+          gps={gps}
+          faltamPontos={Math.max(pontos.meta - pontos.total, 0)}
+          confirmacoes={CONFIG.CONFIRMACOES_NECESSARIAS}
+        />
+      )}
 
       {ultimo && (
         <>
