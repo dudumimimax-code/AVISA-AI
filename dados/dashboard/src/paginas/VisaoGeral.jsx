@@ -31,9 +31,12 @@ function Variacao({ v, estado, contexto }) {
 
 const inteiro = (n) => Math.round(n).toLocaleString('pt-BR');
 
-/** Card do topo. A faixa lateral e o texto da tendência usam a mesma cor: verde melhorou, vermelho piorou. */
+/**
+ * Card do topo. A faixa lateral e o texto da tendência usam a mesma cor: verde melhorou, vermelho piorou.
+ * Com `alerta` (urgentes nível III em aberto), o card inteiro fica vermelho, qualquer que seja a tendência.
+ */
 function Indicador({ rotulo, valor, detalhe, alerta, v, bom, contexto }) {
-  const estado = sentido(v, bom);
+  const estado = alerta ? 'ruim' : sentido(v, bom);
   return (
     <div className={`indicador${estado ? ` indicador--${estado}` : ''}${alerta ? ' indicador--alerta' : ''}`}>
       <span>{rotulo}</span>
