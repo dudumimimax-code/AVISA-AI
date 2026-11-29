@@ -165,5 +165,10 @@ export function pedidoExplicacao(r, a) {
     chances: a.horizontes.map((h) => ({ horizonte: h.rotulo, chance: pct(h.chance), faixa: `${pct(h.faixa[0])}–${pct(h.faixa[1])}` })),
     classe_risco: NOME_CLASSE[a.classe],
     fatores: a.fatores.map((f) => `${f.texto} (${f.vezes})`),
+    // O LLM detalha esta ação; não troca por outra nem inventa prazo ou obra.
+    acao_base: ACAO[r.categoria][a.classe],
+    quem_atende: r.categoria === 'esgoto'
+      ? 'a concessionária de saneamento (a prefeitura abre o chamado e acompanha)'
+      : r.categoria === 'desmatamento' ? 'a fiscalização ambiental, com a Defesa Civil' : 'a secretaria de obras e zeladoria',
   };
 }

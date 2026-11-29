@@ -100,9 +100,11 @@ Os custos por categoria (`CUSTOS_REFERENCIA` em `dashboard/src/preditivo.js`) s�
 
 O modelo estatístico calcula as chances; um LLM gratuito (Gemini ou Groq) só **explica** o fenômeno, a evolução por prazo, a prioridade e a ação recomendada. O botão "Explicar com IA" na ficha chama `POST /api/explicar`, servido pelo Vite do painel (`dashboard/servidor/explicar.mjs`), então a chave nunca vai para o navegador.
 
-- Configurar em `dados/dashboard/.env`: `LLM_PROVEDOR` (`gemini` ou `groq`), `LLM_CHAVE` e, se quiser, `LLM_MODELO`. Reiniciar o painel.
+- Configurar em `dados/dashboard/.env`: `LLM_PROVEDOR` (`groq`, padrão e mais estável, ou `gemini`), `LLM_CHAVE` e, se quiser, `LLM_MODELO` (Groq: `openai/gpt-oss-120b` por padrão). Reiniciar o painel.
 - Sem chave, com erro ou no limite gratuito, a ficha mantém o texto automático (regras em `preditivo.js`) e diz o motivo.
-- Guarda-corpo: se o LLM escrever uma porcentagem que não veio do modelo, a resposta é descartada.
+- O pedido leva a classe de risco, os fatores, as características do local, a **ação-base** do sistema e **quem atende** (prefeitura ou concessionária). O LLM explica o fenômeno e detalha a ação; a prioridade tem de começar pela classe calculada.
+- Guarda-corpo: se o texto trouxer **qualquer número** que não está no pedido (porcentagem, prazo, custo, quantidade), a resposta é descartada; o servidor tenta mais uma vez e, se falhar de novo, a ficha usa o texto automático.
+- Testado em 29/11/2026 com Groq (`openai/gpt-oss-120b`): cerca de 1 s por explicação, nas 4 categorias.
 - Limite de 20 pedidos por minuto e cache por relato, para proteger a cota gratuita (o túnel deixa o painel público).
 
 ### Limites e próximos passos

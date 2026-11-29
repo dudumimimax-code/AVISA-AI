@@ -16,11 +16,24 @@ export const INSTRUCOES = [
   'com a chance de o problema agravar em 30 dias, 6 meses e 2 anos, a faixa de incerteza e os fatores que mais pesaram.',
   'Tarefa: explicar o FENÔMENO físico por trás do agravamento e o que tende a acontecer em cada prazo, justificar a prioridade',
   'e recomendar uma ação concreta da prefeitura.',
-  'Regras: (1) não invente nem altere números; use só as porcentagens e valores recebidos; (2) não cite fontes, leis ou dados',
-  'que não estão no pedido; (3) português do Brasil, frases curtas e claras, sem jargão estatístico;',
-  '(4) responda SOMENTE um objeto JSON com as chaves fenomeno, curto, medio, longo, prioridade, acao,',
-  'cada uma com 1 ou 2 frases.',
+  'Regras:',
+  '(1) NÚMEROS: use só números que estão no pedido, escritos igual (ex.: "51%", sem espaço antes do %).',
+  'Não invente prazos, quantidades, custos ou distâncias. Na dúvida, escreva sem número.',
+  '(2) FATOS: não descreva o local além do que o pedido diz (não chame a via de corredor importante, não cite trânsito,',
+  'escola ou moradores se não estiverem no pedido). Não cite fontes, leis ou dados externos.',
+  '(3) PRIORIDADE: comece exatamente com "Risco <classe_risco> em 6 meses" (a classe do pedido) e justifique com os fatores recebidos.',
+  '(4) AÇÃO: detalhe a acao_base do pedido, dizendo quem atende (quem_atende). Não troque por obra maior nem acrescente prazo.',
+  '(5) Português do Brasil, frases curtas e claras, sem jargão estatístico.',
+  '(6) Responda SOMENTE um objeto JSON com as chaves fenomeno, curto, medio, longo, prioridade, acao, cada uma com 1 ou 2 frases.',
 ].join(' ');
+
+/** Números de um texto, normalizados: "7.200" e "7200" viram 7200; "1,5" vira 1.5. */
+function numeros(texto) {
+  return (texto.match(/\d+(?:[.,]\d+)*/g) || []).map((n) => {
+    const semMilhar = /^\d{1,3}(\.\d{3})+$/.test(n) ? n.replace(/\./g, '') : n;
+    return Number(semMilhar.replace(',', '.'));
+  });
+}
 
 /** Monta a requisição HTTP para o provedor. Separado para dar para testar sem rede. */
 export function montarRequisicao({ provedor, modelo, chave }, pedido) {
@@ -77,11 +90,13 @@ export function lerResposta(provedor, corpo, pedido) {
     if (typeof dados[campo] !== 'string' || !dados[campo].trim()) throw new Error(`campo ausente: ${campo}`);
     saida[campo] = dados[campo].trim().slice(0, 600);
   }
-  // Guarda-corpo: toda porcentagem do texto precisa ter vindo do modelo estatístico.
-  const permitidas = new Set(JSON.stringify(pedido).match(/\d+%/g) || []);
-  const usadas = Object.values(saida).join(' ').match(/\d+\s?%/g) || [];
-  const estranha = usadas.map((p) => p.replace(/\s/, '')).find((p) => !permitidas.has(p));
-  if (estranha) throw new Error(`o LLM citou ${estranha}, que não veio do modelo`);
+  // Guarda-corpo: todo número do texto precisa ter vindo do pedido (chances, faixas, chuva, distâncias...).
+  // Assim o LLM não inventa porcentagem, prazo, custo nem quantidade.
+  const permitidos = new Set(numeros(JSON.stringify(pedido)));
+  const estranho = numeros(Object.values(saida).join(' ')).find((n) => !permitidos.has(n));
+  if (estranho !== undefined) throw new Error(`o LLM citou o número ${String(estranho).replace('.', ',')}, que não veio do pedido`);
+  // Padrão brasileiro: "51%", sem espaço.
+  for (const campo of CAMPOS) saida[campo] = saida[campo].replace(/(\d)\s+%/g, '$1%');
   return saida;
 }
 
@@ -90,21 +105,38 @@ export function pedidoValido(p) {
   return p && typeof p === 'object'
     && ['buraco', 'descarte_irregular', 'esgoto', 'desmatamento'].includes(p.categoria)
     && Array.isArray(p.chances) && p.chances.length === 3
-    && JSON.stringify(p).length < 3000;
+    && JSON.stringify(p).length < 4000;
 }
 
-/** Chama o LLM. `buscar` é o fetch (trocado nos testes). */
-export async function pedirExplicacao(pedido, config, buscar = fetch, tempoMs = 9000) {
-  if (!config.chave) throw new Error('sem chave de LLM no .env do painel');
+/** Uma chamada ao LLM. `buscar` é o fetch (trocado nos testes). */
+async function chamar(pedido, config, buscar, tempoMs) {
   const { url, init, modelo } = montarRequisicao(config, pedido);
   const controle = new AbortController();
   const relogio = setTimeout(() => controle.abort(), tempoMs);
   try {
     const resp = await buscar(url, { ...init, signal: controle.signal });
-    if (!resp.ok) throw new Error(`LLM respondeu ${resp.status}${resp.status === 429 ? ' (limite gratuito)' : ''}`);
+    if (!resp.ok) {
+      const erro = new Error(`LLM respondeu ${resp.status}${resp.status === 429 ? ' (limite gratuito)' : ''}`);
+      erro.http = true;
+      throw erro;
+    }
     return { ...lerResposta(config.provedor, await resp.json(), pedido), origem: 'llm', modelo };
   } finally {
     clearTimeout(relogio);
+  }
+}
+
+/**
+ * Chama o LLM. Se a resposta vier fora das regras (número inventado, campo faltando), tenta mais uma vez;
+ * erro de rede, de HTTP ou de tempo não repete, para não gastar a cota nem segurar a tela.
+ */
+export async function pedirExplicacao(pedido, config, buscar = fetch, tempoMs = 9000) {
+  if (!config.chave) throw new Error('sem chave de LLM no .env do painel');
+  try {
+    return await chamar(pedido, config, buscar, tempoMs);
+  } catch (erro) {
+    if (erro.http || erro.name === 'AbortError' || erro.name === 'TypeError') throw erro;
+    return chamar(pedido, config, buscar, tempoMs);
   }
 }
 
@@ -128,7 +160,7 @@ export default function explicarPlugin(env) {
         if (!/\/api\/explicar(\?|$)/.test(req.url || '')) return next();
         if (req.method !== 'POST') return responder(res, 405, { erro: 'use POST' });
         let corpo = '';
-        req.on('data', (d) => { corpo += d; if (corpo.length > 4000) req.destroy(); });
+        req.on('data', (d) => { corpo += d; if (corpo.length > 6000) req.destroy(); });
         req.on('end', async () => {
           let pedido;
           try { pedido = JSON.parse(corpo); } catch { return responder(res, 400, { erro: 'JSON inválido' }); }

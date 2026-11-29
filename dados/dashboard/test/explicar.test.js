@@ -42,7 +42,9 @@ test('lê a resposta dos dois provedores', () => {
 
 test('descarta resposta com porcentagem inventada ou campo faltando', () => {
   const inventada = JSON.stringify({ ...resposta, longo: 'Em 2 anos, 95% de chance.' });
-  assert.throws(() => lerResposta('groq', { choices: [{ message: { content: inventada } }] }, pedido), /95%/);
+  assert.throws(() => lerResposta('groq', { choices: [{ message: { content: inventada } }] }, pedido), /95/);
+  const prazo = JSON.stringify({ ...resposta, acao: 'Concluir o reparo em 17 dias.' });
+  assert.throws(() => lerResposta('groq', { choices: [{ message: { content: prazo } }] }, pedido), /17/, 'prazo inventado');
   const faltando = JSON.stringify({ ...resposta, acao: '' });
   assert.throws(() => lerResposta('groq', { choices: [{ message: { content: faltando } }] }, pedido), /acao/);
 });
@@ -57,5 +59,29 @@ test('sem chave ou com erro do provedor, não chama ou avisa o motivo', async ()
 test('só aceita pedidos no formato do painel', () => {
   assert.ok(pedidoValido(pedido));
   assert.ok(!pedidoValido({ categoria: 'outra', chances: [] }));
-  assert.ok(!pedidoValido({ ...pedido, lixo: 'x'.repeat(4000) }));
+  assert.ok(!pedidoValido({ ...pedido, lixo: 'x'.repeat(5000) }));
+});
+
+test('aceita números do pedido em outro formato e tira o espaço antes do %', () => {
+  const comEspaco = JSON.stringify({ ...resposta, medio: 'Em 6 meses, 48 % (42 %–54 %).' });
+  const lido = lerResposta('groq', { choices: [{ message: { content: comEspaco } }] }, { ...pedido, densidade: 7200 });
+  assert.equal(lido.medio, 'Em 6 meses, 48% (42%–54%).');
+  const milhar = JSON.stringify({ ...resposta, fenomeno: 'Bairro com 7.200 hab/km².' });
+  assert.ok(lerResposta('groq', { choices: [{ message: { content: milhar } }] }, { ...pedido, densidade: 7200 }));
+});
+
+test('resposta fora das regras: tenta de novo uma vez; erro HTTP não repete', async () => {
+  let chamadas = 0;
+  const ruimDepoisBoa = async () => {
+    chamadas += 1;
+    const conteudo = chamadas === 1 ? JSON.stringify({ ...resposta, acao: 'Em 17 dias.' }) : JSON.stringify(resposta);
+    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: conteudo } }] }) };
+  };
+  const ok = await pedirExplicacao(pedido, { provedor: 'groq', chave: 'x' }, ruimDepoisBoa);
+  assert.equal(ok.origem, 'llm');
+  assert.equal(chamadas, 2);
+
+  let http = 0;
+  await assert.rejects(pedirExplicacao(pedido, { provedor: 'groq', chave: 'x' }, async () => { http += 1; return { ok: false, status: 429, json: async () => ({}) }; }));
+  assert.equal(http, 1, 'limite gratuito não gasta outra chamada');
 });
