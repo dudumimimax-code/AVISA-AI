@@ -66,16 +66,16 @@ export const API_CATEGORIA_IDS = {
 // Aparece antes das fotos, para a pessoa saber o que fotografar.
 export const GUIA_CATEGORIA = {
   buraco: {
-    vale: ['Buraco, cratera ou afundamento na rua, calçada ou estrada', 'Que atrapalhe a passagem: obriga carro ou pedestre a desviar'],
-    naoVale: ['Rachadura pequena ou desgaste do asfalto', 'Buraco dentro de casa ou terreno particular'],
+    vale: ['Buraco, cratera ou afundamento no meio da rua, na calçada ou na estrada', 'Onde carros ou pessoas passam, atrapalhando o caminho'],
+    naoVale: ['Rachadura, remendo ou desgaste do asfalto', 'Buraco em quintal, terreno, gramado ou obra sinalizada'],
   },
   descarte: {
     vale: ['Lixo, entulho, móveis ou restos de obra jogados em calçada, rua, terreno ou beira de rio', 'Lixo queimado também conta aqui'],
     naoVale: ['Lixo ensacado esperando a coleta, no dia certo', 'Uma embalagem solta no chão'],
   },
   esgoto: {
-    vale: ['Esgoto a céu aberto, bueiro transbordando', 'Água escura ou com espuma escorrendo pela calçada, rua ou córrego'],
-    naoVale: ['Poça de água de chuva limpa', 'Problema dentro da sua casa'],
+    vale: ['Esgoto a céu aberto, cano de esgoto estourado ou bueiro transbordando', 'Água escura, com espuma ou dejetos: mostre de onde ela sai'],
+    naoVale: ['Poça de chuva, vazamento de água limpa ou córrego limpo', 'Problema dentro da sua casa'],
   },
   desmatamento: {
     vale: ['Árvores cortadas, mata derrubada', 'Queimada em mato, árvores ou pasto'],
