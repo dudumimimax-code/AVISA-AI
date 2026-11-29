@@ -17,14 +17,14 @@ function OndeSurgem({ previsao }) {
         <div>
           <h2>Onde os problemas vão surgir · {nomeMes(previsao.mes)}</h2>
           <p className="sub">
-            Com {previsao.chuva} mm de chuva previstos (fictício), cerca de <strong>{Math.round(previsao.total)} relatos</strong> na cidade.
-            Não segue os filtros. No mapa, use o modo "Onde vão surgir".
+            Cerca de <strong>{Math.round(previsao.total)} relatos</strong> na cidade, com {previsao.chuva} mm de chuva previstos (fictício).
+            Não segue os filtros.
           </p>
         </div>
       </div>
       <ul className="previsao-categorias">
         {previsao.categorias.map((c) => (
-          <li key={c.id}><i className="ponto" style={{ background: c.cor }} />{c.rotulo}: <b>{decimal(c.total)}</b> <small>({c.motivo})</small></li>
+          <li key={c.id} title={c.motivo}><i className="ponto" style={{ background: c.cor }} />{c.rotulo}: <b>{decimal(c.total)}</b></li>
         ))}
       </ul>
       <div className="rolagem">
@@ -48,11 +48,14 @@ function OndeSurgem({ previsao }) {
           </tbody>
         </table>
       </div>
-      <p className="nota">
-        Método: buraco e esgoto seguem uma reta entre chuva do mês e relatos (R² {previsao.categorias.filter((c) => c.r2 != null).map((c) => `${c.rotulo.toLowerCase()} ${c.r2.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`).join(', ')});
+      <details className="metodo">
+        <summary>Ver método</summary>
+        <p className="nota">
+        Buraco e esgoto seguem uma reta entre chuva do mês e relatos (R² {previsao.categorias.filter((c) => c.r2 != null).map((c) => `${c.rotulo.toLowerCase()} ${c.r2.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`).join(', ')});
         desmatamento segue a época do ano; descarte, a média dos últimos 3 meses. O total é repartido pela fatia de cada bairro no histórico.
         Os alertas somam o problema ao clima do mês. É uma estimativa simples, não um modelo validado.
-      </p>
+        </p>
+      </details>
     </section>
   );
 }

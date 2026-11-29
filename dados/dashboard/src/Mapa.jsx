@@ -17,9 +17,9 @@ const GRUPOS = [
 const COR_RISCO = { alto: '#d03b3b', medio: '#e0a100', baixo: '#7d8a96' };
 const LEGENDA = {
   calor: 'Cor: categoria. Mais forte: mais relatos e mais graves.',
-  pontos: 'Cor: categoria. Tamanho: gravidade. Toque num ponto para ver o relato.',
-  previsao: 'Cor: problema principal do bairro. Tamanho: relatos esperados. Contorno escuro: risco alto. Passe o mouse ou toque para ver o alerta.',
-  agravamento: 'Relatos em aberto. Cor e calor: chance de piorar em 6 meses (vermelho = alto). Linha azul tracejada: córregos (traçado ilustrativo). Toque num ponto para ver a previsão.',
+  pontos: 'Cor: categoria. Tamanho: gravidade. Toque para ver o relato.',
+  previsao: 'Cor: problema principal. Tamanho: relatos esperados. Contorno escuro: risco alto.',
+  agravamento: 'Relatos em aberto pela chance de piorar em 6 meses. Tracejado azul: córregos (ilustrativo).',
 };
 // Limite oficial de Cotia (IBGE), convertido para a ordem [lat, lon] do Leaflet.
 const COTIA = anelDoLimite(JSON.parse(limiteTexto)).map(([lon, lat]) => [lat, lon]);
@@ -52,7 +52,7 @@ const LADO = {
 };
 
 export default function Mapa({ relatos, bairros, foco, aoEscolher, previsao, riscos, grande = false }) {
-  const [modo, setModo] = useState('pontos'); // pontos por padrão: os focos de cada categoria aparecem mais limpos
+  const [modo, setModo] = useState('calor'); // calor por padrão: é a primeira coisa que o gestor vê ao abrir o painel
   const caixa = useRef(null);
   const mapa = useRef(null);
   const camada = useRef(null);

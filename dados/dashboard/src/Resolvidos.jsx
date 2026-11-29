@@ -34,16 +34,16 @@ export default function Resolvidos({ dados }) {
       <div className="cartao__topo">
         <div>
           <h2>Problemas resolvidos</h2>
-          <p className="sub">Relatos do período filtrado que já foram solucionados. Não segue o filtro de situação.</p>
+          <p className="sub">Relatos do período já solucionados. Ignora o filtro de situação.</p>
         </div>
       </div>
 
       {total === 0 ? <p className="vazio">Nenhum relato resolvido com estes filtros.</p> : (
         <>
           <dl className="numeros">
-            <div><dt>Resolvidos</dt><dd>{total}</dd><small>{pct(total, dados.validados)} dos {dados.validados} validados</small></div>
-            <div><dt>Consertados nos últimos 30 dias</dt><dd>{dados.ultimos30}</dd><small>Entre os relatos do recorte</small></div>
-            <div><dt>Prazo mediano</dt><dd>{dias(dados.medianaDias)}</dd><small>Do relato à solução</small></div>
+            <div><dt>Resolvidos</dt><dd>{total}</dd><small>{pct(total, dados.validados)} dos validados</small></div>
+            <div><dt>Nos últimos 30 dias</dt><dd>{dados.ultimos30}</dd><small>consertados</small></div>
+            <div><dt>Prazo mediano</dt><dd>{dias(dados.medianaDias)}</dd><small>do relato à solução</small></div>
           </dl>
 
           <div className="resumos">

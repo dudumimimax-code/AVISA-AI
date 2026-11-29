@@ -13,8 +13,7 @@ export default function Recusados({ relatos, aoEscolher }) {
         <div>
           <h2>Recusados pela IA · {lista.length}</h2>
           <p className="sub">
-            Relatos que a IA não aceitou (foto falsa, fora do tema, repetida ou fora de Cotia). Só para a equipe do piloto
-            conferir se a IA acertou. {reais} {reais === 1 ? 'é real' : 'são reais'}; os demais são exemplos fictícios.
+            Para a equipe do piloto conferir se a IA acertou. {reais} {reais === 1 ? 'é real' : 'são reais'}; os demais são exemplos fictícios.
           </p>
         </div>
       </div>

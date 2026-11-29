@@ -23,16 +23,17 @@ const HOJE = planilhaLigada() && HOJE_REAL > base.gerado_para ? HOJE_REAL : base
 const FICTICIOS = base.relatos.map((r) => ({ ...r, fotoLocal: r.foto_exemplo || null }));
 const ORIGENS = [['reais', 'Reais'], ['todos', 'Reais + fictícios'], ['ficticios', 'Fictícios']];
 
-// Páginas do painel. Cada uma tem endereço próprio (#/visao, #/mapa...), para abrir direto no pitch.
+// Páginas do painel. Cada uma tem endereço próprio (#/mapa, #/visao...), para abrir direto no pitch.
+// A primeira é a página inicial (sem endereço): o mapa de calor.
 const PAGINAS = [
-  { id: 'visao', nome: 'Visão geral', pergunta: 'O que aconteceu' },
   { id: 'mapa', nome: 'Mapa', pergunta: 'Onde está e onde vai estar' },
+  { id: 'visao', nome: 'Visão geral', pergunta: 'O que aconteceu' },
   { id: 'prioridades', nome: 'Prioridades', pergunta: 'O que fazer primeiro' },
   { id: 'recusados', nome: 'Recusados pela IA', pergunta: 'Controle da IA no piloto' },
 ];
 const paginaDoEndereco = () => {
   const id = window.location.hash.replace(/^#\/?/, '');
-  return PAGINAS.some((p) => p.id === id) ? id : 'visao';
+  return PAGINAS.some((p) => p.id === id) ? id : PAGINAS[0].id;
 };
 
 function Filtro({ rotulo, valor, aoMudar, opcoes, todos }) {
@@ -196,7 +197,7 @@ export default function App() {
             )}
             <Escolhas rotulo="Categorias" marcados={filtros.categorias} aoMudar={mudar('categorias')} opcoes={CATEGORIAS.map((c) => [c.id, c.rotulo, c.cor])} />
             <Escolhas rotulo="Gravidade" marcados={filtros.niveis} aoMudar={mudar('niveis')} opcoes={Object.entries(NIVEIS).map(([id, nome]) => [Number(id), nome])} />
-            <p className="nota">Nada marcado mostra todas as opções. Os filtros valem para todas as páginas.</p>
+            <p className="nota">Nada marcado = todos. Vale para todas as páginas.</p>
             <button type="button" className="botao" onClick={() => { setFiltros(FILTROS_INICIAIS); setFoco(null); }}>Limpar filtros</button>
           </aside>
         )}
