@@ -11,6 +11,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { COVARIAVEIS, chuva30Mensal, contarReincidencia, vetor } from './modelo/covariaveis.mjs';
+import { caracteristicas } from './modelo/territorio.mjs';
+import { maisProximo } from './limite/geometria.mjs';
 
 const SEMENTE = 4242;
 const INICIO = '2022-12-01';
@@ -19,14 +21,16 @@ const TOTAL = 3000;
 
 // Efeitos "verdadeiros" escondidos na simulação, na ordem de COVARIAVEIS.
 // O treino não os conhece: se o Cox estiver certo, ele deve redescobri-los (ver o teste cox.test.js).
-const BETA_VERDADEIRO = [0.45, 0.9, 0.35, 0.4];
+// Gravidade II, III, clima, reincidência, via de tráfego intenso, perto de córrego, bairro adensado.
+const BETA_VERDADEIRO = [0.45, 0.9, 0.35, 0.4, 0.5, 0.45, 0.3];
 
 // Tempo até agravar: Weibull por categoria (escala em dias; forma > 1 = o risco cresce com o tempo).
+// Escalas maiores que antes porque as características do local também somam risco.
 const WEIBULL = {
-  buraco: { escala: 950, forma: 1.15 },
-  descarte_irregular: { escala: 1200, forma: 1.1 },
-  esgoto: { escala: 1350, forma: 1.2 },
-  desmatamento: { escala: 1600, forma: 1.1 },
+  buraco: { escala: 1380, forma: 1.15 },
+  descarte_irregular: { escala: 1740, forma: 1.1 },
+  esgoto: { escala: 1960, forma: 1.2 },
+  desmatamento: { escala: 2320, forma: 1.1 },
 };
 // Quanto a prefeitura demora para consertar (média em dias, por nível); parte nunca é consertada.
 const CONSERTO_MEDIA = { 1: 160, 2: 110, 3: 60 };
@@ -115,6 +119,8 @@ relatos.forEach((r, i) => { r.id = `H${String(i + 1).padStart(4, '0')}`; });
 
 // Reincidência só olha para trás no tempo (nada do futuro entra).
 for (const r of relatos) r.reincidencia = contarReincidencia(r, relatos);
+// Características do local (tipo de via, córrego, densidade), as mesmas que o painel calcula para cada ponto.
+for (const r of relatos) Object.assign(r, caracteristicas({ ...r, bairro: maisProximo(r.lat, r.lon, BAIRROS) }, BAIRROS));
 
 const casos = relatos.map((r) => {
   const eta = vetor(r).reduce((s, v, k) => s + v * BETA_VERDADEIRO[k], 0);
@@ -132,6 +138,9 @@ const casos = relatos.map((r) => {
     lon: r.lon,
     chuva_30d: r.chuva_30d,
     reincidencia: r.reincidencia,
+    tipo_via: r.tipo_via,
+    perto_corrego: r.perto_corrego,
+    bairro_adensado: r.bairro_adensado,
     tempo_dias: Math.max(1, Math.ceil(fim)),
     agravou: fim === agravaEm ? 1 : 0,
     fim: fim === agravaEm ? 'agravou' : fim === consertaEm ? 'consertado' : 'em_observacao',

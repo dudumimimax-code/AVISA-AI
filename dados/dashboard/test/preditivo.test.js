@@ -11,7 +11,7 @@ const base = ler('base_simulada.json');
 const modelo = ler('modelo_risco.json');
 const hoje = base.gerado_para;
 const abertos = fila(base.relatos, hoje);
-const riscos = avaliarAbertos(abertos, base.relatos, modelo, hoje, base.chuva_mensal, base.previsao_chuva.chuva_mm);
+const riscos = avaliarAbertos(abertos, base.relatos, modelo, hoje, base.chuva_mensal, base.previsao_chuva.chuva_mm, base.bairros);
 
 test('todo relato em aberto recebe previsão nos 3 horizontes', () => {
   assert.equal(riscos.size, abertos.length);
@@ -32,7 +32,7 @@ test('as classes de risco não ficam todas iguais', () => {
 
 test('relato real sem chuva nem histórico não quebra', () => {
   const real = { id: 'X1', categoria: 'esgoto', nivel: 2, data: '2026-12-20', lat: -23.6, lon: -46.9, chuva_mm_7d: null, real: true };
-  const [a] = avaliarAbertos([real], [real, ...base.relatos], modelo, '2026-12-22', base.chuva_mensal, 212).values();
+  const [a] = avaliarAbertos([real], [real, ...base.relatos], modelo, '2026-12-22', base.chuva_mensal, 212, base.bairros).values();
   assert.equal(a.entrada.chuva_30d, 212);
   assert.ok(a.f180 > 0 && a.f180 < 1);
 });

@@ -120,7 +120,7 @@ export default function App() {
   );
   // Previsão de agravamento de todos os relatos em aberto (não depende dos filtros, só da origem).
   const riscos = useMemo(
-    () => avaliarAbertos(fila(todos, HOJE), todos, modelo, HOJE, base.chuva_mensal, base.previsao_chuva.chuva_mm),
+    () => avaliarAbertos(fila(todos, HOJE), todos, modelo, HOJE, base.chuva_mensal, base.previsao_chuva.chuva_mm, base.bairros),
     [todos],
   );
   const chance = (r) => riscos.get(r.id)?.f180 ?? 0;

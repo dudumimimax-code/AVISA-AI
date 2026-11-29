@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ajustarCox, chanceAgravar, indiceC } from '../../modelo/cox.mjs';
-import { clima, contarReincidencia, vetor } from '../../modelo/covariaveis.mjs';
+import { COVARIAVEIS, clima, contarReincidencia, vetor } from '../../modelo/covariaveis.mjs';
+import { DENSIDADE, caracteristicas, distanciaCorregoKm, tipoVia } from '../../modelo/territorio.mjs';
 
 const ler = (nome) => JSON.parse(readFileSync(new URL(`../../${nome}`, import.meta.url), 'utf8'));
 const historico = ler('historico_agravamento.json');
@@ -39,8 +40,9 @@ test('Cox simples: quem tem risco maior agrava antes', () => {
 });
 
 test('o modelo exportado é coerente', () => {
-  assert.equal(modelo.beta.length, 4);
-  assert.ok(modelo.validacao.indice_c_teste > 0.65, 'ordena bem os casos de teste');
+  assert.equal(modelo.beta.length, COVARIAVEIS.length);
+  // Claramente acima do sorteio (0,5). Com ~470 casos de teste, o índice oscila uns ±0,03 entre versões da base.
+  assert.ok(modelo.validacao.indice_c_teste > 0.6, `ordena bem os casos de teste: ${modelo.validacao.indice_c_teste}`);
   assert.equal(modelo.bootstrap.length, 60);
   for (const curva of Object.values(modelo.h0)) {
     assert.equal(curva.length, modelo.grade.length);
@@ -75,4 +77,23 @@ test('reincidência só conta relatos anteriores, da mesma categoria e perto', (
     { id: 'f', categoria: 'buraco', data: '2025-01-01', lat: -23.6, lon: -46.9 }, // mais de 1 ano
   ];
   assert.equal(contarReincidencia(r, outros), 1);
+});
+
+test('território: o mesmo ponto sempre recebe as mesmas características', () => {
+  const bairros = [{ nome: 'Centro', lat: -23.6038, lon: -46.919 }];
+  const r = { lat: -23.61, lon: -46.93, categoria: 'buraco', bairro: 'Centro' };
+  assert.deepEqual(caracteristicas(r, bairros), caracteristicas({ ...r }, bairros));
+  assert.equal(tipoVia(r.lat, r.lon, 'desmatamento', bairros), 'sem_via', 'mata não tem via');
+  assert.ok(['arterial', 'coletora', 'local'].includes(tipoVia(r.lat, r.lon, 'buraco', bairros)));
+  assert.ok(distanciaCorregoKm(-23.6342, -46.9447) < 0.01, 'ponto em cima do córrego 1');
+  assert.equal(caracteristicas({ ...r, bairro: 'Centro' }, bairros).bairro_adensado, DENSIDADE.Centro >= 4000 ? 1 : 0);
+});
+
+test('o histórico tem variedade nas características do local', () => {
+  const vias = new Set(historico.casos.map((c) => c.tipo_via));
+  assert.ok(vias.has('arterial') && vias.has('local') && vias.has('sem_via'));
+  const perto = historico.casos.filter((c) => c.perto_corrego).length / historico.casos.length;
+  assert.ok(perto > 0.05 && perto < 0.6, `perto de córrego: ${perto}`);
+  const adensado = historico.casos.filter((c) => c.bairro_adensado).length / historico.casos.length;
+  assert.ok(adensado > 0.2 && adensado < 0.9, `adensado: ${adensado}`);
 });

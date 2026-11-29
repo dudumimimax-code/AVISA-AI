@@ -5,6 +5,7 @@ import { chanceAgravar } from '../../modelo/cox.mjs';
 import {
   AGRAVAMENTO, COVARIAVEIS, HORIZONTES, chuva30Mensal, contarReincidencia, vetor,
 } from '../../modelo/covariaveis.mjs';
+import { VIAS, caracteristicas } from '../../modelo/territorio.mjs';
 
 export { AGRAVAMENTO, HORIZONTES };
 
@@ -22,10 +23,13 @@ const percentil = (lista, p) => {
   return ordem[baixo] + (ordem[Math.ceil(i)] - ordem[baixo]) * (i - baixo);
 };
 
-/** Variáveis do relato no dia em que chegou: chuva do mês (ou a prevista) e reincidência no local. */
-export function prepararRelato(r, todos, chuvaMensal, chuvaReserva) {
+/**
+ * Variáveis do relato no dia em que chegou: chuva do mês (ou a prevista), reincidência no local e
+ * características do local (tipo de via, córrego, densidade do bairro), calculadas pela posição.
+ */
+export function prepararRelato(r, todos, chuvaMensal, chuvaReserva, bairros = []) {
   const chuva30 = r.chuva_30d ?? chuva30Mensal(r.data, chuvaMensal, chuvaReserva);
-  return { ...r, chuva_30d: chuva30, reincidencia: contarReincidencia(r, todos) };
+  return { ...r, chuva_30d: chuva30, reincidencia: contarReincidencia(r, todos), ...caracteristicas(r, bairros) };
 }
 
 const pct = (v) => `${Math.round(v * 100)}%`;
@@ -40,6 +44,9 @@ function fatores(p, x, beta) {
       ? `Tempo seco (${Math.round(p.chuva_30d)} mm no mês)`
       : `Chuva de ${Math.round(p.chuva_30d)} mm no mês`),
     reincidencia: () => `${p.reincidencia} relato${p.reincidencia > 1 ? 's' : ''} parecido${p.reincidencia > 1 ? 's' : ''} a até 400 m no último ano`,
+    via: () => VIAS[p.tipo_via].rotulo[0].toUpperCase() + VIAS[p.tipo_via].rotulo.slice(1),
+    corrego: () => `Córrego a ${p.corrego_m} m`,
+    adensado: () => `Bairro adensado (${p.densidade.toLocaleString('pt-BR')} hab/km²)`,
   };
   return COVARIAVEIS
     .map((c, k) => ({ id: c.id, efeito: Math.exp(beta[k] * x[k]) }))
@@ -72,12 +79,14 @@ export function avaliar(p, modelo, hoje) {
     classe: classe(f180),
     fatores: fatores(p, x, modelo.beta),
     entrada: { categoria: p.categoria, nivel: p.nivel, chuva_30d: p.chuva_30d, reincidencia: p.reincidencia },
+    // Características do local, para a ficha e para o LLM.
+    local: { tipo_via: p.tipo_via, corrego_m: p.corrego_m, densidade: p.densidade },
   };
 }
 
 /** Avalia todos os relatos em aberto. Devolve um Map id -> avaliação. */
-export function avaliarAbertos(abertos, todos, modelo, hoje, chuvaMensal, chuvaReserva) {
-  return new Map(abertos.map((r) => [r.id, avaliar(prepararRelato(r, todos, chuvaMensal, chuvaReserva), modelo, hoje)]));
+export function avaliarAbertos(abertos, todos, modelo, hoje, chuvaMensal, chuvaReserva, bairros = []) {
+  return new Map(abertos.map((r) => [r.id, avaliar(prepararRelato(r, todos, chuvaMensal, chuvaReserva, bairros), modelo, hoje)]));
 }
 
 /**
@@ -150,6 +159,9 @@ export function pedidoExplicacao(r, a) {
     dias_em_aberto: a.idade,
     chuva_mm_mes: Math.round(a.entrada.chuva_30d ?? 0),
     relatos_parecidos_perto: a.entrada.reincidencia,
+    tipo_de_via: VIAS[a.local.tipo_via].rotulo,
+    distancia_corrego_m: a.local.corrego_m,
+    densidade_bairro_hab_km2: a.local.densidade,
     chances: a.horizontes.map((h) => ({ horizonte: h.rotulo, chance: pct(h.chance), faixa: `${pct(h.faixa[0])}–${pct(h.faixa[1])}` })),
     classe_risco: NOME_CLASSE[a.classe],
     fatores: a.fatores.map((f) => `${f.texto} (${f.vezes})`),
