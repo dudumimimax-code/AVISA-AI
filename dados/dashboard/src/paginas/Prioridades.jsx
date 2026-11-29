@@ -1,5 +1,5 @@
 // Página 3 · Prioridades: o que fazer primeiro.
-// Custo de esperar → resumo de risco → matriz (a fila inteira num quadro) → fila → método.
+// Custo de esperar → resumo de risco → matriz (a fila inteira num quadro) → fila → método (recolhido).
 import { useState } from 'react';
 import { CATEGORIAS, NIVEIS } from '../analise.js';
 import { ComoFunciona, ResumoRisco, SeloRisco } from '../Agravamento.jsx';
@@ -11,7 +11,7 @@ const CAT = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c]));
 const MOSTRAR = 12;
 const ORDENS = [['risco', 'Risco de agravar'], ['economia', 'Economia'], ['gravidade', 'Gravidade']];
 const DESCRICAO = {
-  risco: 'pela chance de agravar em 6 meses (previsão)',
+  risco: 'pela chance de agravar em 6 meses',
   economia: 'pelo custo evitado ao atender agora',
   gravidade: 'dos mais graves e antigos para os demais',
 };
@@ -38,11 +38,15 @@ export default function Prioridades({ pendentes, riscos, modelo, ordem, aoMudarO
         <div className="cartao__topo">
           <div>
             <h2>Matriz de prioridade</h2>
-            <p className="sub">
-              Cada ponto é um relato em aberto. À direita, mais chance de piorar; acima, mais tempo esperando.
-              <b> {agirJa} para agir já</b> (risco ≥ {Math.round(MATRIZ.risco * 100)}% e {MATRIZ.dias}+ dias) e
-              <b> {antecipar} para antecipar</b> (risco alto, mas ainda recentes). Toque num ponto para ver o relato.
-            </p>
+            <p className="sub">Cada ponto é um relato em aberto: à direita, mais chance de piorar; acima, mais dias esperando.</p>
+          </div>
+          <div className="selos-quadrante">
+            <span className="selo-quadrante selo-quadrante--agir" title={`Risco de ${Math.round(MATRIZ.risco * 100)}% ou mais e ${MATRIZ.dias}+ dias em aberto`}>
+              Agir já <b>{agirJa}</b>
+            </span>
+            <span className="selo-quadrante selo-quadrante--antecipar" title={`Risco de ${Math.round(MATRIZ.risco * 100)}% ou mais, aberto há menos de ${MATRIZ.dias} dias`}>
+              Antecipar <b>{antecipar}</b>
+            </span>
           </div>
         </div>
         <MatrizPrioridade pontos={pontos} aoEscolher={aoAbrir} />
@@ -52,7 +56,7 @@ export default function Prioridades({ pendentes, riscos, modelo, ordem, aoMudarO
         <div className="cartao__topo">
           <div>
             <h2>Fila de atendimento</h2>
-            <p className="sub">Em aberto no recorte, {DESCRICAO[ordem]}. Toque em "Relato" para ver a previsão e a explicação.</p>
+            <p className="sub">Relatos em aberto, {DESCRICAO[ordem]}.</p>
           </div>
           <div className="botoes">
             <div className="alternar" role="group" aria-label="Ordem da fila">
