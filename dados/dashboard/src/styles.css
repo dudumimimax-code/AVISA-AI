@@ -214,7 +214,8 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 /* Visão geral */
 /* Cards do topo: 5 sempre na mesma fileira e cada linha de texto numa linha só (no celular, 2 por fileira). */
 .indicadores--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-.indicadores--5 .indicador { padding: 12px 14px; min-width: 0; }
+/* Mais respiro na vertical: com o título em 2 linhas, o card ficava apertado. */
+.indicadores--5 .indicador { padding: 16px 14px; gap: 4px; min-width: 0; }
 .indicadores--5 .indicador > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .indicadores--5 .indicador > span { font-size: 12.5px; }
 /* O título do card pode ocupar até 2 linhas (nomes completos, sem ambiguidade). Todos reservam a mesma altura,
@@ -238,7 +239,7 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 }
 @media (min-width: 961px) and (max-width: 1240px), (min-width: 721px) and (max-width: 880px) {
   .indicadores--5 { gap: 6px; }
-  .indicadores--5 .indicador { padding: 10px 8px 10px 10px; }
+  .indicadores--5 .indicador { padding: 14px 8px 14px 10px; }
   .indicadores--5 .indicador > span { font-size: 11px; }
   .indicadores--5 .indicador strong { font-size: 24px; }
   .indicadores--5 .indicador small { font-size: 11px; }
