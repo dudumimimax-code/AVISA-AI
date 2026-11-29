@@ -16,11 +16,12 @@ export function Foto({ r, className, imediata = false }) {
 /** Ficha simples de um relato: foto grande, o essencial e mais nada. */
 export default function Detalhe({ r, aoFechar }) {
   const caixa = useRef(null);
+  // Abre uma vez só. Trocar de relato com a ficha aberta só troca o conteúdo: antes, a troca fechava a janela,
+  // o evento 'close' chegava depois e tirava a ficha da tela (um toque no mapa dispara dois cliques).
   useEffect(() => {
     const dialogo = caixa.current;
-    dialogo.showModal();
-    return () => dialogo.close();
-  }, [r]);
+    if (!dialogo.open) dialogo.showModal();
+  }, []);
 
   const cat = CAT[r.categoria];
   return (
