@@ -28,8 +28,8 @@ O piloto está bom para o pitch. Falta:
 | Carlos Eduardo | IA, integração entre as frentes, piloto |
 | Maria | IA: fotos de teste, antifraude |
 | Felipe Vieira | App do cidadão (`app/avisa-app`) |
-| João Marcos | Base simulada e previsão de agravamento do painel (modelo de Cox + explicação por IA) |
-| Grubisich | Painel da secretaria (`dados/dashboard`) |
+| João Marcos | Painel da secretaria (`dados/dashboard`): base simulada, indicadores, mapa, insights e previsões (Cox + explicação por IA), como no grafo e no roadmap |
+| Grubisich | Portal de notícias (Fase 2); colaborou no painel |
 | Deyvis | Pitch e financiamento |
 | Lucas | Planilha Google, Docker da IA, workflow do Pages |
 
@@ -102,11 +102,11 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 
 ## Painel da secretaria (`dados/dashboard`)
 
-- Abas no topo: **Painel** | **Recusados pela IA** (o que a IA recusou e por quê, para o piloto).
+- Páginas (abas com endereço próprio): **Visão geral** `#/visao` (5 indicadores com tendência de 30 dias, evolução mensal relatos × chuva e categoria × gravidade em Chart.js, insights, bairros, resolvidos) | **Mapa** `#/mapa` (modos Ocorrências: Calor/Pontos e Previsão: Onde vão surgir/Agravamento, e a tabela de onde os problemas vão surgir) | **Prioridades** `#/prioridades` (resumo de risco, fila por risco de agravar, método do modelo) | **Recusados pela IA**. Filtros na lateral valem para todas.
 - Origem: **Reais | Reais + fictícios | Fictícios**.
-- 3 indicadores: recebidos, em aberto, urgentes em aberto. Situação: Em aberto (padrão), Aguardando vizinhos, Resolvidos.
+- Situação: Em aberto (padrão), Aguardando vizinhos, Resolvidos.
 - Mapa abre em **Pontos**. "Ver no mapa" destaca com etiqueta do protocolo; tocar abre a ficha com foto, o que a IA viu e crédito.
-- "Últimos relatos recebidos" (reais) em tabela, antes de "Relatos por bairro".
+- "Últimos relatos recebidos" (reais) em tabela, na página Mapa.
 - Base fictícia (`node dados/gerar_base.mjs`): 151 relatos, 40 em aberto, um foco por categoria (buraco Caucaia do Alto, descarte Parque Miguel Mirizola, esgoto Jardim Sandra, desmatamento mata perto da Ressaca), fotos de exemplo em `public/fotos` (créditos em `creditos.json`). Testes: 34 passando (`npm.cmd test`).
 - **Previsão de agravamento** (João Marcos, 29/11): chance de cada relato aberto piorar em 30 dias, 6 meses e 2 anos, com faixa de incerteza. Fila ordenada por "Risco de agravar" (ou "Gravidade"), ficha com barras, fatores e explicação, modo **Agravamento** no mapa e cartão com o método. Modelo de Cox treinado em histórico simulado (`npm.cmd run gerar:historico`, `npm.cmd run treinar`). Botão "Explicar com IA" usa LLM gratuito (Gemini ou Groq) com `LLM_*` em `dados/dashboard/.env`; sem chave, texto automático. Detalhes em `dados/README.md`.
 

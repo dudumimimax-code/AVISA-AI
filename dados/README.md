@@ -1,6 +1,6 @@
 # Dados e dashboard · AVISA.AÍ
 
-Painel da secretaria com **dados fictícios** de Cotia: indicadores, mapa de calor, relatos por bairro, fila de atendimento, problemas resolvidos, previsão de buracos e 3 insights.
+Painel da secretaria com **dados fictícios** de Cotia, em três páginas: **Visão geral** (o que aconteceu: indicadores com tendência, evolução mensal relatos × chuva, categorias, bairros, resolvidos e insights), **Mapa** (onde está e onde vai estar: ocorrências e previsões) e **Prioridades** (o que fazer primeiro: fila pelo risco de agravar, com previsão e explicação por IA na ficha). Os gráficos usam Chart.js.
 
 Nenhum número representa a situação real do município.
 
