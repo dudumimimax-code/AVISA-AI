@@ -1,0 +1,21 @@
+{
+  "name": "avisa-ai-video",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render AvisaApp out/avisa-ai.mp4",
+    "render:sem-voz": "remotion render AvisaApp out/avisa-ai-sem-voz.mp4 --props={\"narracao\":false}",
+    "capturar": "node capturar-telas.mjs"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^8.18.0",
+    "@remotion/cli": "^4.0.547",
+    "@remotion/three": "^4.0.547",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.547",
+    "three": "^0.170.0"
+  }
+}
