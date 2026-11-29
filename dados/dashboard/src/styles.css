@@ -173,14 +173,6 @@ footer { font-size: 13px; color: var(--texto-2); text-align: center; padding: 8p
 .selo-real { padding: 2px 10px; border-radius: 999px; background: var(--sinal); color: var(--asfalto); font-size: 13px; font-weight: 700; }
 .foto--vazia { display: grid; place-items: center; min-height: 120px; background: var(--grade); color: var(--texto-2); font-size: 13px; }
 
-/* Últimos relatos recebidos */
-.recentes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
-.recente { display: flex; flex-direction: column; width: 100%; padding: 0; border: 1px solid var(--borda); border-radius: 10px; background: var(--superficie); text-align: left; overflow: hidden; }
-.recente:hover { border-color: var(--asfalto); }
-.recente__foto { display: block; width: 100%; height: 120px; object-fit: cover; min-height: 0; }
-.recente__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; }
-.recente__texto b { display: flex; align-items: center; gap: 6px; }
-.recente__texto small { color: var(--texto-2); }
 .selo-ficticio { padding: 2px 10px; border-radius: 999px; background: var(--grade); color: var(--texto-2); font-size: 13px; font-weight: 700; }
 .etiqueta-foco { background: var(--asfalto); color: #fff; border: 0; font-weight: 700; cursor: pointer; }
 .etiqueta-foco::before { border-top-color: var(--asfalto); }

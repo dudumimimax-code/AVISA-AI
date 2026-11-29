@@ -151,7 +151,7 @@ export default function App() {
 
           <Mapa relatos={relatos} bairros={base.bairros} foco={foco} aoEscolher={abrir} />
 
-          {planilhaLigada() && origem !== 'ficticios' && <Recentes relatos={recorte.filter((r) => r.real)} aoEscolher={abrir} />}
+          {planilhaLigada() && origem !== 'ficticios' && <Recentes relatos={recorte.filter((r) => r.real)} aoEscolher={abrir} aoFocar={setFoco} focoId={foco?.id} />}
 
           <Bairros dados={bairros} selecionado={filtros.bairro} aoEscolher={mudar('bairro')} />
 
