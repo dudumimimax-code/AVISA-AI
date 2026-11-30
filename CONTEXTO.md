@@ -76,7 +76,16 @@ Se for o mesmo notebook, basta rodar o comando da próxima seção. Em outro PC:
 | Deyvis | Pitch e financiamento |
 | Lucas | Planilha Google, Docker da IA, workflow do Pages |
 
-## Como o piloto roda (decisão: Cloudflare, não GitHub Pages)
+## Versão publicada para a Secretaria do Meio Ambiente (30/11)
+
+O secretário pediu um protótipo funcional. Decisão: **app e painel no GitHub Pages, IA no Render grátis com o Haiku**, planilha Google como banco. Link fixo, PC desligado. Passo a passo e limitações em [docs/publicar.md](docs/publicar.md).
+
+- Confirmações dos vizinhos agora gravam na planilha (API `POST /relatos/{id}/confirmacoes` → `Code.gs` `acao: 'confirmar'`); com 10, `status = confirmado`, `validado_por = vizinhos`.
+- Tasks publicadas vêm da API (`GET /tasks/aguardando`); fotos vêm do Drive via `doGet?foto=ID` quando o disco do Render apagou.
+- Painel publicado lê a planilha a cada 20 s e não chama o LLM (`VITE_LLM_DESLIGADO`).
+- O piloto pelo túnel (abaixo) continua funcionando igual.
+
+## Como o piloto roda (Cloudflare)
 
 Tudo roda no PC do Carlos e sai para a internet por um túnel gratuito do Cloudflare. O pitch é feito assim.
 
@@ -92,7 +101,7 @@ node "C:\Users\dudu\Desktop\AVISA AI\AVISA-AI\iniciar-celular.mjs"
 - Credencial do Claude: login da CLI `ant` (`ant auth login`) ou `ANTHROPIC_API_KEY`. Modelo do piloto: `claude-haiku-5-5` (trocado do Sonnet em 28/11, ver comparação abaixo).
 - No PowerShell deste PC, `npm` dá erro de política de scripts; usar `npm.cmd` ou o Git Bash.
 
-### Por que não o GitHub Pages (avaliado em 28/11)
+### Por que não o GitHub Pages (avaliado em 28/11, revisto em 30/11: ver acima)
 
 - Só as telas com dados de exemplo: fácil (o workflow `.github/workflows/pages.yml` já existe, não testado). Serviria de vitrine com link fixo.
 - Com IA, Tasks e fotos reais: trabalho considerável. O Pages não roda a IA (precisaria hospedar, com chave de API paga), as Tasks dependem de `vite.planilha.js` (servidor local), as fotos ficam no disco do PC, e o painel publicado levaria a chave de leitura da planilha, que ficaria pública.

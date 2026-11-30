@@ -8,14 +8,38 @@ import { ApiError } from './http';
 import { cpfValido, soDigitos } from '../cpf';
 import { senhaValida } from '../validacao';
 
+import { chaveLancamento } from '../chave';
+
+// Publicado (GitHub Pages): relatos reais e confirmações passam pela API da IA na nuvem, que fala com a planilha.
+// No `npm run dev`: o servidor do app lê a planilha (vite.planilha.js) e as confirmações ficam no aparelho.
+const NUVEM = import.meta.env.PROD && /^https?:/.test(CONFIG.API_URL);
+
 async function buscarReaisAguardando() {
   try {
-    const r = await fetch(new URL('planilha/aguardando', document.baseURI));
+    const r = await fetch(NUVEM ? `${CONFIG.API_URL}/tasks/aguardando` : new URL('planilha/aguardando', document.baseURI));
     if (!r.ok) return null;
-    return (await r.json()).relatos;
+    const { relatos } = await r.json();
+    return NUVEM ? relatos.map((x) => ({ ...x, fotoUrl: x.fotoUrl && CONFIG.API_URL + x.fotoUrl })) : relatos;
   } catch {
     return null;
   }
+}
+
+async function confirmarNaPlanilha(relatoId) {
+  let r;
+  try {
+    r = await fetch(`${CONFIG.API_URL}/relatos/${encodeURIComponent(relatoId)}/confirmacoes`, {
+      method: 'POST',
+      headers: { 'X-Avisa-Chave': chaveLancamento() },
+    });
+  } catch {
+    throw new ApiError('Sem conexão com o servidor', 0);
+  }
+  if (!r.ok) {
+    const detalhe = await r.json().then((j) => j.detail).catch(() => '');
+    throw new ApiError(detalhe || `Erro ${r.status}`, r.status);
+  }
+  return r.json(); // { confirmacoes, status }
 }
 
 const wait = (ms = CONFIG.MOCK_LATENCY_MS) => new Promise((r) => setTimeout(r, ms));
@@ -264,10 +288,17 @@ export const mock = {
   },
 
   async confirmarRelato({ usuarioId, relatoId }) {
-    await wait(700);
     const d = db();
     const real = d.reais?.[relatoId];
-    if (real) {
+    if (real && NUVEM) {
+      // relato real, app publicado: a confirmação vai para a planilha e o painel vê na próxima leitura
+      const estado = await confirmarNaPlanilha(relatoId);
+      real.confirmacoes = estado.confirmacoes;
+      if (estado.status === 'confirmado') real.status = 'confirmado';
+    } else {
+      await wait(700);
+    }
+    if (real && !NUVEM) {
       // relato real: conta a confirmação neste aparelho (a planilha ainda não recebe confirmações)
       d.extras = d.extras || {};
       d.extras[relatoId] = Math.max(real.confirmacoes, d.extras[relatoId] || 0) + 1;

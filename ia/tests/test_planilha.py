@@ -128,3 +128,74 @@ def test_envia_a_foto_principal(monkeypatch):
     import io
     enviada = Image.open(io.BytesIO(base64.b64decode(pedidos[0]["foto"]["base64"])))
     assert enviada.size == (320, 240), "vai a foto que a IA apontou como principal (a 2ª)"
+
+
+# --- App publicado: tasks, confirmações e fotos pela planilha ---
+
+def _liga_leitura(monkeypatch):
+    _liga(monkeypatch)
+    monkeypatch.setenv("AVISA_PLANILHA_LEITURA", "leitura")
+    api._cache_tasks["lista"] = None
+
+
+def test_tasks_so_aguardando_com_local(monkeypatch):
+    _liga_leitura(monkeypatch)
+    linhas = [
+        {"id": "a1", "status": "aguardando", "lat": -23.6, "lon": -46.9, "categoria": "buraco", "confirmacoes": 3,
+         "justificativa": "buraco fundo"},
+        {"id": "a2", "status": "confirmado", "lat": -23.6, "lon": -46.9},
+        {"id": "a3", "status": "aguardando", "lat": None, "lon": None},
+    ]
+    monkeypatch.setattr(planilha, "ler_relatos", lambda: linhas)
+    corpo = TestClient(api.app).get("/tasks/aguardando").json()
+    assert [r["id"] for r in corpo["relatos"]] == ["a1"]
+    r = corpo["relatos"][0]
+    assert (r["lng"], r["confirmacoes"], r["descricao"], r["fotoUrl"]) == (-46.9, 3, "buraco fundo", "/fotos/a1.jpg")
+
+
+def test_tasks_sem_leitura_503(monkeypatch):
+    monkeypatch.delenv("AVISA_PLANILHA_LEITURA", raising=False)
+    assert TestClient(api.app).get("/tasks/aguardando").status_code == 503
+
+
+def test_confirmar_grava_e_limpa_cache(monkeypatch):
+    _liga_leitura(monkeypatch)
+    monkeypatch.setattr(api, "CHAVE_LANCAMENTO", "")
+    api._cache_tasks["lista"] = [{"id": "a1"}]
+    chamadas = []
+    monkeypatch.setattr(planilha, "confirmar", lambda i, n: chamadas.append((i, n)) or {"confirmacoes": 10, "status": "confirmado"})
+    resp = TestClient(api.app).post("/relatos/a1/confirmacoes")
+    assert resp.json() == {"id": "a1", "confirmacoes": 10, "status": "confirmado"}
+    assert chamadas == [("a1", api.CONFIRMACOES_NECESSARIAS)]
+    assert api._cache_tasks["lista"] is None
+
+
+def test_confirmar_exige_chave_de_lancamento(monkeypatch):
+    _liga_leitura(monkeypatch)
+    monkeypatch.setattr(api, "CHAVE_LANCAMENTO", "certa")
+    cliente = TestClient(api.app)
+    assert cliente.post("/relatos/a1/confirmacoes").status_code == 401
+    monkeypatch.setattr(planilha, "confirmar", lambda i, n: {"confirmacoes": 1, "status": "aguardando"})
+    assert cliente.post("/relatos/a1/confirmacoes", headers={"X-Avisa-Chave": "certa"}).status_code == 200
+
+
+def test_confirmar_relato_inexistente_404(monkeypatch):
+    _liga_leitura(monkeypatch)
+    monkeypatch.setattr(api, "CHAVE_LANCAMENTO", "")
+
+    def falha(i, n):
+        raise RuntimeError("relato não encontrado")
+
+    monkeypatch.setattr(planilha, "confirmar", falha)
+    assert TestClient(api.app).post("/relatos/zz/confirmacoes").status_code == 404
+
+
+def test_foto_vem_do_drive_quando_disco_apagou(monkeypatch, tmp_path):
+    _liga_leitura(monkeypatch)
+    monkeypatch.setattr(api, "PASTA_FOTOS", tmp_path)
+    monkeypatch.setattr(planilha, "ler_foto", lambda i: b"\xff\xd8jpeg" if i == "a1" else None)
+    cliente = TestClient(api.app)
+    resp = cliente.get("/fotos/a1.jpg")
+    assert resp.status_code == 200 and resp.content == b"\xff\xd8jpeg"
+    assert (tmp_path / "a1.jpg").is_file()  # guardou: a próxima não vai ao Google
+    assert cliente.get("/fotos/b2.jpg").status_code == 404

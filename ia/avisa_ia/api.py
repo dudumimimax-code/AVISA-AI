@@ -6,6 +6,7 @@ Docs interativas: http://localhost:8000/docs
 
 import hmac
 import os
+import time
 import uuid
 from pathlib import Path
 
@@ -69,10 +70,80 @@ def guardar_foto(id_relato: str, fotos: list[bytes], resultado: Resultado) -> No
 @app.get("/fotos/{id_relato}.jpg")
 def foto(id_relato: str) -> FileResponse:
     # O id do relato é aleatório (14 caracteres): só quem vê o relato no painel chega na foto.
+    if not ID_SEGURO.match(id_relato):
+        raise HTTPException(404, "Foto não encontrada.")
     arquivo = PASTA_FOTOS / f"{id_relato}.jpg"
-    if not ID_SEGURO.match(id_relato) or not arquivo.is_file():
+    # Na nuvem grátis o disco apaga quando o serviço dorme: busca a cópia do Drive (via planilha) e guarda de novo.
+    if not arquivo.is_file() and planilha.leitura_ligada():
+        dados = planilha.ler_foto(id_relato)
+        if dados:
+            PASTA_FOTOS.mkdir(parents=True, exist_ok=True)
+            arquivo.write_bytes(dados)
+    if not arquivo.is_file():
         raise HTTPException(404, "Foto não encontrada.")
     return FileResponse(arquivo, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
+
+
+# Relatos que a IA mandou para os vizinhos (aba Tasks do app). Lido da planilha, com cache curto
+# para não estourar a cota do Apps Script quando muita gente abre o app ao mesmo tempo.
+_cache_tasks: dict = {"em": 0.0, "lista": None}
+CACHE_TASKS_S = 15
+CONFIRMACOES_NECESSARIAS = int(os.environ.get("AVISA_CONFIRMACOES", "10"))
+
+
+@app.get("/tasks/aguardando")
+def tasks_aguardando() -> dict:
+    if not planilha.leitura_ligada():
+        raise HTTPException(503, "Planilha desligada.")
+    agora = time.monotonic()
+    if _cache_tasks["lista"] is None or agora - _cache_tasks["em"] > CACHE_TASKS_S:
+        try:
+            linhas = planilha.ler_relatos()
+        except Exception:
+            raise HTTPException(502, "Planilha fora do ar.")
+        _cache_tasks["lista"] = [
+            {
+                "id": str(r["id"]),
+                "categoria": r.get("categoria"),
+                "nivel": r.get("nivel"),
+                "lat": float(r["lat"]),
+                "lng": float(r["lon"]),
+                "protocolo": r.get("protocolo"),
+                "criado_em": r.get("criado_em"),
+                "confirmacoes": int(r.get("confirmacoes") or 0),
+                "descricao": r.get("justificativa") or None,
+                "fotoUrl": f"/fotos/{r['id']}.jpg" if ID_SEGURO.match(str(r["id"])) else None,
+            }
+            for r in linhas
+            if r.get("id") and r.get("status") == "aguardando" and _numero(r.get("lat")) and _numero(r.get("lon"))
+        ]
+        _cache_tasks["em"] = agora
+    return {"relatos": _cache_tasks["lista"]}
+
+
+def _numero(v) -> bool:
+    try:
+        return float(v) != 0
+    except (TypeError, ValueError):
+        return False
+
+
+@app.post("/relatos/{id_relato}/confirmacoes")
+def confirmar_relato(id_relato: str, x_avisa_chave: str | None = Header(None)) -> dict:
+    """Um vizinho confirmou no local. Grava na planilha; com 10, o relato vai para a prefeitura."""
+    conferir_chave(x_avisa_chave)
+    if not ID_SEGURO.match(id_relato):
+        raise HTTPException(404, "Relato não encontrado.")
+    if not planilha.ligada():
+        raise HTTPException(503, "Planilha desligada.")
+    try:
+        estado = planilha.confirmar(id_relato, CONFIRMACOES_NECESSARIAS)
+    except RuntimeError as erro:
+        raise HTTPException(404 if "não encontrado" in str(erro) else 502, str(erro))
+    except Exception:
+        raise HTTPException(502, "Planilha fora do ar.")
+    _cache_tasks["lista"] = None  # a lista muda: quem abrir as Tasks depois já vê o número novo
+    return {"id": id_relato, **estado}
 
 
 @app.get("/saude")

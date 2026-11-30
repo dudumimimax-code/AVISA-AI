@@ -6,9 +6,11 @@ Liga com duas variáveis de ambiente (só no servidor, nunca no app):
 Sem elas, nada é gravado (uso local e testes).
 """
 
+import base64
 import json
 import logging
 import os
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -106,3 +108,51 @@ def enviar(linha: dict, fotos: list[bytes] | None = None, resultado: Resultado |
         log.error("planilha recusou o relato %s: %s", linha.get("id"), retorno.get("erro"))
         return False
     return True
+
+
+# --- Leitura e confirmações (para o app no GitHub Pages, sem servidor no PC) ---
+# AVISA_PLANILHA_LEITURA = CHAVE_LEITURA (a mesma que vai no painel). Sem ela, a API não lê a planilha.
+
+
+def leitura_ligada() -> bool:
+    return bool(os.environ.get("AVISA_PLANILHA_URL") and os.environ.get("AVISA_PLANILHA_LEITURA"))
+
+
+def _get(**parametros) -> dict:
+    consulta = urllib.parse.urlencode({"chave": os.environ["AVISA_PLANILHA_LEITURA"], **parametros})
+    with urllib.request.urlopen(f"{os.environ['AVISA_PLANILHA_URL']}?{consulta}", timeout=40) as resposta:
+        return json.loads(resposta.read() or b"{}")
+
+
+def ler_relatos() -> list[dict]:
+    """Todas as linhas da planilha (o doGet do Code.gs). Erro de rede sobe para quem chamou."""
+    corpo = _get()
+    if not corpo.get("ok"):
+        raise RuntimeError(corpo.get("erro") or "planilha recusou a leitura")
+    return corpo.get("relatos") or []
+
+
+def ler_foto(id_relato: str) -> bytes | None:
+    """Foto principal do relato, guardada no Drive pelo Code.gs. None se não houver."""
+    try:
+        corpo = _get(foto=id_relato)
+    except Exception as erro:
+        log.error("não deu para ler a foto %s da planilha: %s", id_relato, erro)
+        return None
+    if not corpo.get("ok") or not corpo.get("base64"):
+        return None
+    return base64.b64decode(corpo["base64"])
+
+
+def confirmar(id_relato: str, necessarias: int) -> dict:
+    """Soma uma confirmação de vizinho. Com `necessarias`, o relato passa a confirmado. Devolve o novo estado."""
+    pacote = {"chave": os.environ["AVISA_PLANILHA_CHAVE"], "acao": "confirmar", "id": id_relato, "necessarias": necessarias}
+    pedido = urllib.request.Request(
+        os.environ["AVISA_PLANILHA_URL"], data=json.dumps(pacote).encode(),
+        headers={"Content-Type": "application/json"}, method="POST",
+    )
+    with urllib.request.urlopen(pedido, timeout=40) as resposta:
+        retorno = json.loads(resposta.read() or b"{}")
+    if not retorno.get("ok"):
+        raise RuntimeError(retorno.get("erro") or "planilha recusou a confirmação")
+    return {"confirmacoes": int(retorno.get("confirmacoes") or 0), "status": retorno.get("status")}

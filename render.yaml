@@ -1,0 +1,27 @@
+# Blueprint do Render: a API da IA (ia/Dockerfile) no plano grátis.
+# No Render: New > Blueprint > escolher este repositório. Passo a passo em docs/publicar.md.
+services:
+  - type: web
+    name: avisa-ia
+    runtime: docker
+    plan: free
+    region: oregon
+    rootDir: ia
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /saude
+    autoDeploy: true
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AVISA_IA_MODELO
+        value: claude-haiku-5-5
+      - key: AVISA_ORIGENS
+        value: https://dudumimimax-code.github.io
+      - key: AVISA_CHAVE_LANCAMENTO
+        generateValue: true
+      - key: AVISA_PLANILHA_URL
+        sync: false
+      - key: AVISA_PLANILHA_CHAVE
+        sync: false
+      - key: AVISA_PLANILHA_LEITURA
+        sync: false

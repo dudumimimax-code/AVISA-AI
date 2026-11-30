@@ -4,6 +4,8 @@ import { maisProximo } from '../../limite/geometria.mjs';
 
 const URL_PLANILHA = import.meta.env?.VITE_PLANILHA_URL || '';
 const CHAVE = import.meta.env?.VITE_PLANILHA_CHAVE || '';
+// Onde está a API da IA (que guarda as fotos). Publicado: a URL do Render. No PC: /api, no mesmo endereço do app.
+const API = (import.meta.env?.VITE_API_URL || '/api').replace(/\/$/, '');
 const CENTRO = { lat: -23.6038, lon: -46.919 };
 
 export const planilhaLigada = () => Boolean(URL_PLANILHA && CHAVE);
@@ -33,7 +35,7 @@ export function paraRelato(linha, bairros) {
     // só link do Drive; a pasta é privada, então abre apenas para quem tem acesso
     foto: /^https:\/\/drive\.google\.com\//.test(linha.foto || '') ? linha.foto : null,
     // cópia guardada pela API da IA (ia/avisa_ia/api.py), servida no mesmo endereço do app: abre sem Drive
-    fotoLocal: /^[A-Za-z0-9_-]{1,64}$/.test(String(linha.id)) ? `/api/fotos/${linha.id}.jpg` : null,
+    fotoLocal: /^[A-Za-z0-9_-]{1,64}$/.test(String(linha.id)) ? `${API}/fotos/${linha.id}.jpg` : null,
     confianca: Number(linha.confianca) || null,
     criado_em: linha.criado_em || null,
   };

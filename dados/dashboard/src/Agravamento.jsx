@@ -36,6 +36,8 @@ function Horizontes({ a }) {
 }
 
 const URL_EXPLICAR = `${import.meta.env?.BASE_URL ?? './'}api/explicar`;
+// Publicado no GitHub Pages não há o servidor do LLM: some o botão e fica o texto automático.
+const SEM_LLM = import.meta.env?.VITE_LLM_DESLIGADO === 'true';
 
 /** Texto do fenômeno: automático na hora; com o botão, o LLM reescreve explicando (sem mudar os números). */
 function Explicacao({ r, a }) {
@@ -69,7 +71,7 @@ function Explicacao({ r, a }) {
         <h3>O que está acontecendo</h3>
         {texto.origem === 'llm'
           ? <span className="selo-ia">Explicado por IA · {texto.modelo}</span>
-          : <button type="button" className="botao botao--mini" onClick={pedirIA} disabled={estado === 'carregando'}>{estado === 'carregando' ? 'Pedindo à IA…' : 'Explicar com IA'}</button>}
+          : !SEM_LLM && <button type="button" className="botao botao--mini" onClick={pedirIA} disabled={estado === 'carregando'}>{estado === 'carregando' ? 'Pedindo à IA…' : 'Explicar com IA'}</button>}
       </div>
       <p>{texto.fenomeno}</p>
       <dl className="explicacao__prazos">

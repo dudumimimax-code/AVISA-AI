@@ -1,6 +1,7 @@
 # Publica no GitHub Pages: o app do cidadão na raiz e o painel da secretaria em /painel/.
+# Passo a passo completo: docs/publicar.md
 # Antes, em Settings > Secrets and variables > Actions > Variables, crie:
-#   AVISA_API_URL       = URL pública da API da IA (o container), ex.: https://avisa-ia.onrender.com
+#   AVISA_API_URL       = URL pública da API da IA no Render, ex.: https://avisa-ia.onrender.com
 #   AVISA_PLANILHA_URL  = URL do App da Web da planilha (termina em /exec)
 #   AVISA_PLANILHA_LEITURA = CHAVE_LEITURA mostrada pelo setup() da planilha
 # E em Settings > Pages, escolha Source: GitHub Actions.
@@ -10,6 +11,7 @@ on:
   push:
     branches: [main]
     paths: ['app/avisa-app/**', 'dados/**', '.github/workflows/pages.yml']
+  # Leitura da planilha é feita no navegador: não precisa rebuild para relato novo aparecer.
   workflow_dispatch:
 
 permissions:
@@ -42,12 +44,15 @@ jobs:
           VITE_API_FALLBACK_MOCK: 'false'
           VITE_API_URL: ${{ vars.AVISA_API_URL }}
           VITE_DASHBOARD_URL: ./painel/
+          VITE_LOCATION_MODE: gps
       - name: Painel da secretaria
         working-directory: dados/dashboard
         run: npm ci && npm run build && cp -r dist ../../app/avisa-app/dist/painel
         env:
           VITE_PLANILHA_URL: ${{ vars.AVISA_PLANILHA_URL }}
           VITE_PLANILHA_CHAVE: ${{ vars.AVISA_PLANILHA_LEITURA }}
+          VITE_API_URL: ${{ vars.AVISA_API_URL }}
+          VITE_LLM_DESLIGADO: 'true'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app/avisa-app/dist

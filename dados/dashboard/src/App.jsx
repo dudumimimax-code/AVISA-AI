@@ -98,7 +98,7 @@ export default function App() {
       .then((lista) => { if (vivo) { setReais(lista); setEstadoReais('ok'); } })
       .catch(() => { if (vivo) setEstadoReais('erro'); });
     carregar();
-    const relogio = setInterval(carregar, 60000); // relato novo aparece em até 1 minuto
+    const relogio = setInterval(carregar, 20000); // relato novo ou confirmação aparece em até 20 s
     return () => { vivo = false; clearInterval(relogio); };
   }, []);
 

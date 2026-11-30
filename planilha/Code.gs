@@ -1,8 +1,9 @@
 /**
  * AVISA.AÍ · Planilha de relatos (Google Apps Script)
  *
- * A API da IA grava cada relato analisado aqui (doPost, com CHAVE_GRAVACAO).
- * O dashboard da secretaria lê os relatos daqui (doGet, com CHAVE_LEITURA).
+ * A API da IA grava cada relato analisado aqui (doPost, com CHAVE_GRAVACAO),
+ * e também as confirmações dos vizinhos (doPost com acao: 'confirmar').
+ * O dashboard e a API leem os relatos daqui (doGet, com CHAVE_LEITURA); doGet com ?foto=ID devolve a foto.
  * O celular nunca fala direto com a planilha.
  *
  * Instalação: veja planilha/README.md.
@@ -48,6 +49,7 @@ function doPost(e) {
     return json_({ ok: false, erro: 'JSON inválido' });
   }
   if (!chaveConfere_(corpo.chave, 'CHAVE_GRAVACAO')) return json_({ ok: false, erro: 'chave inválida' });
+  if (corpo.acao === 'confirmar') return confirmar_(String(corpo.id || ''), Number(corpo.necessarias) || 10);
   var r = corpo.relato || {};
   if (!r.id) return json_({ ok: false, erro: 'relato sem id' });
 
@@ -83,6 +85,7 @@ function doPost(e) {
 /** Leitura: chamada pelo dashboard. GET ...?chave=CHAVE_LEITURA */
 function doGet(e) {
   if (!chaveConfere_(e.parameter.chave, 'CHAVE_LEITURA')) return json_({ ok: false, erro: 'chave inválida' });
+  if (e.parameter.foto) return foto_(String(e.parameter.foto));
   var aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
   var valores = aba.getDataRange().getValues();
   var cabecalho = valores.shift() || [];
@@ -99,6 +102,51 @@ function doGet(e) {
     return r;
   });
   return json_({ ok: true, relatos: relatos });
+}
+
+/** Vizinho confirmou no local: soma 1. Com `necessarias`, o relato aguardando passa a confirmado. */
+function confirmar_(id, necessarias) {
+  if (!id) return json_({ ok: false, erro: 'relato sem id' });
+  var trava = LockService.getScriptLock();
+  trava.waitLock(10000);
+  try {
+    var aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
+    var linha = linhaDoId_(aba, id);
+    if (!linha) return json_({ ok: false, erro: 'relato não encontrado' });
+    var col = function (nome) { return COLUNAS.indexOf(nome) + 1; };
+    var status = String(aba.getRange(linha, col('status')).getValue());
+    if (status !== 'aguardando') return json_({ ok: false, erro: 'relato não está aguardando vizinhos' });
+    var total = (Number(aba.getRange(linha, col('confirmacoes')).getValue()) || 0) + 1;
+    aba.getRange(linha, col('confirmacoes')).setValue(total);
+    if (total >= necessarias) {
+      status = 'confirmado';
+      aba.getRange(linha, col('status')).setValue(status);
+      aba.getRange(linha, col('validado_por')).setValue('vizinhos');
+    }
+    return json_({ ok: true, confirmacoes: total, status: status });
+  } finally {
+    trava.releaseLock();
+  }
+}
+
+/** Foto principal do relato, em base64, para a API da IA mostrar no app e no painel. */
+function foto_(id) {
+  var aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
+  var linha = linhaDoId_(aba, id);
+  if (!linha) return json_({ ok: false, erro: 'relato não encontrado' });
+  var link = String(aba.getRange(linha, COLUNAS.indexOf('foto') + 1).getValue());
+  var achou = link.match(/\/d\/([A-Za-z0-9_-]+)/) || link.match(/[?&]id=([A-Za-z0-9_-]+)/);
+  if (!achou) return json_({ ok: false, erro: 'relato sem foto' });
+  var bytes = DriveApp.getFileById(achou[1]).getBlob().getBytes();
+  return json_({ ok: true, base64: Utilities.base64Encode(bytes) });
+}
+
+function linhaDoId_(aba, id) {
+  var ultima = aba.getLastRow();
+  if (ultima < 2) return 0;
+  var ids = aba.getRange(2, COLUNAS.indexOf('id') + 1, ultima - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) return i + 2;
+  return 0;
 }
 
 /** Pasta privada no Drive: só quem tem acesso à conta/pasta vê as fotos. */

@@ -5,6 +5,8 @@ import { reais } from './Negocio.jsx';
 import { resumoAutomatico } from './resumo.js';
 
 const URL_RESUMO = `${import.meta.env?.BASE_URL ?? './'}api/resumo`;
+// Publicado no GitHub Pages não há o servidor do LLM (servidor/explicar.mjs): fica o resumo automático.
+const SEM_LLM = import.meta.env?.VITE_LLM_DESLIGADO === 'true';
 
 export default function ResumoDoDia({ fatos, frases, economia, aoIrPrioridades }) {
   const chave = JSON.stringify(fatos);
@@ -15,6 +17,7 @@ export default function ResumoDoDia({ fatos, frases, economia, aoIrPrioridades }
   useEffect(() => {
     let vivo = true;
     setResumo(resumoAutomatico(fatos, frases));
+    if (SEM_LLM) { setEstado('pronto'); return undefined; }
     setEstado('carregando');
     fetch(URL_RESUMO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: chave })
       .then((r) => r.json())
