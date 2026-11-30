@@ -4,7 +4,7 @@
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8000 \
-    AVISA_IA_HASHES=/dados/hashes.json
+    AVISA_IA_HASHES=/dados/hashes.json AVISA_IA_FOTOS=/dados/fotos
 WORKDIR /app
 
 COPY requirements.txt .

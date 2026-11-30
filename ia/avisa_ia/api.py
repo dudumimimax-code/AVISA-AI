@@ -14,7 +14,7 @@ import re
 
 from fastapi import BackgroundTasks, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from PIL import UnidentifiedImageError
 
 from . import imagem, planilha
@@ -77,8 +77,11 @@ def foto(id_relato: str) -> FileResponse:
     if not arquivo.is_file() and planilha.leitura_ligada():
         dados = planilha.ler_foto(id_relato)
         if dados:
-            PASTA_FOTOS.mkdir(parents=True, exist_ok=True)
-            arquivo.write_bytes(dados)
+            try:
+                PASTA_FOTOS.mkdir(parents=True, exist_ok=True)
+                arquivo.write_bytes(dados)
+            except OSError:  # disco sem permissão ou cheio: entrega a foto mesmo assim, só não guarda
+                return Response(dados, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
     if not arquivo.is_file():
         raise HTTPException(404, "Foto não encontrada.")
     return FileResponse(arquivo, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})

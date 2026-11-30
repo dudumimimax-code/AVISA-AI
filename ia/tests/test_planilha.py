@@ -199,3 +199,13 @@ def test_foto_vem_do_drive_quando_disco_apagou(monkeypatch, tmp_path):
     assert resp.status_code == 200 and resp.content == b"\xff\xd8jpeg"
     assert (tmp_path / "a1.jpg").is_file()  # guardou: a próxima não vai ao Google
     assert cliente.get("/fotos/b2.jpg").status_code == 404
+
+
+def test_foto_sem_permissao_no_disco_entrega_mesmo_assim(monkeypatch, tmp_path):
+    _liga_leitura(monkeypatch)
+    bloqueada = tmp_path / "arquivo"
+    bloqueada.write_text("não é pasta")  # mkdir falha com OSError, como no container sem permissão
+    monkeypatch.setattr(api, "PASTA_FOTOS", bloqueada / "fotos")
+    monkeypatch.setattr(planilha, "ler_foto", lambda i: b"\xff\xd8jpeg")
+    resp = TestClient(api.app).get("/fotos/a1.jpg")
+    assert resp.status_code == 200 and resp.content == b"\xff\xd8jpeg"
