@@ -1,8 +1,5 @@
-import { useApp } from '../state/AppContext';
-
 // Moldura das telas: barra do topo (com "voltar" opcional), cabeçalho ou faixa azul, corpo e rodapé.
 export default function Screen({ titulo, subtitulo, barra = 'AVISA.AÍ', voltar, hero, topo, classe = '', children, rodape }) {
-  const { usuario, sair } = useApp();
   return (
     <main className={`screen ${classe}`}>
       <div className="barra">
@@ -12,12 +9,6 @@ export default function Screen({ titulo, subtitulo, barra = 'AVISA.AÍ', voltar,
           </button>
         )}
         <span>{barra}</span>
-        {/* Sair sempre à vista nas telas principais (as de etapa têm "voltar" e ficam sem ele) */}
-        {usuario && !voltar && (
-          <button type="button" className="barra__sair" onClick={sair}>
-            Sair
-          </button>
-        )}
       </div>
       {topo}
       {hero ? (

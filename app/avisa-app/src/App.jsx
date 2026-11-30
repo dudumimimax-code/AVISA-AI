@@ -1,8 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useApp } from './state/AppContext';
 import BottomNav from './components/BottomNav';
-import Cadastro from './screens/Cadastro';
-import CompletarCadastro from './screens/CompletarCadastro';
 import Relato from './screens/Relato';
 import Resultado from './screens/Resultado';
 import Tasks from './screens/Tasks';
@@ -15,22 +12,14 @@ import Protocolo from './screens/Protocolo';
 import Blog from './screens/Blog';
 import RelatorioIA from './screens/RelatorioIA';
 
-function Protegida({ children }) {
-  const { usuario } = useApp();
-  if (!usuario) return <Navigate to="/cadastro" replace />;
-  if (!usuario.cpfCadastrado) return <Navigate to="/completar-cadastro" replace />;
-  return children;
-}
+// Sem login: o app abre direto no Início (AppContext cria um usuário anônimo por aparelho).
+const Protegida = ({ children }) => children;
 
 export default function App() {
-  const { usuario } = useApp();
   const { pathname } = useLocation();
   return (
     <div className={'app' + (pathname === '/painel' ? ' app--largo' : '')}>
       <Routes>
-        <Route path="/cadastro" element={usuario ? <Navigate to="/inicio" replace /> : <Cadastro />} />
-        <Route path="/completar-cadastro" element={!usuario ? <Navigate to="/cadastro" replace /> : usuario.cpfCadastrado ? <Navigate to="/inicio" replace /> : <CompletarCadastro />} />
-        <Route path="/localizacao" element={!usuario ? <Navigate to="/cadastro" replace /> : !usuario.cpfCadastrado ? <Navigate to="/completar-cadastro" replace /> : <Navigate to="/inicio" replace />} />
         <Route path="/inicio" element={<Protegida><Inicio /></Protegida>} />
         <Route path="/painel" element={<Protegida><Painel /></Protegida>} />
         <Route path="/protocolos" element={<Protegida><Protocolos /></Protegida>} />
@@ -44,7 +33,7 @@ export default function App() {
         <Route path="/pontos" element={<Protegida><Pontos /></Protegida>} />
         <Route path="*" element={<Navigate to="/inicio" replace />} />
       </Routes>
-      {usuario?.cpfCadastrado && <BottomNav />}
+      <BottomNav />
     </div>
   );
 }

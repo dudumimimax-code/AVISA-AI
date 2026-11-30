@@ -60,7 +60,7 @@ export default function Inicio() {
     <Screen
       hero={
         <>
-          <h1>Olá, {usuario.nome.split(' ')[0]}</h1>
+          <h1>{usuario.nome ? `Olá, ${usuario.nome.split(' ')[0]}` : 'Olá!'}</h1>
           <p>Sua cartela: {feitos} de {pontos.meta} pontos</p>
           <div className="progresso" aria-hidden="true">
             {Array.from({ length: pontos.meta }, (_, i) => (

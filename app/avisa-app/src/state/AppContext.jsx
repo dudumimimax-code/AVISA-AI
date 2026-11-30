@@ -9,8 +9,18 @@ export const useApp = () => useContext(Ctx);
 
 const PONTOS_ZERO = { total: 0, meta: CONFIG.PONTOS_META, cestaLiberada: false };
 
+// Sem tela de login: cada aparelho ganha um usuário anônimo na primeira visita (guarda pontos, protocolos e
+// as tasks já confirmadas). gov.br entra aqui quando o login real existir.
+function usuarioDoAparelho() {
+  const salvo = load('usuario', null);
+  if (salvo) return salvo;
+  const novo = { id: 'anon-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), nome: '', cpfCadastrado: true, localizacao: null };
+  save('usuario', novo);
+  return novo;
+}
+
 export function AppProvider({ children }) {
-  const [usuario, setUsuario] = useState(() => load('usuario', null));
+  const [usuario, setUsuario] = useState(usuarioDoAparelho);
   const [pontos, setPontos] = useState(() => load('pontos', PONTOS_ZERO));
 
   const aplicarPontos = useCallback((p) => {
@@ -45,9 +55,10 @@ export function AppProvider({ children }) {
     });
   }, []);
 
+  // Começa do zero neste aparelho (novo usuário anônimo). Não há mais botão: fica para a sessão vencida.
   const sair = useCallback(() => {
     ['usuario', 'pontos', 'token'].forEach(remove);
-    setUsuario(null);
+    setUsuario(usuarioDoAparelho());
     setPontos(PONTOS_ZERO);
   }, []);
 
