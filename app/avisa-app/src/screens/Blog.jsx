@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Screen from '../components/Screen';
+import Guia from '../components/Guia';
 import Carrossel from '../components/Carrossel';
 import { IconCesta, IconCheck, IconIA, IconJornal } from '../components/Icons';
 import { api } from '../services/api';
@@ -37,6 +38,13 @@ function ItemNoticia({ n }) {
   );
 }
 
+// Guia da primeira visita (components/Guia.jsx)
+const GUIA_BLOG = [
+  { alvo: '.carrossel', titulo: 'O que está acontecendo em Cotia', texto: 'Os destaques da semana: notícias da Prefeitura e novidades do AVISA.AÍ. Deslize para o lado para ver mais.' },
+  { alvo: '.ia', titulo: 'O relatório da IA do seu bairro', texto: 'A IA junta os relatos dos moradores e mostra onde estão os problemas, o que mais aparece e o que deve piorar no próximo mês.' },
+  { alvo: '.noticias', titulo: 'Notícias que importam', texto: 'Meio ambiente, saneamento, zeladoria e saúde em Cotia. Toque numa notícia para ler a matéria completa na fonte.' },
+];
+
 export default function Blog() {
   const [blog, setBlog] = useState(null); // { carrossel, mais, simulado }
   const [relatorio, setRelatorio] = useState(null);
@@ -66,6 +74,7 @@ export default function Blog() {
         </>
       }
     >
+      <Guia id="blog" passos={GUIA_BLOG} />
       {erro && (
         <div className="erro" role="alert">
           Não deu para carregar as notícias agora.{' '}

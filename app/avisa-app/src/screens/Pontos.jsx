@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Screen from '../components/Screen';
+import Guia from '../components/Guia';
 import StampCard from '../components/StampCard';
 import { IconCamera, IconCesta, IconCheck, IconPessoas } from '../components/Icons';
 import { CONFIG, RECOMPENSAS } from '../config';
@@ -9,13 +10,20 @@ const NOME_CONTA = { relatos: ['relato', 'relatos'], confirmacoes: ['confirmaç�
 
 // Pontos: (1) como ganhar, (2) a recompensa, (3) recompensas dos parceiros.
 // Sem citar prêmio específico (cesta básica saiu em 01/12/2026): só se promete o que se pode entregar.
+// Guia da primeira visita (components/Guia.jsx). Sem prometer prêmio específico.
+const GUIA_PONTOS = [
+  { alvo: '.ganhar', titulo: 'Duas formas de ganhar pontos', texto: 'Relate um problema que você viu na rua ou confirme o relato de um vizinho indo até o local. Cada um vale 1 ponto quando é aceito.' },
+  { alvo: '.stamps', titulo: 'Sua cartela', texto: 'Cada ponto vira um carimbo. Os pontos mostram quanto você já ajudou Cotia e fazem você subir de nível de fiscal.' },
+];
+
 export default function Pontos() {
   const { pontos } = useApp();
   const feitos = Math.min(pontos.total, pontos.meta);
   const faltam = pontos.meta - feitos;
 
   return (
-    <Screen titulo="Seus pontos" subtitulo="Cada ajuda à cidade vira ponto. Os pontos viram prêmio.">
+    <Screen titulo="Seus pontos" subtitulo="Cada ajuda à cidade vira ponto. Junte pontos e suba de nível de fiscal.">
+      <Guia id="pontos" passos={GUIA_PONTOS} />
       <h2 className="sub">Como ganhar pontos</h2>
       <ul className="ganhar">
         <li>

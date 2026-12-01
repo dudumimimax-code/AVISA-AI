@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Screen from '../components/Screen';
+import Guia from '../components/Guia';
 import LevelBadge from '../components/LevelBadge';
 import Resolvidos from '../components/Resolvidos';
 import { ICONES_CATEGORIA, IconLocal } from '../components/Icons';
@@ -80,6 +81,13 @@ function TaskCard({ relato, centro, temPosicao }) {
   );
 }
 
+// Guia da primeira visita (components/Guia.jsx)
+const GUIA_TASKS = [
+  { alvo: '.screen__head', titulo: 'Tasks: ajude a validar relatos', texto: 'Quando a IA fica em dúvida sobre a foto de um relato, ela pede ajuda a quem mora perto. Aqui ficam esses relatos de outros moradores.' },
+  { alvo: '.tcard', titulo: 'Vá até o local e confirme', texto: 'Abra o relato, vá até o lugar e tire uma foto nova. Com 10 vizinhos confirmando, o relato segue para a Prefeitura. Cada confirmação vale 1 ponto.' },
+  { alvo: '.tabs', titulo: 'Veja o que já foi resolvido', texto: 'Em "Resolvidos" ficam os problemas que os moradores avisaram e a Prefeitura já consertou.' },
+];
+
 export default function Tasks() {
   const { usuario } = useApp();
   const [tasks, setTasks] = useState(null);
@@ -109,6 +117,7 @@ export default function Tasks() {
 
   return (
     <Screen titulo="Relatos perto de você" subtitulo={ABAS.find((a) => a.id === aba).subtitulo}>
+      <Guia id="tasks" passos={GUIA_TASKS} />
       <div className="tabs" role="tablist" aria-label="Situação dos relatos">
         {ABAS.map((a) => (
           <button

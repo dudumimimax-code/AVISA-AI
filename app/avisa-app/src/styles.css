@@ -612,3 +612,34 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .tcard__barra i { display: block; height: 100%; min-width: 6px; border-radius: 3px; background: var(--verde); }
 .tcard__confirma small { color: var(--azul-medio); font-size: 13px; }
 .tcard .btn { margin-top: 4px; }
+
+/* Guia de primeira visita das abas: recorte iluminado + balão, sem tela azul */
+.coach { position: fixed; inset: 0; z-index: 1000; }
+.coach__fundo { position: absolute; inset: 0; background: rgba(4, 44, 83, .5); animation: coach-entra .3s ease-out both; }
+.coach__recorte {
+  position: fixed; border-radius: 16px; pointer-events: none;
+  box-shadow: 0 0 0 3px var(--sinal);
+  animation: coach-entra .3s ease-out both;
+}
+.coach__sombra { position: fixed; background: rgba(4, 44, 83, .55); animation: coach-entra .3s ease-out both; }
+.coach__recorte::after { content: ''; position: absolute; inset: -3px; border-radius: 18px; box-shadow: 0 0 0 0 rgba(239, 159, 39, .6); animation: coach-pulso 1.8s ease-out infinite; }
+.coach__balao {
+  position: fixed; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; padding: 16px 18px 14px;
+  border-radius: 18px; background: var(--branco); color: var(--texto); box-shadow: 0 16px 40px -12px rgba(4, 44, 83, .6);
+  animation: coach-sobe .35s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.coach__balao--baixo::before, .coach__balao--cima::before { content: ''; position: absolute; left: 32px; width: 16px; height: 16px; background: var(--branco); transform: rotate(45deg); }
+.coach__balao--baixo::before { top: -7px; }
+.coach__balao--cima::before { bottom: -7px; }
+.coach__passos { display: flex; gap: 6px; margin-bottom: 10px; }
+.coach__passos i { width: 8px; height: 8px; border-radius: 4px; background: var(--linha); transition: width .25s, background .25s; }
+.coach__passos i.on { width: 22px; background: var(--sinal); }
+.coach__balao b { display: block; font-size: 19px; line-height: 1.25; }
+.coach__balao p { margin: 6px 0 12px; font-size: 16px; line-height: 1.45; }
+.coach__acoes { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.coach__pular { min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--azul-medio); font-weight: 700; font-size: 15px; cursor: pointer; }
+.coach__ok { min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--verde); color: var(--branco); font-weight: 800; font-size: 16px; cursor: pointer; }
+@keyframes coach-entra { from { opacity: 0; } }
+@keyframes coach-sobe { from { opacity: 0; transform: translateY(10px); } }
+@keyframes coach-pulso { 0% { box-shadow: 0 0 0 0 rgba(239, 159, 39, .6); } 100% { box-shadow: 0 0 0 14px rgba(239, 159, 39, 0); } }
+@media (prefers-reduced-motion: reduce) { .coach__recorte, .coach__recorte::after, .coach__balao, .coach__fundo, .coach__sombra { animation: none; } }

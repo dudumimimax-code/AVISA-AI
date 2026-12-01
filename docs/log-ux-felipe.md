@@ -120,6 +120,18 @@ Cada relato para confirmar virou um cartão com:
 - Barra de quantos vizinhos já confirmaram e **Ver relato**.
 - Código: `TaskCard` em `src/screens/Tasks.jsx`, nome do lugar em `src/services/lugar.js`, estilos `.tcard` em `styles.css`.
 
+## 5d. Guia na primeira visita de Tasks, Blog e Pontos
+
+Sem tela azul: a explicação aparece em cima da própria aba. Tudo escurece de leve, menos a parte explicada (recorte com contorno laranja pulsando), e um balão branco curto fica logo abaixo. São 2 ou 3 passos, com "Pular" e "Próximo"/"Entendi".
+
+- **Tasks:** o que são (a IA pediu ajuda a quem mora perto) › vá até o local e confirme (10 vizinhos e o relato segue para a Prefeitura; 1 ponto) › aba Resolvidos.
+- **Blog:** destaques da semana › relatório da IA do seu bairro › notícias que importam.
+- **Pontos:** duas formas de ganhar › sua cartela (nível de fiscal, sem prometer prêmio).
+- **Painel:** ainda sem guia (mais complexo, fica para depois).
+- Uma vez por aparelho e por aba (`guia-tasks`, `guia-blog`, `guia-pontos` no localStorage). Só começa depois das boas-vindas e quando o conteúdo carregou.
+- Código: `src/components/Guia.jsx` (passos em cada tela: `GUIA_TASKS`, `GUIA_BLOG`, `GUIA_PONTOS`); estilos `.coach` em `styles.css` (`.guia` já existia para outra coisa).
+- Subtítulo de Pontos virou "Cada ajuda à cidade vira ponto. Junte pontos e suba de nível de fiscal." (antes: "Os pontos viram prêmio").
+
 ## 6. O que mudou por baixo (sem tela nova)
 
 - **Tasks** publicadas leem os relatos reais pela IA no Render, que lê a planilha.
@@ -133,6 +145,7 @@ Cada relato para confirmar virou um cartão com:
 - [ ] Pings no Início normal: piscar sempre é bom ou cansa? Dá para piscar só no gancho.
 - [ ] Tela Relato: as 4 etapas e os dados mostrados bastam?
 - [ ] Início: altura do mapa em celular pequeno (o botão Relatar precisa aparecer sem rolar?).
+- [ ] Guias: textos e número de passos. Escurecer 55% é o bastante?
 - [ ] Tasks: a foto de 168 px de altura e a frase padrão por categoria funcionam?
 - [ ] Início: cartão de pontos. A faixa de luz passando é demais? Os nomes dos níveis funcionam?
 - [ ] Menu: ordem dos itens e se "Meus serviços" é o melhor nome.
