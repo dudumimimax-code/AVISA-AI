@@ -683,3 +683,19 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .rcard__ilustra { position: absolute; right: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(4, 44, 83, .7); color: var(--branco); font-size: 10px; font-weight: 700; }
 .rcard__rodape { margin: 0; color: var(--azul-medio); font-size: 12px; }
 .rcard__rodape a { color: inherit; }
+
+/* Pontos: mesma linguagem do Início (cartão azul) e do Relatar (quadrados) */
+.ganhos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+.ganho { text-decoration: none; }
+.ganho__mais { position: absolute; top: 8px; right: 8px; padding: 2px 9px; border-radius: 999px; background: var(--sinal-claro); color: var(--aviso-texto); font-weight: 900; font-size: 14px; }
+.niveis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.niveis li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px 10px; border: 2px solid var(--linha); border-radius: 14px; background: var(--branco); text-align: center; }
+.niveis b { font-size: 13px; line-height: 1.15; color: var(--texto); }
+.niveis small { color: var(--azul-medio); font-size: 11px; }
+.niveis__marca { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--azul-claro); color: var(--azul-medio); font-weight: 800; font-size: 14px; }
+.niveis li.is-feito .niveis__marca { background: var(--verde); color: var(--branco); }
+.niveis li.is-atual { border-color: var(--sinal); background: #fffaf0; box-shadow: 0 0 0 3px rgba(239, 159, 39, .2); }
+.niveis li.is-atual .niveis__marca { background: var(--azul); color: var(--sinal-claro); }
+.niveis li.is-atual .niveis__marca svg { fill: var(--sinal-claro); }
+.em-breve { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 2px dashed var(--linha); border-radius: 18px; color: var(--azul-medio); text-align: center; }
+.em-breve b { color: var(--azul); font-size: 16px; }

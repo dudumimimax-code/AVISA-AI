@@ -142,6 +142,15 @@ A aba Tasks › Resolvidos usa o mesmo cartão das Tasks, com:
 - Mostra os 8 resolvidos da base fictícia mais perto da pessoa. Médias de hoje: buraco 43 dias, descarte 36, esgoto 26, desmatamento 24.
 - Código: `src/components/Resolvidos.jsx`; dados em `RESOLVIDOS_EXEMPLO`, `MEDIA_DIAS` e `resolvidosPerto` em `src/services/perto.js`; estilos `.rcard` em `styles.css`.
 
+## 5f. Menos texto e uma identidade só (01/12, pedido do Carlos)
+
+O app começou a ter texto demais. Regra nova: **Início chamativo; o resto, enxuto.** Explicação longa só no detalhe (Ver relato) ou no guia de primeira visita.
+
+- **Tasks:** subtítulo virou "Confirme as evidências dos seus vizinhos. Cada confirmação vale 1 ponto." (saiu "a IA ficou em dúvida"). O cartão perdeu a frase de descrição; o que a IA viu aparece só em Ver relato.
+- **Resolvidos:** ficou só "13 dias até o conserto", o selo "Abaixo/Acima da média" e o protocolo. Saíram as barras de comparação e a linha do tempo. O "depois" agora tem **foto ilustrativa** por categoria (Wikimedia Commons, selo "Foto ilustrativa" e crédito): asfalto novo, rua limpa do centro de Cotia, boca de lobo limpa, plantio de mudas nativas. Arquivos em `public/depois/` com `creditos.json`.
+- **Relatar:** as categorias viraram **4 quadrados (2 x 2)** com ícone grande na cor do mapa; o escolhido ganha borda na cor e selo de check (`CategoryPicker.jsx`, estilos `.cat`). Ganhou guia de 3 passos: comece pelo problema › 3 passos em menos de 1 minuto › a IA confere na hora.
+- **Pontos:** refeita com a linguagem do Início e do Relatar: o mesmo **cartão azul** de progresso no topo, **dois quadrados** para ganhar (Relatar e Confirmar, selo "+1"), a escada de **níveis de fiscal** (feito, atual com estrela, próximos) e "Recompensas: em breve, parceiros de Cotia". Saíram a cartela tracejada e os parceiros de exemplo (prometiam prêmio).
+
 ## 6. O que mudou por baixo (sem tela nova)
 
 - **Tasks** publicadas leem os relatos reais pela IA no Render, que lê a planilha.
@@ -155,11 +164,12 @@ A aba Tasks › Resolvidos usa o mesmo cartão das Tasks, com:
 - [ ] Pings no Início normal: piscar sempre é bom ou cansa? Dá para piscar só no gancho.
 - [ ] Tela Relato: as 4 etapas e os dados mostrados bastam?
 - [ ] Início: altura do mapa em celular pequeno (o botão Relatar precisa aparecer sem rolar?).
-- [ ] Resolvidos: o relatório (dias e média) passa a sensação de solução? Vale ter foto do depois?
+- [ ] Resolvidos: as fotos ilustrativas do depois passam a sensação de solução sem enganar?
 - [ ] Guias: textos e número de passos. Escurecer 55% é o bastante?
 - [ ] Tasks: a foto de 168 px de altura e a frase padrão por categoria funcionam?
 - [ ] Início: cartão de pontos. A faixa de luz passando é demais? Os nomes dos níveis funcionam?
 - [ ] Menu: ordem dos itens e se "Meus serviços" é o melhor nome.
+- [ ] Blog: dá para enxugar mais o texto (o Carlos achou que tem texto demais)?
 - [ ] Brilho de Pontos: intensidade. Hoje pulsa sempre; pode pulsar só quando houver ponto novo.
 - [ ] Sem login, uma pessoa pode confirmar o mesmo relato de vários celulares. Aceitável no protótipo; com gov.br, resolve.
 

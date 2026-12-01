@@ -7,15 +7,16 @@ import { IconEstrela, IconSeta } from './Icons';
 // A cada CONFIG.PONTOS_META pontos (o `meta` que vem da API) sobe um nível. Tocar leva à aba Pontos.
 const R = 40;
 const VOLTA = 2 * Math.PI * R;
-const NIVEIS = ['Vizinho atento', 'Fiscal do bairro', 'Fiscal de Cotia', 'Guardião de Cotia'];
+export const NIVEIS = ['Vizinho atento', 'Fiscal do bairro', 'Fiscal de Cotia', 'Guardião de Cotia'];
 
-export default function ProgressoPontos({ pontos }) {
+export default function ProgressoPontos({ pontos, link = true }) {
   const porNivel = pontos.meta || 5;
   const total = pontos.total || 0;
   const nivel = Math.floor(total / porNivel) + 1;
   const nome = NIVEIS[Math.min(nivel, NIVEIS.length) - 1];
   const feitos = total % porNivel; // pontos dentro do nível atual
   const faltam = porNivel - feitos;
+  const Caixa = link ? Link : 'div'; // na própria aba Pontos o cartão não é link
   const [cheio, setCheio] = useState(false); // o anel enche ao aparecer
   useEffect(() => {
     const t = requestAnimationFrame(() => setCheio(true));
@@ -29,7 +30,7 @@ export default function ProgressoPontos({ pontos }) {
   const confirmacoes = pontos.confirmacoes || 0;
 
   return (
-    <Link className="progresso" to="/pontos" aria-label={`${total} ${total === 1 ? 'ponto' : 'pontos'}. Nível ${nivel}, ${nome}. ${proximo} Ver seus pontos.`}>
+    <Caixa className="progresso" {...(link ? { to: '/pontos' } : {})} aria-label={`${total} ${total === 1 ? 'ponto' : 'pontos'}. Nível ${nivel}, ${nome}. ${proximo}${link ? ' Ver seus pontos.' : ''}`}>
       <span className="progresso__brilho" aria-hidden="true" />
       <svg className="progresso__anel" viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r={R} className="progresso__trilho" />
@@ -59,7 +60,7 @@ export default function ProgressoPontos({ pontos }) {
           {relatos} {relatos === 1 ? 'relato' : 'relatos'} · {confirmacoes} {confirmacoes === 1 ? 'confirmação' : 'confirmações'}
         </span>
       </span>
-      <IconSeta className="progresso__seta" width={18} height={18} aria-hidden="true" />
-    </Link>
+      {link && <IconSeta className="progresso__seta" width={18} height={18} aria-hidden="true" />}
+    </Caixa>
   );
 }
