@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import Screen from '../components/Screen';
 import Guia from '../components/Guia';
 import Carrossel from '../components/Carrossel';
-import { IconCesta, IconCheck, IconIA, IconJornal } from '../components/Icons';
+import { IconCheck, IconIA, IconJornal } from '../components/Icons';
 import { api } from '../services/api';
 import { dividirBlog, formatarData } from '../services/blog';
 
-const ICONE = { noticia: IconJornal, patrocinador: IconCesta, avisa: IconCheck };
+const ICONE = { noticia: IconJornal, avisa: IconCheck };
 
 function ItemNoticia({ n }) {
   const Icone = ICONE[n.tipo] || IconJornal;
@@ -40,9 +40,9 @@ function ItemNoticia({ n }) {
 
 // Guia da primeira visita (components/Guia.jsx)
 const GUIA_BLOG = [
-  { alvo: '.carrossel', titulo: 'O que está acontecendo em Cotia', texto: 'Os destaques da semana: notícias da Prefeitura e novidades do AVISA.AÍ. Deslize para o lado para ver mais.' },
-  { alvo: '.ia', titulo: 'O relatório da IA do seu bairro', texto: 'A IA junta os relatos dos moradores e mostra onde estão os problemas, o que mais aparece e o que deve piorar no próximo mês.' },
-  { alvo: '.noticias', titulo: 'Notícias que importam', texto: 'Meio ambiente, saneamento, zeladoria e saúde em Cotia. Toque numa notícia para ler a matéria completa na fonte.' },
+  { alvo: '.carrossel', titulo: 'Destaques de Cotia', texto: 'Notícias da Prefeitura e do AVISA.AÍ. Deslize para ver mais.' },
+  { alvo: '.ia', titulo: 'Relatório da IA', texto: 'Onde estão os problemas e o que deve piorar no próximo mês, a partir dos relatos dos moradores.' },
+  { alvo: '.noticias', titulo: 'Mais notícias', texto: 'Toque numa notícia para ler a matéria completa.' },
 ];
 
 export default function Blog() {
@@ -55,6 +55,8 @@ export default function Blog() {
     setBlog(null);
     api
       .listarBlog()
+      // sem patrocinados: prometiam prêmio (decisão de 01/12/2026, só prometer o que der para entregar)
+      .then((lista) => lista.filter((n) => n.tipo !== 'patrocinador'))
       .then((lista) => setBlog({ ...dividirBlog(lista), simulado: lista.some((n) => n.simulado) }))
       .catch(() => setErro(true));
     // o resumo do relatório é opcional: se falhar, a aba continua com o resto
@@ -66,14 +68,7 @@ export default function Blog() {
   }, [carregar]);
 
   return (
-    <Screen
-      hero={
-        <>
-          <h1>Blog</h1>
-          <p>Notícias de Cotia e o relatório da IA sobre a sua cidade</p>
-        </>
-      }
-    >
+    <Screen titulo="Blog" subtitulo="Notícias de Cotia.">
       <Guia id="blog" passos={GUIA_BLOG} />
       {erro && (
         <div className="erro" role="alert">
@@ -87,16 +82,11 @@ export default function Blog() {
 
       {relatorio && (
         <>
-          <h2 className="sub">Relatório de IA</h2>
+          <h2 className="sub">Relatório da IA</h2>
           <section className="ia" aria-label="Resumo do relatório de IA">
             <span className="selo-ia"><IconIA />Gerado por IA</span>
-            <div>
-              <h3>{relatorio.chamada}</h3>
-              <p className="meta">Previsão para {relatorio.previsaoMes || 'o próximo mês'}</p>
-            </div>
-            <p><b>{relatorio.titulo}</b></p>
-            {relatorio.resumo && <p>{relatorio.resumo}</p>}
-            <Link className="btn btn--primary" to="/blog/relatorio">Ler o relatório completo</Link>
+            <h3>{relatorio.titulo || relatorio.chamada}</h3>
+            <Link className="btn btn--primary" to="/blog/relatorio">Ver o relatório</Link>
           </section>
         </>
       )}
@@ -110,7 +100,7 @@ export default function Blog() {
         </>
       )}
 
-      {blog?.simulado && <p className="aviso">Notícias de exemplo, só para demonstração.</p>}
+      {blog?.simulado && <p className="meta">Exemplo para demonstração.</p>}
     </Screen>
   );
 }

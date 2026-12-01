@@ -149,6 +149,7 @@ O app começou a ter texto demais. Regra nova: **Início chamativo; o resto, enx
 - **Tasks:** subtítulo virou "Confirme as evidências dos seus vizinhos. Cada confirmação vale 1 ponto." (saiu "a IA ficou em dúvida"). O cartão perdeu a frase de descrição; o que a IA viu aparece só em Ver relato.
 - **Resolvidos:** ficou só "13 dias até o conserto", o selo "Abaixo/Acima da média" e o protocolo. Saíram as barras de comparação e a linha do tempo. O "depois" agora tem **foto ilustrativa** por categoria (Wikimedia Commons, selo "Foto ilustrativa" e crédito): asfalto novo, rua limpa do centro de Cotia, boca de lobo limpa, plantio de mudas nativas. Arquivos em `public/depois/` com `creditos.json`.
 - **Relatar:** as categorias viraram **4 quadrados (2 x 2)** com ícone grande na cor do mapa; o escolhido ganha borda na cor e selo de check (`CategoryPicker.jsx`, estilos `.cat`). Ganhou guia de 3 passos: comece pelo problema › 3 passos em menos de 1 minuto › a IA confere na hora.
+- **Blog:** sem a faixa azul (cabeçalho igual às outras abas, "Blog · Notícias de Cotia."); o cartão do relatório da IA ficou só com a manchete e "Ver o relatório"; os **patrocinados saíram** (carrossel e lista), porque prometiam prêmio; guia com textos de uma linha.
 - **Pontos:** refeita com a linguagem do Início e do Relatar: o mesmo **cartão azul** de progresso no topo, **dois quadrados** para ganhar (Relatar e Confirmar, selo "+1"), a escada de **níveis de fiscal** (feito, atual com estrela, próximos) e "Recompensas: em breve, parceiros de Cotia". Saíram a cartela tracejada e os parceiros de exemplo (prometiam prêmio).
 
 ## 6. O que mudou por baixo (sem tela nova)
@@ -169,7 +170,6 @@ O app começou a ter texto demais. Regra nova: **Início chamativo; o resto, enx
 - [ ] Tasks: a foto de 168 px de altura e a frase padrão por categoria funcionam?
 - [ ] Início: cartão de pontos. A faixa de luz passando é demais? Os nomes dos níveis funcionam?
 - [ ] Menu: ordem dos itens e se "Meus serviços" é o melhor nome.
-- [ ] Blog: dá para enxugar mais o texto (o Carlos achou que tem texto demais)?
 - [ ] Brilho de Pontos: intensidade. Hoje pulsa sempre; pode pulsar só quando houver ponto novo.
 - [ ] Sem login, uma pessoa pode confirmar o mesmo relato de vários celulares. Aceitável no protótipo; com gov.br, resolve.
 
