@@ -41,6 +41,8 @@ Não é tutorial: **uma tela** no azul da abertura e, logo depois, o próprio In
    - **Sem relatos a 2 km:** "Não encontramos nenhum relato perto de você. Que bom! Quer relatar alguma coisa?", com **Relatar um problema** e "Explorar o app";
    - **Sem GPS, ou fora de Cotia:** o mesmo, a partir do centro de Cotia.
    - **Ver depois:** o menu ☰ ganhou **Relatos perto de mim**, que repete o gancho. A tela avisa isso embaixo.
+   - **Todo Início aproxima:** mesmo fora do gancho, toda vez que o Início abre o mapa voa de Cotia inteira até os 2 km da pessoa (sem os pings caindo um a um).
+   - **"Reduzir movimento" ligado no sistema** (comum em Windows enxuto, com efeitos de animação desligados): antes o ping parava de piscar. Agora não cresce nem cai, mas segue piscando com um halo fixo que acende e apaga devagar. O brilho da aba Pontos também continua.
    - O `?gancho=1` sai da URL assim que o modo liga: voltar de um detalhe cai no Início normal, sem repetir os pings.
    - **Relatos:** os reais da planilha + os de exemplo enquanto for protótipo. No produto final, `VITE_RELATOS_EXEMPLO=false` (em `config.js`) e só os reais pingam.
 

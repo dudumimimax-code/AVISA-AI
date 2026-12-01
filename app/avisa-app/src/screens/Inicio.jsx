@@ -34,6 +34,7 @@ function Mapa({ centro, temPosicao, relatos, animar, aoPingar }) {
   const caixa = useRef(null);
   const mapa = useRef(null);
   const camada = useRef(null);
+  const aproximou = useRef(false); // toda vez que o Início abre, o mapa voa de Cotia inteira até a região da pessoa
 
   useEffect(() => {
     const m = L.map(caixa.current, {
@@ -76,8 +77,11 @@ function Mapa({ centro, temPosicao, relatos, animar, aoPingar }) {
     });
     const ping = (r, cai) => L.marker([r.lat, r.lng], { icon: iconePing(r, cai), keyboard: false }).bindPopup(balaoRelato(r, SITUACAO[r.status]), POPUP).addTo(g);
 
-    if (animar) {
+    if (animar || !aproximou.current) {
+      aproximou.current = true;
       m.flyToBounds(L.latLng(centro.lat, centro.lng).toBounds(RAIO_M * 2), { padding: [16, 16], duration: VOO_MS / 1000 });
+    }
+    if (animar) {
       pingam.forEach((r, i) =>
         timers.push(setTimeout(() => { ping(r, true); aoPingar(i + 1); }, VOO_MS + 200 + i * INTERVALO_PING_MS))
       );

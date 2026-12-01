@@ -446,7 +446,7 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
   0%, 100% { filter: drop-shadow(0 0 3px rgba(250, 199, 117, .8)) drop-shadow(0 0 6px rgba(239, 159, 39, .35)); }
   50% { filter: drop-shadow(0 0 6px rgba(250, 199, 117, 1)) drop-shadow(0 0 14px rgba(239, 159, 39, .75)); }
 }
-@media (prefers-reduced-motion: reduce) { .nav__item--brilho svg, .menu__painel, .menu__fundo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .menu__painel, .menu__fundo { animation: none; } } /* o brilho só muda de luz, não se move: fica */
 .inicio__mapa { background: #e8e9e4; isolation: isolate; }
 .mapa-fundo { filter: grayscale(0.85) brightness(1.04); } /* igual ao painel */
 
@@ -506,7 +506,14 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .voce { position: relative; display: block; width: 22px; height: 22px; }
 .voce i { position: absolute; inset: 4px; border-radius: 50%; background: #0c447c; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(12, 68, 124, .35); }
 .voce::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: rgba(24, 95, 165, .25); animation: ping-onda 2.2s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .ping, .ping::before, .ping::after, .voce::after, .tutorial__mapa--carregando { animation: none; } }
+/* "Reduzir movimento" ligado no sistema (comum em Windows enxuto, com efeitos de animação desligados):
+   o ping não cresce nem cai, mas continua piscando com um halo fixo que acende e apaga devagar. */
+@media (prefers-reduced-motion: reduce) {
+  .ping, .ping::after { animation: none; }
+  .ping::before { transform: scale(1.9); animation: ping-acende 1.8s ease-in-out infinite; }
+  .voce::after { animation: none; opacity: .6; }
+}
+@keyframes ping-acende { 0%, 100% { opacity: 0; } 50% { opacity: .4; } }
 
 /* Balão do relato no mapa (services/mapaCotia.js) */
 .balao { display: flex; flex-direction: column; gap: 2px; }
