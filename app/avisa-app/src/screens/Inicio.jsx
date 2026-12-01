@@ -6,23 +6,16 @@ import Screen from '../components/Screen';
 import { IconCamera, IconLocal, IconSeta } from '../components/Icons';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
-import { metrosEntre } from '../services/location';
+import { RAIO_PERTO_M as RAIO_M, SITUACAO, ordenarPorDistancia } from '../services/perto';
 import { CONFIG, CATEGORIAS } from '../config';
-import base from '../../../../dados/base_simulada.json';
 import { anelDoLimite } from '../../../../dados/limite/geometria.mjs';
 import limiteCotia from '../../../../dados/limite/cotia_limite.geojson?raw';
 
 // Início "mapa primeiro": o que está acontecendo perto de quem abriu o app.
 // Mistura os relatos de exemplo da base fictícia (dados/base_simulada.json) com os relatos reais que
 // aguardam vizinhos (planilha, via api.listarTasks). A tela avisa que o mapa tem dados de exemplo.
-const RAIO_M = 2000;
 const CORES = { buraco: '#eb6834', descarte: '#4a3aa7', esgoto: '#2a78d6', desmatamento: '#1baa7a' }; // as do painel
 const ROTULO = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.rotulo]));
-const SITUACAO = {
-  aguardando: 'Precisa de vizinhos',
-  confirmado: 'Validado, na fila da prefeitura',
-  em_atendimento: 'Prefeitura atendendo',
-};
 const NIVEL = ['', 'leve', 'médio', 'urgente'];
 
 // Mesmo visual do mapa do painel (dados/dashboard/src/Mapa.jsx): fundo cinza, fora de Cotia escurecido
@@ -41,19 +34,6 @@ function destacarCotia(m) {
   L.polygon([MUNDO, COTIA], { ...camadas[0], stroke: false, fillColor: '#22282e', fillOpacity: 0.5 }).addTo(m);
   L.polygon(COTIA, { ...camadas[1], fill: false, color: '#22282e', weight: 2.5 }).addTo(m);
 }
-
-const EXEMPLOS = base.relatos
-  .filter((r) => SITUACAO[r.status])
-  .map((r) => ({
-    id: r.id,
-    categoria: r.categoria === 'descarte_irregular' ? 'descarte' : r.categoria,
-    nivel: r.nivel,
-    lat: r.lat,
-    lng: r.lon,
-    status: r.status,
-    bairro: r.bairro,
-    real: false,
-  }));
 
 const metros = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 
@@ -130,10 +110,7 @@ export default function Inicio() {
   }, [usuario.id, centro.lat, centro.lng]);
 
   const relatos = useMemo(
-    () =>
-      [...reais, ...EXEMPLOS]
-        .map((r) => ({ ...r, distancia: metrosEntre(centro.lat, centro.lng, r.lat, r.lng) }))
-        .sort((a, b) => a.distancia - b.distancia),
+    () => ordenarPorDistancia(centro, reais),
     [reais, centro.lat, centro.lng]
   );
   const noRaio = relatos.filter((r) => r.distancia <= RAIO_M);

@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
 import Abertura from './components/Abertura';
+import Tutorial from './components/Tutorial';
 import Relato from './screens/Relato';
 import Resultado from './screens/Resultado';
 import Tasks from './screens/Tasks';
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/inicio" replace />} />
       </Routes>
       <BottomNav />
+      <Tutorial />
       <Abertura />
     </div>
   );

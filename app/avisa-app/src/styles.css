@@ -458,3 +458,35 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .inicio__gps-onda--2 { animation-delay: 1s; }
 @keyframes gps-onda { from { transform: scale(.35); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .inicio__gps-onda { animation: none; opacity: .6; } }
+.abertura__carga { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--sinal); transform-origin: left; animation: abertura-carga linear both; }
+@keyframes abertura-carga { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Tutorial de boas-vindas (components/Tutorial.jsx), no azul da abertura */
+.tutorial {
+  position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; padding: 0 24px calc(24px + env(safe-area-inset-bottom));
+  background: radial-gradient(120% 80% at 50% 25%, var(--azul-medio) 0%, var(--azul) 55%, var(--texto) 100%); color: var(--azul-claro);
+  animation: abertura-sobe .4s ease-out both;
+}
+.tutorial__topo { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.tutorial__marca { color: var(--branco); font-weight: 900; font-size: 20px; }
+.tutorial__marca b { color: var(--sinal); }
+.tutorial__pular { min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--linha); font-weight: 700; cursor: pointer; }
+.tutorial__corpo { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; max-width: 420px; width: 100%; margin: 0 auto; animation: abertura-sobe .45s ease-out both; }
+.tutorial__icone { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--azul-medio); border: 3px solid var(--sinal); color: var(--branco); }
+.tutorial h1 { color: var(--branco); font-size: 27px; line-height: 1.2; }
+.tutorial p { font-size: 18px; line-height: 1.45; }
+.tutorial__fluxo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+.tutorial__fluxo li { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--raio); background: rgba(255, 255, 255, .1); color: var(--branco); font-weight: 600; font-size: 15px; }
+.tutorial__fluxo svg { color: var(--sinal-claro); flex: none; }
+.tutorial__premio { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--raio); background: rgba(250, 199, 117, .16); border: 1px solid rgba(250, 199, 117, .5); font-size: 16px !important; }
+.tutorial__premio b { color: var(--sinal-claro); }
+.tutorial__premio svg { flex: none; color: var(--sinal-claro); }
+.tutorial__numero { color: var(--sinal); font-size: 88px; font-weight: 900; line-height: .9; animation: abertura-pum .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+.tutorial__rodape { display: flex; flex-direction: column; align-items: stretch; gap: 10px; max-width: 420px; width: 100%; margin: 0 auto; }
+.tutorial__pontos { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
+.tutorial__pontos i { width: 8px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .35); transition: width .25s, background .25s; }
+.tutorial__pontos i.on { width: 24px; background: var(--sinal); }
+.tutorial__btn { min-height: 56px; border: 0; border-radius: 999px; background: var(--verde); color: var(--branco); font-size: 18px; font-weight: 800; cursor: pointer; }
+.tutorial__btn:disabled { opacity: .75; cursor: progress; }
+.tutorial__link { min-height: 44px; border: 0; background: transparent; color: var(--linha); font-weight: 700; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .tutorial, .tutorial__corpo { animation: none; } }

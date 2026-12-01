@@ -87,28 +87,47 @@ export function AppProvider({ children }) {
   const [aberturaPronta, setAberturaPronta] = useState(() => Boolean(sessionStorage.getItem('avisa:abertura-vista')));
   const terminarAbertura = useCallback(() => setAberturaPronta(true), []);
 
-  // GPS para o "perto de você": pedido só depois da abertura, com uma pausa curta para a tela inicial aparecer.
+  // Tutorial de boas-vindas (components/Tutorial.jsx): uma vez por aparelho, logo depois da abertura.
+  const [tutorialFeito, setTutorialFeito] = useState(() => Boolean(load('tutorial-feito', false)));
+  const concluirTutorial = useCallback(() => {
+    save('tutorial-feito', true);
+    setTutorialFeito(true);
+  }, []);
+
+  // GPS para o "perto de você".
   // esperando: ainda sem resposta | pronto: temos um local (agora ou de outra visita) | negado: sem permissão ou sem sinal
+  // Primeira visita: quem pede é o botão "Ativar GPS" do tutorial. Nas próximas: depois da abertura, com uma pausa curta.
   // Sem GPS, as telas usam o centro de Cotia. O relato pega o GPS de novo na hora de enviar.
   const [gps, setGps] = useState(() => (usuario?.localizacao ? 'pronto' : 'esperando'));
   const gpsPedido = useRef(false);
+  const pedirGps = useCallback(() => {
+    gpsPedido.current = true;
+    return localAtual({ endereco: false })
+      .then((localizacao) => {
+        atualizarUsuario({ localizacao });
+        setGps('pronto');
+        return localizacao;
+      })
+      .catch((erro) => {
+        setGps((antes) => (antes === 'pronto' ? 'pronto' : 'negado')); // local de outra visita continua valendo
+        throw erro;
+      });
+  }, [atualizarUsuario]);
+  const recusarGps = useCallback(() => {
+    gpsPedido.current = true;
+    setGps((antes) => (antes === 'pronto' ? 'pronto' : 'negado'));
+  }, []);
+
   useEffect(() => {
-    if (!aberturaPronta || gpsPedido.current) return undefined;
-    const t = setTimeout(() => {
-      gpsPedido.current = true; // marcado aqui: se o efeito for desfeito antes da pausa, o pedido ainda acontece
-      localAtual({ endereco: false })
-        .then((localizacao) => {
-          atualizarUsuario({ localizacao });
-          setGps('pronto');
-        })
-        .catch(() => setGps((antes) => (antes === 'pronto' ? 'pronto' : 'negado'))); // local de outra visita continua valendo
-    }, PAUSA_GPS_MS);
+    if (!aberturaPronta || !tutorialFeito || gpsPedido.current) return undefined;
+    // marcado dentro do timeout: se o efeito for desfeito antes da pausa, o pedido ainda acontece
+    const t = setTimeout(() => !gpsPedido.current && pedirGps().catch(() => {}), PAUSA_GPS_MS);
     return () => clearTimeout(t);
-  }, [aberturaPronta, atualizarUsuario]);
+  }, [aberturaPronta, tutorialFeito, pedirGps]);
 
   const value = useMemo(
-    () => ({ usuario, pontos, registrar, entrarComEmail, entrarComGoogle, entrarComCpf, entrarComGovBr, sair, atualizarUsuario, atualizarPontos, aplicarPontos, aberturaPronta, terminarAbertura, gps }),
-    [usuario, pontos, registrar, entrarComEmail, entrarComGoogle, entrarComCpf, entrarComGovBr, sair, atualizarUsuario, atualizarPontos, aplicarPontos, aberturaPronta, terminarAbertura, gps]
+    () => ({ usuario, pontos, registrar, entrarComEmail, entrarComGoogle, entrarComCpf, entrarComGovBr, sair, atualizarUsuario, atualizarPontos, aplicarPontos, aberturaPronta, terminarAbertura, gps, pedirGps, recusarGps, tutorialFeito, concluirTutorial }),
+    [usuario, pontos, registrar, entrarComEmail, entrarComGoogle, entrarComCpf, entrarComGovBr, sair, atualizarUsuario, atualizarPontos, aplicarPontos, aberturaPronta, terminarAbertura, gps, pedirGps, recusarGps, tutorialFeito, concluirTutorial]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

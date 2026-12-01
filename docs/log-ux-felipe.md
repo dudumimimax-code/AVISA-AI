@@ -23,11 +23,21 @@ O secretário do Meio Ambiente pediu um protótipo funcionando. O app foi public
 
 Fundo azul, "AVISA.AÍ" entra crescendo, traço laranja e a frase **"O aplicativo dos 300 mil fiscais."** com "Cotia inteira de olho na cidade." embaixo.
 
-- Dura cerca de 2,5 s. Tocar em qualquer lugar pula.
+- Dura 10 s, com uma barrinha laranja de carregamento embaixo (tempo de ler e sensação de app abrindo). Tocar em qualquer lugar pula.
 - Aparece uma vez por visita (`sessionStorage`): reabrir a aba mostra de novo; navegar entre abas, não.
 - Respeita "reduzir movimento" do sistema.
 - Código: `src/components/Abertura.jsx`; estilos em `styles.css` (bloco "Abertura").
 - O "300 mil" é a população de Cotia (fonte no CONTEXTO.md). Se mudar a frase, manter número com fonte.
+
+## 2b. Boas-vindas (primeira vez no aparelho)
+
+Não é tutorial: são duas telas rápidas no azul da abertura, que já levam ao mapa.
+
+1. **Uma frase + GPS:** "Viu um problema na cidade? Avisa aí." O app ajuda a Prefeitura de Cotia a encontrar problemas ambientais; com o GPS, mostra o que está perto. Botões **Ativar GPS** e "Agora não". O pedido do navegador sai do toque no botão (aceito com mais frequência).
+2. **O gancho:** número grande, "7 relatos abertos a até 2 km de você", quantos precisam de vizinhos e a recompensa (1 ponto por relato, cesta básica com 5). Botão "Ver o que está perto de mim" vai ao Início. Sem GPS: "Cotia inteira já está de olho", a partir do centro.
+
+- Código: `src/components/Tutorial.jsx`; conta os relatos com `src/services/perto.js` (o mesmo cálculo do Início, então o número bate).
+- Aparece uma vez por aparelho (`tutorial-feito` no localStorage). Para ver de novo: limpar os dados do site.
 
 ## 3. Início novo: mapa primeiro
 
@@ -44,7 +54,7 @@ Fundo azul, "AVISA.AÍ" entra crescendo, traço laranja e a frase **"O aplicativ
 Detalhes:
 
 - Dados: relatos de exemplo de `dados/base_simulada.json` (situação aguardando, confirmado ou em atendimento) + relatos reais da planilha (os que esperam vizinhos).
-- **GPS só depois da abertura:** o pedido do navegador não cobre mais a entrada. O app espera a abertura terminar, dá 0,7 s de pausa e só então pede (`PAUSA_GPS_MS` em `AppContext.jsx`).
+- **GPS:** na primeira visita, quem pede é o botão das boas-vindas. Nas próximas, o app espera a abertura terminar e dá 0,7 s de pausa antes de pedir (`PAUSA_GPS_MS` em `AppContext.jsx`). O pedido nunca cobre a abertura.
 - **Enquanto o GPS não responde,** o Início mostra "Procurando onde você está" (alfinete com ondas) em vez do mapa, com o botão "Usar o centro de Cotia" para quem não quer responder.
 - Negou ou sem sinal: segue pelo centro de Cotia, e a tela diz isso. Local de outra visita continua valendo.
 - Visual copiado de `dados/dashboard/src/Mapa.jsx` (`destacarCotia` e `.mapa-fundo`). Se o painel mudar o estilo, mudar nos dois.
@@ -76,7 +86,8 @@ A estrela da barra de baixo ganhou uma luz amarela pulsando de leve. A estrela c
 
 ## Pontos para você olhar
 
-- [ ] Abertura: duração (2,5 s) e frase. Vale testar com gente de fora.
+- [ ] Abertura: duração (10 s) e frase. Vale testar com gente de fora.
+- [ ] Boas-vindas: texto da primeira tela e o gancho do número.
 - [ ] Início: altura do mapa em celular pequeno (o botão Relatar precisa aparecer sem rolar?).
 - [ ] Início: 4 relatos na lista é o número certo?
 - [ ] Menu: ordem dos itens e se "Meus serviços" é o melhor nome.

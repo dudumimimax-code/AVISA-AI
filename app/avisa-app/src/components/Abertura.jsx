@@ -4,7 +4,7 @@ import { useApp } from '../state/AppContext';
 // Tela de abertura: fundo azul, a marca entra com impacto e a frase fica um instante.
 // Aparece uma vez por visita (sessionStorage): reabrir a aba no pitch mostra de novo; navegar dentro do app não.
 // Toque em qualquer lugar pula.
-const DURACAO_MS = 2600;
+const DURACAO_MS = 10000; // tempo de ler a frase com calma e sentir que o app está abrindo
 const SAIDA_MS = 450;
 const CHAVE = 'avisa:abertura-vista';
 
@@ -47,6 +47,7 @@ export default function Abertura() {
       </p>
       <p className="abertura__sub">Cotia inteira de olho na cidade.</p>
       <span className="abertura__pular">Toque para entrar</span>
+      <i className="abertura__carga" style={{ animationDuration: `${DURACAO_MS}ms` }} aria-hidden="true" />
     </div>
   );
 }
