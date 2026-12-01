@@ -145,13 +145,16 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 - **Entrada:** sem login (30/11: a tela de CPF atrapalhou o pitch). O app abre direto no Início; cada aparelho ganha um usuário anônimo (`state/AppContext.jsx`) que guarda pontos, protocolos e tasks confirmadas. Sem botão Sair. gov.br é a próxima fase.
 - **Abertura:** fundo azul, "O aplicativo dos 300 mil fiscais" (`components/Abertura.jsx`), uma vez por visita.
 - **Menu:** barra de baixo Início · Blog · Relatar · Tasks · Pontos (com brilho amarelo) · Painel; menu ☰ no topo com Meus serviços (antigo Início), protocolos, resolvidos, blog, painel e 193.
-- **Início:** mapa primeiro com relatos perto (exemplo + reais) e botão Relatar aqui. Log de UX para o Felipe: [docs/log-ux-felipe.md](docs/log-ux-felipe.md).
-- **Início:** cartão da cesta básica ("Faltam N ações") com botão para Relatar.
+- **Boas-vindas:** uma tela (frase + Ativar GPS) e depois o Início em modo gancho (`#/inicio?gancho=1`): o mapa voa até a pessoa e os relatos a 2 km pingam um a um. Menu ☰ › Relatos perto de mim repete.
+- **Início:** mapa primeiro (sempre aproxima nos 2 km da pessoa; relatos perto piscando), botão Relatar aqui e cartão de **pontos e nível de fiscal** (Vizinho atento › Fiscal do bairro › Fiscal de Cotia › Guardião de Cotia). Balão do relato com foto, Ver detalhes (`#/relato/:id` ou task) e Ver rota. Log de UX para o Felipe: [docs/log-ux-felipe.md](docs/log-ux-felipe.md).
+- **Sem promessa de prêmio (01/12):** "cesta básica" saiu de todo o app; só "recompensa", sem dizer qual. Só prometer o que der para entregar.
+- **Guia de primeira visita** (`components/Guia.jsx`): recorte iluminado + balão, sem tela azul, uma vez por aba, em Tasks, Blog e Pontos.
 - **Relatar:** passo 1 categoria + carrossel de avisos (onde você está pelo GPS, o que acontece depois, ponto); passo 2 guia "O que a IA aceita" + 3 a 5 fotos; passo 3 revisão e envio. Local pelo **GPS do celular** na hora (o Android tira o GPS das fotos). Fora de Cotia, o envio é bloqueado. Rascunho no IndexedDB (não perde fotos se a página recarregar).
 - **Câmera:** abre direto no celular, sem galeria (testado pelo grupo).
-- **Tasks:** só relatos reais `precisa_vizinhos`, lidos da planilha pelo servidor do app (`vite.planilha.js`, chave de leitura fica no PC). "Ver relato" → descrição da IA, como chegar (Google Maps a pé), progresso de **10 vizinhos**, confirmar com foto.
+- **Tasks:** cartão com foto, rua e bairro (Nominatim, `services/lugar.js`), distância e uma frase. Só relatos reais `precisa_vizinhos`, lidos da planilha pelo servidor do app (`vite.planilha.js`, chave de leitura fica no PC). "Ver relato" → descrição da IA, como chegar (Google Maps a pé), progresso de **10 vizinhos**, confirmar com foto.
 - **Fora do local:** a mais de 150 m do problema, um pop-up (`components/AvisoLocal.jsx`) avisa e oferece a rota, sem abrir a câmera. A margem do GPS conta até 100 m a favor. `VITE_RAIO_CONFIRMACAO` muda o raio. Para demonstrar a confirmação no pitch, é preciso estar perto do ponto ou aumentar o raio.
-- **Pontos:** como ganhar, cesta e recompensas de parceiros com nomes **genéricos** (Pizzaria/Atacado/Mercado Parceiro).
+- **Resolvidos (Tasks):** resolvidos da base fictícia mais perto da pessoa, com foto do banco de treino, antes e depois (o "depois" é um selo Resolvido até haver foto da Prefeitura) e relatório automático: dias até o conserto, comparado com a média de Cotia da categoria, e linha Relatado › Validado › Resolvido.
+- **Pontos:** como ganhar, cartela até a "recompensa" e recompensas de parceiros com nomes **genéricos** (Pizzaria/Atacado/Mercado Parceiro).
 - **Blog:** notícias reais da Prefeitura com link (meio ambiente, saneamento, zeladoria e saúde), fotos de Cotia do Wikimedia Commons com crédito nas principais, patrocinados fictícios.
 - **Relatório de IA (Blog):** previsão por bairro para o próximo mês, a manchete e os 3 pontos escritos pelo LLM no painel (`/painel/api/resumo/ultimo`; sem painel, textos fixos com o selo "Exemplo"), bairros com mais relatos e relatos por categoria. A previsão por bairro e os números são **fixos** em `services/adapters/mock.js`: se o painel ou a base mudar, atualizar à mão.
 
@@ -168,6 +171,7 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 
 ## Para depois
 
+- **Guia de primeira visita no Painel** (pedido do Carlos, 01/12): fazer no painel da secretaria o mesmo esquema do app (`app/avisa-app/src/components/Guia.jsx`: recorte iluminado + balão curto, 2 a 3 passos por página, uma vez por aparelho). Deixado para depois porque o painel é mais complexo de explicar; começar por Mapa (modos e filtros), Visão geral e Prioridades.
 - Confirmações dos vizinhos contam só no aparelho (suficiente para o piloto); falta a API e o `Code.gs` gravarem na planilha.
 - Previsão: trocar a chuva fictícia por previsão do tempo real, validar o método com dados reais e ligar o relatório do app ao cálculo do painel. Há um plano (ainda não executado) em `dados/planejado.md`: dados reais de via, córrego, densidade e chuva, calibração do modelo de agravamento e preços com fonte.
 - Fotos novas do Commons não entraram em `ia/fotos_teste` (níveis precisam de revisão do grupo).

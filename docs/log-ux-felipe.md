@@ -132,6 +132,16 @@ Sem tela azul: a explicação aparece em cima da própria aba. Tudo escurece de 
 - Código: `src/components/Guia.jsx` (passos em cada tela: `GUIA_TASKS`, `GUIA_BLOG`, `GUIA_PONTOS`); estilos `.coach` em `styles.css` (`.guia` já existia para outra coisa).
 - Subtítulo de Pontos virou "Cada ajuda à cidade vira ponto. Junte pontos e suba de nível de fiscal." (antes: "Os pontos viram prêmio").
 
+## 5e. Resolvidos com antes e depois
+
+A aba Tasks › Resolvidos usa o mesmo cartão das Tasks, com:
+
+- **Antes e depois** lado a lado. Antes: foto do banco de treino da IA (não são reais). Depois: por enquanto, um selo verde "Resolvido · Foto da Prefeitura após o serviço", até a Prefeitura mandar fotos de verdade (não inventamos foto de conserto).
+- Título, nível, bairro e distância.
+- **Relatório do atendimento, automático** (ninguém precisa escrever): "13 dias até o conserto", selo "Abaixo da média"/"Acima da média", barras comparando com a média de Cotia para a categoria e a linha Relatado › Validado (pela IA ou por N vizinhos) › Resolvido, com datas.
+- Mostra os 8 resolvidos da base fictícia mais perto da pessoa. Médias de hoje: buraco 43 dias, descarte 36, esgoto 26, desmatamento 24.
+- Código: `src/components/Resolvidos.jsx`; dados em `RESOLVIDOS_EXEMPLO`, `MEDIA_DIAS` e `resolvidosPerto` em `src/services/perto.js`; estilos `.rcard` em `styles.css`.
+
 ## 6. O que mudou por baixo (sem tela nova)
 
 - **Tasks** publicadas leem os relatos reais pela IA no Render, que lê a planilha.
@@ -145,6 +155,7 @@ Sem tela azul: a explicação aparece em cima da própria aba. Tudo escurece de 
 - [ ] Pings no Início normal: piscar sempre é bom ou cansa? Dá para piscar só no gancho.
 - [ ] Tela Relato: as 4 etapas e os dados mostrados bastam?
 - [ ] Início: altura do mapa em celular pequeno (o botão Relatar precisa aparecer sem rolar?).
+- [ ] Resolvidos: o relatório (dias e média) passa a sensação de solução? Vale ter foto do depois?
 - [ ] Guias: textos e número de passos. Escurecer 55% é o bastante?
 - [ ] Tasks: a foto de 168 px de altura e a frase padrão por categoria funcionam?
 - [ ] Início: cartão de pontos. A faixa de luz passando é demais? Os nomes dos níveis funcionam?

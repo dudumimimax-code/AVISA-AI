@@ -43,3 +43,47 @@ export function ordenarPorDistancia(centro, reais = []) {
     .map((r) => ({ ...r, distancia: metrosEntre(centro.lat, centro.lng, r.lat, r.lng) }))
     .sort((a, b) => a.distancia - b.distancia);
 }
+
+// ---------- Resolvidos (aba Tasks › Resolvidos) ----------
+// Relatos resolvidos da base fictícia, com foto do banco de treino (não são reais). O "relatório" de cada um é
+// automático, calculado das datas: dias do relato ao conserto e a média de Cotia para a mesma categoria.
+// Ninguém precisa escrever nada.
+const DIA_MS = 86400000;
+const dias = (de, ate) => Math.max(1, Math.round((Date.parse(ate) - Date.parse(de)) / DIA_MS));
+
+export const RESOLVIDOS_EXEMPLO = base.relatos
+  .filter((r) => r.status === 'resolvido' && r.resolvido_em && r.data)
+  .map((r) => ({
+    id: r.id,
+    protocolo: r.protocolo,
+    categoria: r.categoria === 'descarte_irregular' ? 'descarte' : r.categoria,
+    nivel: r.nivel,
+    lat: r.lat,
+    lng: r.lon,
+    bairro: r.bairro,
+    data: r.data,
+    resolvidoEm: r.resolvido_em,
+    validadoPor: r.validado_por,
+    confirmacoes: r.confirmacoes,
+    dias: dias(r.data, r.resolvido_em),
+    fotoUrl: r.foto_exemplo ? PASTA_PAINEL + r.foto_exemplo.replace(/^\.\//, '') : null,
+    credito: CREDITOS[r.foto_exemplo] || null,
+  }));
+
+/** Média de dias até resolver, por categoria (sobre todos os resolvidos da base). */
+export const MEDIA_DIAS = Object.fromEntries(
+  Object.entries(
+    RESOLVIDOS_EXEMPLO.reduce((acc, r) => {
+      (acc[r.categoria] ||= []).push(r.dias);
+      return acc;
+    }, {})
+  ).map(([cat, lista]) => [cat, Math.round(lista.reduce((a, b) => a + b, 0) / lista.length)])
+);
+
+/** Os resolvidos mais perto de `centro`, com a distância. */
+export function resolvidosPerto(centro, quantos = 8) {
+  return RESOLVIDOS_EXEMPLO
+    .map((r) => ({ ...r, distancia: metrosEntre(centro.lat, centro.lng, r.lat, r.lng) }))
+    .sort((a, b) => a.distancia - b.distancia)
+    .slice(0, quantos);
+}
