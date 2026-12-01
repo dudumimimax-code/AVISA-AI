@@ -3,12 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import L from 'leaflet';
 import Screen from '../components/Screen';
 import ProgressoPontos from '../components/ProgressoPontos';
-import { IconCamera, IconCesta, IconLocal, IconPessoas } from '../components/Icons';
+import { IconCamera, IconLocal } from '../components/Icons';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
 import { RAIO_PERTO_M as RAIO_M, SITUACAO, ordenarPorDistancia } from '../services/perto';
 import { CONFIG } from '../config';
-import { CORES, LIMITES_COTIA, ROTULO, balaoRelato, destacarCotia, fundoCinza, metros } from '../services/mapaCotia';
+import { CORES, LIMITES_COTIA, balaoRelato, destacarCotia, fundoCinza } from '../services/mapaCotia';
 
 // Início "mapa primeiro": o que está acontecendo perto de quem abriu o app.
 // Mistura os relatos de exemplo da base fictícia (dados/base_simulada.json) com os relatos reais que
@@ -101,34 +101,6 @@ function Mapa({ centro, temPosicao, relatos, animar, aoPingar }) {
   }, [centro.lat, centro.lng, temPosicao, relatos, animar, aoPingar]);
 
   return <div ref={caixa} className="inicio__mapa" role="region" aria-label="Mapa dos relatos perto de você" />;
-}
-
-// Missão do dia, logo abaixo do progresso: o próximo ponto que a pessoa pode ganhar agora.
-// Com relato real perto esperando vizinhos, é confirmar o mais próximo; sem, é relatar.
-function Missao({ relatos }) {
-  const alvo = relatos.find((r) => r.real && r.status === 'aguardando');
-  if (alvo) {
-    return (
-      <Link className="missao" to={`/tasks/${encodeURIComponent(alvo.id)}`}>
-        <span className="missao__icone" style={{ '--cor': CORES[alvo.categoria] || '#185fa5' }}><IconPessoas width={24} height={24} /></span>
-        <span className="missao__texto">
-          <small>Missão de agora</small>
-          <b>Confirme um {(ROTULO[alvo.categoria] || 'relato').toLowerCase()} a {metros(alvo.distancia)} de você</b>
-        </span>
-        <span className="missao__ponto">+{CONFIG.PONTOS_POR_CONFIRMACAO}</span>
-      </Link>
-    );
-  }
-  return (
-    <Link className="missao" to="/relatar">
-      <span className="missao__icone"><IconCamera width={24} height={24} /></span>
-      <span className="missao__texto">
-        <small>Missão de agora</small>
-        <b>Viu algo errado na rua? Relate e ganhe ponto</b>
-      </span>
-      <span className="missao__ponto">+{CONFIG.PONTOS_POR_RELATO}</span>
-    </Link>
-  );
 }
 
 export default function Inicio() {
@@ -228,12 +200,7 @@ export default function Inicio() {
             <IconCamera width={24} height={24} /> Relatar um problema
           </Link>
         ) : (
-          !carregando && (
-            <p className="inicio__premio">
-              <IconCesta width={24} height={24} />
-              <span><b>Cada relato aceito vale 1 ponto.</b> Com {CONFIG.PONTOS_META}, você ganha uma cesta básica.</span>
-            </p>
-          )
+          !carregando && <ProgressoPontos pontos={pontos} />
         )}
         <button type="button" className="btn btn--ghost" onClick={pularGancho}>
           {terminou || nenhum ? 'Explorar o app' : 'Pular e explorar o app'}
@@ -254,7 +221,6 @@ export default function Inicio() {
       </Link>
 
       <ProgressoPontos pontos={pontos} />
-      <Missao relatos={relatos || []} />
 
       <p className="meta inicio__aviso">
         {avisoLocal} {CONFIG.RELATOS_EXEMPLO ? 'O mapa mistura relatos de exemplo com os relatos reais.' : ''}

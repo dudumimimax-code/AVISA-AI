@@ -37,7 +37,7 @@ Não é tutorial: **uma tela** no azul da abertura e, logo depois, o próprio In
 2. **Respondeu (sim ou não), cai direto no Início em modo gancho** (`#/inicio?gancho=1`). Sem tela no meio:
    - o mapa **voa** de Cotia inteira até a pessoa (1,2 s) e desenha o círculo tracejado laranja de 2 km;
    - os relatos perto **pingam um por um** (bolinha na cor da categoria + onda pulsando), e o **número grande sobe junto** logo abaixo do mapa ("6 relatos abertos a até 2 km de você");
-   - depois vem "N precisam de vizinhos para confirmar. Toque nos pontos para ver.", a recompensa (cesta básica) e o botão **Pular e explorar o app** (vira "Explorar o app" quando os pings terminam). Pular fecha o gancho na hora, no mesmo mapa, e mostra o Início normal;
+   - depois vem "N precisam de vizinhos para confirmar. Toque nos pontos para ver.", o cartão de pontos e o botão **Pular e explorar o app** (vira "Explorar o app" quando os pings terminam). Pular fecha o gancho na hora, no mesmo mapa, e mostra o Início normal;
    - **Sem relatos a 2 km:** "Não encontramos nenhum relato perto de você. Que bom! Quer relatar alguma coisa?", com **Relatar um problema** e "Explorar o app";
    - **Sem GPS, ou fora de Cotia:** o mesmo, a partir do centro de Cotia.
    - **Ver depois:** o menu ☰ ganhou **Relatos perto de mim**, que repete o gancho. A tela avisa isso embaixo.
@@ -68,10 +68,9 @@ Tocar num ping (ou bolinha) abre um balão com a **foto**, o que é, a distânci
 1. Mapa com o mesmo visual do painel: fundo em cinza, fora de Cotia escurecido e o contorno oficial do município (IBGE). Abre mostrando Cotia inteira e fica preso nela: dá para aproximar, mas não para arrastar até outra cidade. Mostra os relatos abertos, nas cores do painel: buraco laranja, lixo roxo, esgoto azul, desmatamento verde. Os que estão a até 2 km **pingam** (piscam sem parar), dentro do círculo tracejado; os mais longe são bolinhas paradas (maior = nível mais grave). Tocar abre o balão da seção 2c.
 2. Título "O que está acontecendo perto de você", com "N relatos abertos a até 2 km · N precisam de você".
 3. Botão verde **Relatar aqui**.
-4. **Cartão de progresso até a cesta básica** (no lugar da lista dos 4 relatos, que os pings tornaram desnecessária): cartão azul com anel que **enche ao aparecer** (amarelo com brilho), estrela pulsando no centro com "3/5", uma casinha por ponto, a frase ("Faltam 2 pontos para a cesta básica." / "Seu primeiro ponto está a um relato de distância.") e "2 relatos · 1 confirmação". Uma faixa de luz passa devagar pelo cartão. Com a meta batida, o cartão fica **verde**: "Sua cesta básica está liberada!". Tocar leva à aba Pontos. Código: `src/components/ProgressoPontos.jsx`; estilos `.progresso` em `styles.css`.
-5. **Missão de agora**, logo abaixo: o próximo ponto que dá para ganhar, com selo "+1". Se tem relato real esperando vizinhos, é "Confirme um buraco na rua a 220 m de você" (abre a task mais próxima); se não tem, "Viu algo errado na rua? Relate e ganhe ponto" (abre Relatar). Código: `Missao` em `src/screens/Inicio.jsx`.
-6. Patrocinador fica para quando houver acordo real: entra dentro do cartão ("Cesta básica oferecida por X"), como prêmio, não como anúncio.
-7. Aviso no rodapé: o mapa mistura relatos de exemplo com os reais.
+4. **Cartão de progresso** (no lugar da lista dos 4 relatos, que os pings tornaram desnecessária): cartão azul com anel que **enche ao aparecer** (amarelo com brilho), estrela pulsando no centro com o total de pontos, o **nível de fiscal** ("Nível 2 · Fiscal do bairro"), uma casinha por ponto, "Faltam 3 pontos para o nível 3." e "5 relatos · 2 confirmações". Uma faixa de luz passa devagar pelo cartão. Tocar leva à aba Pontos. Sobe um nível a cada 5 pontos (`PONTOS_META`); nomes em `NIVEIS`: Vizinho atento, Fiscal do bairro, Fiscal de Cotia, Guardião de Cotia. Código: `src/components/ProgressoPontos.jsx`; estilos `.progresso` em `styles.css`. Aparece também no gancho, no lugar do aviso da recompensa.
+   - **Decisão do Carlos (01/12):** o cartão **não promete prêmio** (nada de cesta básica): prometer para a população gera demanda que talvez a gente não consiga atender, e o que se promete tem que ser entregue. Pelo mesmo motivo, saiu a "Missão de agora +1".
+5. Aviso no rodapé: o mapa mistura relatos de exemplo com os reais.
 
 Detalhes:
 
@@ -113,7 +112,8 @@ A estrela da barra de baixo ganhou uma luz amarela pulsando de leve. A estrela c
 - [ ] Pings no Início normal: piscar sempre é bom ou cansa? Dá para piscar só no gancho.
 - [ ] Tela Relato: as 4 etapas e os dados mostrados bastam?
 - [ ] Início: altura do mapa em celular pequeno (o botão Relatar precisa aparecer sem rolar?).
-- [ ] Início: cartão de progresso e missão. A faixa de luz passando é demais? A missão deveria mudar mais (ex.: "confirme 3 esta semana")?
+- [ ] Início: cartão de pontos. A faixa de luz passando é demais? Os nomes dos níveis funcionam?
+- [ ] Cesta básica ainda aparece na aba Pontos, em Meus serviços, no aviso da tela Relatar e no relatório da IA. Falta decidir se sai de tudo.
 - [ ] Menu: ordem dos itens e se "Meus serviços" é o melhor nome.
 - [ ] Brilho de Pontos: intensidade. Hoje pulsa sempre; pode pulsar só quando houver ponto novo.
 - [ ] Sem login, uma pessoa pode confirmar o mesmo relato de vários celulares. Aceitável no protótipo; com gov.br, resolve.
