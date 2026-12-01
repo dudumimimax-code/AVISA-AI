@@ -79,19 +79,19 @@ export default function Servicos() {
         <div className="bonus__texto">
           {pontos.cestaLiberada ? (
             <>
-              <b>Sua cesta básica está liberada!</b>
-              <span>Mostre a tela de Pontos no Mercado Parceiro.</span>
+              <b>Sua recompensa está liberada!</b>
+              <span>Veja os detalhes na tela de Pontos.</span>
             </>
           ) : (
             <>
-              <b>Faltam {faltam} {faltam === 1 ? 'ação' : 'ações'} para ganhar uma cesta básica</b>
+              <b>Faltam {faltam} {faltam === 1 ? 'ação' : 'ações'} para a recompensa</b>
               <span>Viu um problema por perto? Cada relato vale 1 ponto.</span>
             </>
           )}
         </div>
         {/* Relatar vem primeiro: a pessoa fotografa o que está à sua frente, sem ir até o relato de outro vizinho */}
         <Link className="btn btn--primary bonus__btn" to={pontos.cestaLiberada ? '/pontos' : '/relatar'}>
-          {pontos.cestaLiberada ? 'Ver como retirar' : 'Relatar um problema'}
+          {pontos.cestaLiberada ? 'Ver meus pontos' : 'Relatar um problema'}
         </Link>
       </section>
 

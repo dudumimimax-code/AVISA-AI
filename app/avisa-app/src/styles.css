@@ -308,7 +308,7 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .btn--govbr b { font-weight: 800; margin-left: 4px; }
 .btn--govbr:hover:not(:disabled) { background: #0c326f; border-color: #0c326f; }
 
-/* Início: cartão do prêmio (cesta básica) */
+/* Meus serviços: cartão da recompensa */
 .bonus { display: grid; grid-template-columns: 48px 1fr; gap: 12px 14px; align-items: center; margin-bottom: 16px; padding: 16px; border: 1px solid var(--sinal); border-radius: var(--raio); background: var(--aviso-fundo); color: var(--aviso-texto); }
 .bonus__icone { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--sinal-claro); }
 .bonus__icone svg { width: 26px; height: 26px; }
@@ -591,3 +591,24 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
   .progresso__brilho { display: none; }
   .progresso__carga, .progresso__casas i { transition: none; }
 }
+
+/* Tasks: cartão com foto do problema, lugar, distância e uma frase */
+.tcard { overflow: hidden; border: 1px solid var(--linha); border-radius: 18px; background: var(--branco); box-shadow: 0 8px 20px -16px rgba(12, 68, 124, .7); }
+.tcard__foto { position: relative; display: block; height: 168px; background: color-mix(in srgb, var(--cor) 14%, white); }
+.tcard__foto::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 5px; background: var(--cor); }
+.tcard__foto::after { content: ''; position: absolute; inset: auto 0 0; height: 60px; background: linear-gradient(transparent, rgba(4, 44, 83, .35)); pointer-events: none; }
+.tcard__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tcard__semfoto { display: grid; place-items: center; height: 100%; color: var(--cor); }
+.tcard__dist { position: absolute; right: 10px; bottom: 10px; z-index: 1; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--azul); font-weight: 800; font-size: 14px; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+.tcard__corpo { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.tcard__titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.tcard__titulo h2 { margin: 0; font-size: 20px; }
+.tcard__lugar { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-weight: 700; color: var(--texto); }
+.tcard__lugar svg { flex: none; margin-top: 3px; color: var(--cor); }
+.tcard__lugar small { color: var(--azul-medio); font-weight: 600; font-size: 14px; }
+.tcard__sobre { margin: 0; color: var(--cinza); font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tcard__confirma { display: flex; flex-direction: column; gap: 4px; }
+.tcard__barra { display: block; height: 6px; border-radius: 3px; background: var(--azul-claro); overflow: hidden; }
+.tcard__barra i { display: block; height: 100%; min-width: 6px; border-radius: 3px; background: var(--verde); }
+.tcard__confirma small { color: var(--azul-medio); font-size: 13px; }
+.tcard .btn { margin-top: 4px; }

@@ -117,7 +117,7 @@ const SEED_RELATORIO = {
     { nome: 'Ressaca', total: 12 },
     { nome: 'Portão', total: 9 },
   ],
-  patrocinio: 'Relatório apoiado pelo Mercado Parceiro, que doa as cestas básicas',
+  patrocinio: 'Relatório apoiado pelo Mercado Parceiro',
 };
 
 const NIVEL_POR_CATEGORIA = { buraco: 2, descarte: 1, esgoto: 3, desmatamento: 3 };

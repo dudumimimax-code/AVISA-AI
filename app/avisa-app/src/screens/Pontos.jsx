@@ -7,7 +7,8 @@ import { useApp } from '../state/AppContext';
 
 const NOME_CONTA = { relatos: ['relato', 'relatos'], confirmacoes: ['confirmação', 'confirmações'] };
 
-// Pontos: (1) como ganhar, (2) a cesta básica, (3) recompensas dos parceiros.
+// Pontos: (1) como ganhar, (2) a recompensa, (3) recompensas dos parceiros.
+// Sem citar prêmio específico (cesta básica saiu em 01/12/2026): só se promete o que se pode entregar.
 export default function Pontos() {
   const { pontos } = useApp();
   const feitos = Math.min(pontos.total, pontos.meta);
@@ -31,12 +32,12 @@ export default function Pontos() {
         <Link className="btn btn--ghost" to="/tasks">Confirmar relatos</Link>
       </div>
 
-      <h2 className="sub">{pontos.cestaLiberada ? 'Cesta básica liberada!' : `Faltam ${faltam} ${faltam === 1 ? 'ponto' : 'pontos'} para a cesta básica`}</h2>
+      <h2 className="sub">{pontos.cestaLiberada ? 'Recompensa liberada!' : `Faltam ${faltam} ${faltam === 1 ? 'ponto' : 'pontos'} para a recompensa`}</h2>
       <StampCard total={pontos.total} meta={pontos.meta} />
       {pontos.cestaLiberada && (
         <div className="card card--premio">
           <IconCesta width={40} height={40} />
-          <p>Leve um documento com o seu CPF e mostre esta tela no mercado parceiro para retirar a sua cesta.</p>
+          <p>Você completou a cartela! Em breve, as recompensas serão anunciadas aqui.</p>
         </div>
       )}
 

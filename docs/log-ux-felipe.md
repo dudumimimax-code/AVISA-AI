@@ -99,6 +99,27 @@ A estrela da barra de baixo ganhou uma luz amarela pulsando de leve. A estrela c
 - Classe `.nav__item--brilho` em `styles.css`; marcada com `brilho: true` em `BottomNav.jsx`.
 - Para tirar ou levar o brilho para outra aba, basta mudar essa marcação.
 
+## 5b. Sem cesta básica no app
+
+**Decisão do Carlos (01/12):** a ideia da cesta é boa para ganhar a população, mas prometer gera demanda que talvez a gente não consiga atender, e o que se promete tem que ser entregue. A palavra "cesta básica" saiu de todo o app; ficou **"recompensa"**, sem dizer qual.
+
+- Aba Pontos: "Faltam 5 pontos para a recompensa"; cartela completa diz "Em breve, as recompensas serão anunciadas aqui."
+- Meus serviços, aviso da tela Relatar e cartela de carimbos: "recompensa".
+- Relatório da IA (patrocínio de exemplo): "Relatório apoiado pelo Mercado Parceiro", sem falar de cesta.
+- Os parceiros de exemplo em "Mais recompensas" continuam, marcados como exemplo. Vale revisar se ficam no protótipo.
+
+## 5c. Tasks: cartões com foto
+
+Cada relato para confirmar virou um cartão com:
+
+- **Foto do problema** em cima (faixa na cor da categoria e selo com a distância). Sem foto ou foto quebrada: o ícone grande da categoria em fundo da mesma cor.
+- Título + nível.
+- **Onde fica:** rua · bairro, buscado pelas coordenadas do relato no OpenStreetMap (Nominatim, uma consulta por vez e guardado no aparelho; só vão as coordenadas do relato). Sem resposta: "Região do <bairro mais próximo>".
+- **Distância** da pessoa (sem GPS ou fora de Cotia: do centro de Cotia).
+- **Uma frase sobre o problema:** a descrição da IA, quando houver; senão, uma frase padrão por categoria (até 3 linhas).
+- Barra de quantos vizinhos já confirmaram e **Ver relato**.
+- Código: `TaskCard` em `src/screens/Tasks.jsx`, nome do lugar em `src/services/lugar.js`, estilos `.tcard` em `styles.css`.
+
 ## 6. O que mudou por baixo (sem tela nova)
 
 - **Tasks** publicadas leem os relatos reais pela IA no Render, que lê a planilha.
@@ -112,8 +133,8 @@ A estrela da barra de baixo ganhou uma luz amarela pulsando de leve. A estrela c
 - [ ] Pings no Início normal: piscar sempre é bom ou cansa? Dá para piscar só no gancho.
 - [ ] Tela Relato: as 4 etapas e os dados mostrados bastam?
 - [ ] Início: altura do mapa em celular pequeno (o botão Relatar precisa aparecer sem rolar?).
+- [ ] Tasks: a foto de 168 px de altura e a frase padrão por categoria funcionam?
 - [ ] Início: cartão de pontos. A faixa de luz passando é demais? Os nomes dos níveis funcionam?
-- [ ] Cesta básica ainda aparece na aba Pontos, em Meus serviços, no aviso da tela Relatar e no relatório da IA. Falta decidir se sai de tudo.
 - [ ] Menu: ordem dos itens e se "Meus serviços" é o melhor nome.
 - [ ] Brilho de Pontos: intensidade. Hoje pulsa sempre; pode pulsar só quando houver ponto novo.
 - [ ] Sem login, uma pessoa pode confirmar o mesmo relato de vários celulares. Aceitável no protótipo; com gov.br, resolve.

@@ -33,8 +33,8 @@ export default function AvisosRelato({ local, gps, faltamPontos, confirmacoes })
       titulo: 'Vale ponto',
       texto:
         faltamPontos > 0
-          ? `Relato aceito vale +1 ponto. Faltam ${faltamPontos} para a cesta básica.`
-          : 'Relato aceito vale +1 ponto. Sua cesta básica já está liberada!',
+          ? `Relato aceito vale +1 ponto. Faltam ${faltamPontos} para a recompensa.`
+          : 'Relato aceito vale +1 ponto. Sua recompensa já está liberada!',
     },
   ];
 
