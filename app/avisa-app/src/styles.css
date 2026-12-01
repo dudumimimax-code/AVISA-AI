@@ -552,3 +552,59 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .detalhe__dados { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 4px 0; }
 .detalhe__dados dt { color: var(--azul-medio); }
 .detalhe__dados dd { margin: 0; font-weight: 600; }
+
+/* Início: cartão de progresso até a cesta básica (no lugar da lista de relatos) */
+.progresso {
+  position: relative; display: flex; align-items: center; gap: 16px; margin: 0 0 12px; padding: 18px 16px 18px 18px; overflow: hidden;
+  border-radius: 18px; color: var(--branco); text-decoration: none; isolation: isolate;
+  background: radial-gradient(120% 140% at 0% 0%, #1f6db8 0%, var(--azul) 55%, #08345f 100%);
+  box-shadow: 0 10px 24px -12px rgba(12, 68, 124, .7), inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: transform .15s;
+}
+.progresso:active { transform: scale(.985); }
+/* faixa de luz que passa devagar, como brilho de cartão */
+.progresso__brilho { position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .13) 50%, transparent 65%); transform: translateX(-100%); animation: progresso-luz 5s ease-in-out 1s infinite; }
+@keyframes progresso-luz { 0% { transform: translateX(-100%); } 40%, 100% { transform: translateX(100%); } }
+.progresso::after { content: ''; position: absolute; right: -40px; top: -40px; z-index: -1; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(250, 199, 117, .28), transparent 70%); }
+
+.progresso__anel { flex: none; width: 92px; height: 92px; transform: rotate(-90deg); overflow: visible; }
+.progresso__trilho { fill: none; stroke: rgba(255, 255, 255, .14); stroke-width: 9; }
+.progresso__carga {
+  fill: none; stroke: var(--sinal-claro); stroke-width: 9; stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(250, 199, 117, .75));
+  transition: stroke-dashoffset 1.4s cubic-bezier(.3, 1.2, .4, 1) .2s;
+}
+.progresso__centro { position: absolute; left: 18px; top: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 92px; height: 92px; margin-top: -46px; gap: 1px; }
+.progresso__centro svg { color: var(--sinal-claro); fill: var(--sinal-claro); filter: drop-shadow(0 0 5px rgba(250, 199, 117, .9)); animation: brilho-pontos 2.4s ease-in-out infinite; }
+.progresso__centro b { font-size: 26px; font-weight: 900; line-height: 1; }
+.progresso__centro small { font-size: 14px; font-weight: 700; opacity: .7; }
+
+.progresso__texto { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.progresso__rotulo { color: var(--sinal-claro); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.progresso__frase { font-size: 17px; line-height: 1.25; }
+.progresso__casas { display: flex; gap: 5px; }
+.progresso__casas i { flex: 1; max-width: 34px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .18); transition: background .35s, box-shadow .35s; }
+.progresso__casas i.is-on[data-cheio] { background: var(--sinal-claro); box-shadow: 0 0 8px rgba(250, 199, 117, .8); }
+.progresso__conta { color: var(--linha); font-size: 13px; }
+.progresso__seta { flex: none; color: var(--linha); }
+
+.progresso--liberada { background: radial-gradient(120% 140% at 0% 0%, #1a9a76 0%, var(--verde) 55%, #064535 100%); }
+.progresso--liberada .progresso__frase { color: var(--sinal-claro); }
+
+/* Missão de agora: o próximo ponto que dá para ganhar */
+.missao {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px;
+  border: 1px solid var(--linha); border-left: 5px solid var(--sinal); background: var(--branco); color: var(--texto); text-decoration: none;
+  box-shadow: 0 4px 14px -10px rgba(12, 68, 124, .6);
+}
+.missao:active { background: var(--azul-claro); }
+.missao__icone { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--cor, var(--sinal)) 16%, white); color: var(--cor, var(--sinal)); }
+.missao__texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.missao__texto small { color: var(--azul-medio); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.missao__texto b { font-size: 16px; line-height: 1.25; }
+.missao__ponto { flex: none; display: grid; place-items: center; min-width: 46px; height: 32px; padding: 0 10px; border-radius: 999px; background: var(--sinal-claro); color: var(--aviso-texto); font-weight: 900; font-size: 16px; box-shadow: 0 0 0 3px rgba(250, 199, 117, .3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .progresso__brilho { display: none; }
+  .progresso__carga, .progresso__casas i { transition: none; }
+}

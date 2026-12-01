@@ -68,8 +68,10 @@ Tocar num ping (ou bolinha) abre um balão com a **foto**, o que é, a distânci
 1. Mapa com o mesmo visual do painel: fundo em cinza, fora de Cotia escurecido e o contorno oficial do município (IBGE). Abre mostrando Cotia inteira e fica preso nela: dá para aproximar, mas não para arrastar até outra cidade. Mostra os relatos abertos, nas cores do painel: buraco laranja, lixo roxo, esgoto azul, desmatamento verde. Os que estão a até 2 km **pingam** (piscam sem parar), dentro do círculo tracejado; os mais longe são bolinhas paradas (maior = nível mais grave). Tocar abre o balão da seção 2c.
 2. Título "O que está acontecendo perto de você", com "N relatos abertos a até 2 km · N precisam de você".
 3. Botão verde **Relatar aqui**.
-4. Os 4 relatos mais próximos, com distância e situação. Todos abrem o detalhe (os reais, a task).
-5. Aviso no rodapé: o mapa mistura relatos de exemplo com os reais.
+4. **Cartão de progresso até a cesta básica** (no lugar da lista dos 4 relatos, que os pings tornaram desnecessária): cartão azul com anel que **enche ao aparecer** (amarelo com brilho), estrela pulsando no centro com "3/5", uma casinha por ponto, a frase ("Faltam 2 pontos para a cesta básica." / "Seu primeiro ponto está a um relato de distância.") e "2 relatos · 1 confirmação". Uma faixa de luz passa devagar pelo cartão. Com a meta batida, o cartão fica **verde**: "Sua cesta básica está liberada!". Tocar leva à aba Pontos. Código: `src/components/ProgressoPontos.jsx`; estilos `.progresso` em `styles.css`.
+5. **Missão de agora**, logo abaixo: o próximo ponto que dá para ganhar, com selo "+1". Se tem relato real esperando vizinhos, é "Confirme um buraco na rua a 220 m de você" (abre a task mais próxima); se não tem, "Viu algo errado na rua? Relate e ganhe ponto" (abre Relatar). Código: `Missao` em `src/screens/Inicio.jsx`.
+6. Patrocinador fica para quando houver acordo real: entra dentro do cartão ("Cesta básica oferecida por X"), como prêmio, não como anúncio.
+7. Aviso no rodapé: o mapa mistura relatos de exemplo com os reais.
 
 Detalhes:
 
@@ -111,7 +113,7 @@ A estrela da barra de baixo ganhou uma luz amarela pulsando de leve. A estrela c
 - [ ] Pings no Início normal: piscar sempre é bom ou cansa? Dá para piscar só no gancho.
 - [ ] Tela Relato: as 4 etapas e os dados mostrados bastam?
 - [ ] Início: altura do mapa em celular pequeno (o botão Relatar precisa aparecer sem rolar?).
-- [ ] Início: 4 relatos na lista é o número certo?
+- [ ] Início: cartão de progresso e missão. A faixa de luz passando é demais? A missão deveria mudar mais (ex.: "confirme 3 esta semana")?
 - [ ] Menu: ordem dos itens e se "Meus serviços" é o melhor nome.
 - [ ] Brilho de Pontos: intensidade. Hoje pulsa sempre; pode pulsar só quando houver ponto novo.
 - [ ] Sem login, uma pessoa pode confirmar o mesmo relato de vários celulares. Aceitável no protótipo; com gov.br, resolve.

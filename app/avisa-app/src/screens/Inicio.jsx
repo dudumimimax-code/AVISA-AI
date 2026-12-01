@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import L from 'leaflet';
 import Screen from '../components/Screen';
-import { IconCamera, IconCesta, IconLocal, IconSeta } from '../components/Icons';
+import ProgressoPontos from '../components/ProgressoPontos';
+import { IconCamera, IconCesta, IconLocal, IconPessoas } from '../components/Icons';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
 import { RAIO_PERTO_M as RAIO_M, SITUACAO, ordenarPorDistancia } from '../services/perto';
 import { CONFIG } from '../config';
-import { CORES, LIMITES_COTIA, ROTULO, balaoRelato, destacarCotia, detalheDe, fundoCinza, metros } from '../services/mapaCotia';
+import { CORES, LIMITES_COTIA, ROTULO, balaoRelato, destacarCotia, fundoCinza, metros } from '../services/mapaCotia';
 
 // Início "mapa primeiro": o que está acontecendo perto de quem abriu o app.
 // Mistura os relatos de exemplo da base fictícia (dados/base_simulada.json) com os relatos reais que
@@ -102,8 +103,36 @@ function Mapa({ centro, temPosicao, relatos, animar, aoPingar }) {
   return <div ref={caixa} className="inicio__mapa" role="region" aria-label="Mapa dos relatos perto de você" />;
 }
 
+// Missão do dia, logo abaixo do progresso: o próximo ponto que a pessoa pode ganhar agora.
+// Com relato real perto esperando vizinhos, é confirmar o mais próximo; sem, é relatar.
+function Missao({ relatos }) {
+  const alvo = relatos.find((r) => r.real && r.status === 'aguardando');
+  if (alvo) {
+    return (
+      <Link className="missao" to={`/tasks/${encodeURIComponent(alvo.id)}`}>
+        <span className="missao__icone" style={{ '--cor': CORES[alvo.categoria] || '#185fa5' }}><IconPessoas width={24} height={24} /></span>
+        <span className="missao__texto">
+          <small>Missão de agora</small>
+          <b>Confirme um {(ROTULO[alvo.categoria] || 'relato').toLowerCase()} a {metros(alvo.distancia)} de você</b>
+        </span>
+        <span className="missao__ponto">+{CONFIG.PONTOS_POR_CONFIRMACAO}</span>
+      </Link>
+    );
+  }
+  return (
+    <Link className="missao" to="/relatar">
+      <span className="missao__icone"><IconCamera width={24} height={24} /></span>
+      <span className="missao__texto">
+        <small>Missão de agora</small>
+        <b>Viu algo errado na rua? Relate e ganhe ponto</b>
+      </span>
+      <span className="missao__ponto">+{CONFIG.PONTOS_POR_RELATO}</span>
+    </Link>
+  );
+}
+
 export default function Inicio() {
-  const { usuario, gps } = useApp();
+  const { usuario, gps, pontos } = useApp();
   const [params, setParams] = useSearchParams();
   // O ?gancho=1 só liga o modo e sai da URL na hora: voltar de um detalhe cai no Início normal, sem repetir os pings.
   const [gancho, setGancho] = useState(() => params.get('gancho') === '1');
@@ -224,20 +253,8 @@ export default function Inicio() {
         <IconCamera width={24} height={24} /> Relatar aqui
       </Link>
 
-      <ul className="inicio__lista">
-        {(relatos || []).slice(0, 4).map((r) => (
-          <li key={r.id}>
-            <Link className="inicio__item" to={detalheDe(r)}>
-              <i className="inicio__ponto" style={{ background: CORES[r.categoria] }} aria-hidden="true" />
-              <span className="inicio__texto">
-                <b>{ROTULO[r.categoria] || 'Relato'} · {metros(r.distancia)}</b>
-                <small>{SITUACAO[r.status]}{r.real ? ' · relato real' : ` · ${r.bairro}`}</small>
-              </span>
-              <IconSeta width={18} height={18} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <ProgressoPontos pontos={pontos} />
+      <Missao relatos={relatos || []} />
 
       <p className="meta inicio__aviso">
         {avisoLocal} {CONFIG.RELATOS_EXEMPLO ? 'O mapa mistura relatos de exemplo com os relatos reais.' : ''}
