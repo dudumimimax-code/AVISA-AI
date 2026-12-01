@@ -449,3 +449,12 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 @media (prefers-reduced-motion: reduce) { .nav__item--brilho svg, .menu__painel, .menu__fundo { animation: none; } }
 .inicio__mapa { background: #e8e9e4; isolation: isolate; }
 .mapa-fundo { filter: grayscale(0.85) brightness(1.04); } /* igual ao painel */
+
+/* Início esperando o GPS */
+.inicio--esperando .screen__head { padding-top: 32px; text-align: center; }
+.inicio__gps { position: relative; display: grid; place-items: center; width: 140px; height: 140px; margin: 28px auto 32px; color: var(--azul); }
+.inicio__gps svg { position: relative; z-index: 1; }
+.inicio__gps-onda { position: absolute; inset: 0; border-radius: 50%; background: var(--azul-claro); border: 2px solid var(--linha); animation: gps-onda 2s ease-out infinite; }
+.inicio__gps-onda--2 { animation-delay: 1s; }
+@keyframes gps-onda { from { transform: scale(.35); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .inicio__gps-onda { animation: none; opacity: .6; } }

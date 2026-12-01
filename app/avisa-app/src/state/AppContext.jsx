@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CONFIG } from '../config';
 import { api } from '../services/api';
 import { load, save, remove } from '../services/storage';
@@ -8,6 +8,7 @@ const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
 const PONTOS_ZERO = { total: 0, meta: CONFIG.PONTOS_META, cestaLiberada: false };
+const PAUSA_GPS_MS = 700; // depois da abertura, antes de o navegador perguntar do GPS
 
 // Sem tela de login: cada aparelho ganha um usuário anônimo na primeira visita (guarda pontos, protocolos e
 // as tasks já confirmadas). gov.br entra aqui quando o login real existir.
@@ -81,18 +82,33 @@ export function AppProvider({ children }) {
     atualizarPontos();
   }, [atualizarPontos]);
 
-  // Não existe mais a etapa do CEP. Para as listas "perto de você", tenta o GPS em segundo plano, sem travar nada;
-  // sem permissão, as telas usam o centro de Cotia. O relato pega o GPS de novo na hora de enviar.
+  // Abertura (components/Abertura.jsx): enquanto ela passa, o app não pede nada, para o pedido de GPS
+  // do navegador não cobrir a entrada. Já vista nesta visita (recarregou a página): segue direto.
+  const [aberturaPronta, setAberturaPronta] = useState(() => Boolean(sessionStorage.getItem('avisa:abertura-vista')));
+  const terminarAbertura = useCallback(() => setAberturaPronta(true), []);
+
+  // GPS para o "perto de você": pedido só depois da abertura, com uma pausa curta para a tela inicial aparecer.
+  // esperando: ainda sem resposta | pronto: temos um local (agora ou de outra visita) | negado: sem permissão ou sem sinal
+  // Sem GPS, as telas usam o centro de Cotia. O relato pega o GPS de novo na hora de enviar.
+  const [gps, setGps] = useState(() => (usuario?.localizacao ? 'pronto' : 'esperando'));
+  const gpsPedido = useRef(false);
   useEffect(() => {
-    if (!usuario || usuario.localizacao) return;
-    localAtual()
-      .then((localizacao) => atualizarUsuario({ localizacao }))
-      .catch(() => {});
-  }, [usuario?.id, usuario?.localizacao, atualizarUsuario]);
+    if (!aberturaPronta || gpsPedido.current) return undefined;
+    const t = setTimeout(() => {
+      gpsPedido.current = true; // marcado aqui: se o efeito for desfeito antes da pausa, o pedido ainda acontece
+      localAtual({ endereco: false })
+        .then((localizacao) => {
+          atualizarUsuario({ localizacao });
+          setGps('pronto');
+        })
+        .catch(() => setGps((antes) => (antes === 'pronto' ? 'pronto' : 'negado'))); // local de outra visita continua valendo
+    }, PAUSA_GPS_MS);
+    return () => clearTimeout(t);
+  }, [aberturaPronta, atualizarUsuario]);
 
   const value = useMemo(
-    () => ({ usuario, pontos, registrar, entrarComEmail, entrarComGoogle, entrarComCpf, entrarComGovBr, sair, atualizarUsuario, atualizarPontos, aplicarPontos }),
-    [usuario, pontos, registrar, entrarComEmail, entrarComGoogle, entrarComCpf, entrarComGovBr, sair, atualizarUsuario, atualizarPontos, aplicarPontos]
+    () => ({ usuario, pontos, registrar, entrarComEmail, entrarComGoogle, entrarComCpf, entrarComGovBr, sair, atualizarUsuario, atualizarPontos, aplicarPontos, aberturaPronta, terminarAbertura, gps }),
+    [usuario, pontos, registrar, entrarComEmail, entrarComGoogle, entrarComCpf, entrarComGovBr, sair, atualizarUsuario, atualizarPontos, aplicarPontos, aberturaPronta, terminarAbertura, gps]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

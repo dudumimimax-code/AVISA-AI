@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Screen from '../components/Screen';
-import { IconCamera, IconSeta } from '../components/Icons';
+import { IconCamera, IconLocal, IconSeta } from '../components/Icons';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
 import { metrosEntre } from '../services/location';
@@ -114,9 +114,12 @@ function Mapa({ centro, temPosicao, relatos }) {
 }
 
 export default function Inicio() {
-  const { usuario } = useApp();
+  const { usuario, gps } = useApp();
   const [reais, setReais] = useState([]);
+  const [semGps, setSemGps] = useState(false); // tocou em "Usar o centro de Cotia" sem responder ao navegador
   const temPosicao = Boolean(usuario.localizacao?.lat);
+  // Só mostra o "perto de você" depois que o GPS responder (sim ou não): antes disso, as distâncias seriam do lugar errado.
+  const esperandoGps = gps === 'esperando' && !temPosicao && !semGps;
   const centro = temPosicao ? usuario.localizacao : CONFIG.CENTRO_COTIA;
 
   useEffect(() => {
@@ -138,6 +141,21 @@ export default function Inicio() {
   const subtitulo = noRaio.length
     ? `${noRaio.length} ${noRaio.length === 1 ? 'relato aberto' : 'relatos abertos'} a até 2 km${precisam ? ` · ${precisam} ${precisam === 1 ? 'precisa' : 'precisam'} de você` : ''}`
     : 'Nenhum relato aberto a até 2 km. Veja os mais próximos.';
+
+  if (esperandoGps) {
+    return (
+      <Screen classe="inicio inicio--esperando" titulo="Procurando onde você está" subtitulo="Aceite o pedido de localização para ver o que está acontecendo perto de você.">
+        <div className="inicio__gps" aria-hidden="true">
+          <span className="inicio__gps-onda" />
+          <span className="inicio__gps-onda inicio__gps-onda--2" />
+          <IconLocal width={44} height={44} />
+        </div>
+        <button type="button" className="btn btn--ghost" onClick={() => setSemGps(true)}>
+          Usar o centro de Cotia
+        </button>
+      </Screen>
+    );
+  }
 
   return (
     <Screen

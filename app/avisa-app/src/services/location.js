@@ -39,7 +39,8 @@ function porGps() {
 
 // Onde a pessoa está agora, para o relato (vale qualquer que seja o LOCATION_MODE do cadastro).
 // O endereço é só para mostrar na tela; se a busca dele falhar, o ponto continua valendo.
-export async function localAtual() {
+// `endereco: false` pula a busca do endereço por extenso (o Início só precisa do ponto, e mais rápido).
+export async function localAtual({ endereco = true } = {}) {
   if (!navigator.geolocation) throw new Error('Este aparelho não informa a localização.');
   const p = await new Promise((ok, falha) =>
     navigator.geolocation.getCurrentPosition(ok, (e) => falha(e), {
@@ -51,7 +52,7 @@ export async function localAtual() {
     throw new Error(e.code === 1 ? 'Sem permissão para usar a localização.' : 'Não deu para achar sua localização.');
   });
   const local = { lat: p.coords.latitude, lng: p.coords.longitude, origem: 'gps', cep: null, endereco: null, precisao_m: Math.round(p.coords.accuracy) };
-  if (CONFIG.API_MODE === 'mock') return local;
+  if (CONFIG.API_MODE === 'mock' || !endereco) return local;
   try {
     const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=17&lat=${local.lat}&lon=${local.lng}`);
     const a = (await r.json()).address || {};

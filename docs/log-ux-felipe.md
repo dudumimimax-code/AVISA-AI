@@ -44,7 +44,9 @@ Fundo azul, "AVISA.AÍ" entra crescendo, traço laranja e a frase **"O aplicativ
 Detalhes:
 
 - Dados: relatos de exemplo de `dados/base_simulada.json` (situação aguardando, confirmado ou em atendimento) + relatos reais da planilha (os que esperam vizinhos).
-- Sem GPS, as distâncias contam a partir do centro de Cotia, e a tela diz isso.
+- **GPS só depois da abertura:** o pedido do navegador não cobre mais a entrada. O app espera a abertura terminar, dá 0,7 s de pausa e só então pede (`PAUSA_GPS_MS` em `AppContext.jsx`).
+- **Enquanto o GPS não responde,** o Início mostra "Procurando onde você está" (alfinete com ondas) em vez do mapa, com o botão "Usar o centro de Cotia" para quem não quer responder.
+- Negou ou sem sinal: segue pelo centro de Cotia, e a tela diz isso. Local de outra visita continua valendo.
 - Visual copiado de `dados/dashboard/src/Mapa.jsx` (`destacarCotia` e `.mapa-fundo`). Se o painel mudar o estilo, mudar nos dois.
 - O mapa ocupa 46% da altura da tela (`.inicio__mapa`). Ajuste aqui se o botão ficar escondido em celular pequeno.
 

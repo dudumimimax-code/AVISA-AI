@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useApp } from '../state/AppContext';
 
 // Tela de abertura: fundo azul, a marca entra com impacto e a frase fica um instante.
 // Aparece uma vez por visita (sessionStorage): reabrir a aba no pitch mostra de novo; navegar dentro do app não.
@@ -9,6 +10,12 @@ const CHAVE = 'avisa:abertura-vista';
 
 export default function Abertura() {
   const [fase, setFase] = useState(() => (sessionStorage.getItem(CHAVE) ? 'fim' : 'entrando'));
+  const { terminarAbertura } = useApp();
+
+  // Começou a sumir: o app já pode pedir o GPS (AppContext espera por isso).
+  useEffect(() => {
+    if (fase !== 'entrando') terminarAbertura();
+  }, [fase, terminarAbertura]);
 
   useEffect(() => {
     if (fase !== 'entrando') return undefined;
