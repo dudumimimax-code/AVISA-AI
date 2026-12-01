@@ -3,6 +3,11 @@
 import base from '../../../../dados/base_simulada.json';
 import { metrosEntre } from './location';
 import { CONFIG } from '../config';
+import CREDITOS from '../../../../dados/dashboard/public/fotos/creditos.json';
+
+// As fotos de exemplo ficam no painel (dados/dashboard/public/fotos), publicado junto em ./painel/:
+// o app aponta para lá em vez de copiar. Só baixam quando a pessoa toca no relato.
+const PASTA_PAINEL = CONFIG.DASHBOARD_URL.replace(/\/?$/, '/');
 
 export const RAIO_PERTO_M = 2000;
 
@@ -24,6 +29,8 @@ export const EXEMPLOS = !CONFIG.RELATOS_EXEMPLO ? [] : base.relatos
     status: r.status,
     bairro: r.bairro,
     real: false,
+    fotoUrl: r.foto_exemplo ? PASTA_PAINEL + r.foto_exemplo.replace(/^\.\//, '') : null,
+    credito: CREDITOS[r.foto_exemplo] || null, // fotos do Wikimedia Commons: autor e licença são obrigatórios
   }));
 
 /** Relatos (exemplo + reais) com a distância até `centro`, do mais perto ao mais longe. */

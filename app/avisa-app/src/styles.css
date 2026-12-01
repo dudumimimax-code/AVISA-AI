@@ -517,3 +517,13 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .voce i { position: absolute; inset: 4px; border-radius: 50%; background: #0c447c; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(12, 68, 124, .35); }
 .voce::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: rgba(24, 95, 165, .25); animation: ping-onda 2.2s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ping, .ping::before, .ping::after, .voce::after, .tutorial__mapa--carregando { animation: none; } }
+
+/* Balão do relato no mapa (services/mapaCotia.js) */
+.balao { display: flex; flex-direction: column; gap: 2px; }
+.balao__foto { display: block; width: 100%; height: 130px; margin-bottom: 6px; border-radius: 8px; object-fit: cover; background: var(--azul-claro); }
+.balao b { font-size: 16px; }
+.balao span { color: var(--texto); }
+.balao small { color: var(--azul-medio); font-size: 13px; }
+.balao__credito { margin-top: 4px; font-size: 11px !important; }
+.balao__credito a { color: inherit; }
+.leaflet-popup-content { margin: 10px 12px; }

@@ -14,6 +14,26 @@ export const COTIA = anelDoLimite(JSON.parse(limiteCotia)).map(([lon, lat]) => [
 export const LIMITES_COTIA = L.latLngBounds(COTIA);
 const MUNDO = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
 
+const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const urlSegura = (u) => (/^(https?:\/\/|\.?\/)[^\s"'<>]*$/.test(u || '') ? u : null);
+
+/** Balão do relato no mapa: foto (baixa só quando abre), o que é, distância, situação e crédito da foto de exemplo. */
+export function balaoRelato(r, situacao) {
+  const foto = urlSegura(r.fotoUrl);
+  const credito = r.credito
+    ? `<small class="balao__credito">Foto de exemplo: <a href="${escapar(r.credito.pagina)}" target="_blank" rel="noopener noreferrer">${escapar(r.credito.autor)}</a>, ${escapar(r.credito.licenca)}</small>`
+    : '';
+  return (
+    '<div class="balao">' +
+    (foto ? `<img class="balao__foto" src="${escapar(foto)}" alt="" loading="lazy" onerror="this.remove()">` : '') +
+    `<b>${escapar(ROTULO[r.categoria] || 'Relato')}${r.distancia != null ? ` · ${metros(r.distancia)}` : ''}</b>` +
+    `<span>${escapar(situacao || '')}${r.nivel ? ` · nível ${NIVEL[r.nivel] || ''}` : ''}</span>` +
+    `<small>${r.real ? 'Relato real' : `${escapar(r.bairro)} · exemplo`}</small>` +
+    credito +
+    '</div>'
+  );
+}
+
 export const metros = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 
 /** Fundo cinza do OpenStreetMap, como no painel. */

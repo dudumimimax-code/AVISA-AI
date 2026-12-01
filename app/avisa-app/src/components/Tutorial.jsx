@@ -5,7 +5,7 @@ import { useApp } from '../state/AppContext';
 import { CONFIG } from '../config';
 import { api } from '../services/api';
 import { RAIO_PERTO_M, SITUACAO, ordenarPorDistancia } from '../services/perto';
-import { CORES, LIMITES_COTIA, ROTULO, destacarCotia, fundoCinza, metros } from '../services/mapaCotia';
+import { CORES, LIMITES_COTIA, balaoRelato, destacarCotia, fundoCinza } from '../services/mapaCotia';
 import { IconCamera, IconCesta, IconLocal } from './Icons';
 
 // Boas-vindas: uma vez por aparelho, logo depois da abertura, no mesmo azul dela. Não é tutorial:
@@ -56,11 +56,7 @@ function MiniMapa({ centro, temPosicao, relatos, aoPingar }) {
           }),
           keyboard: false,
         })
-          .bindPopup(
-            `<b>${ROTULO[r.categoria] || 'Relato'} · ${metros(r.distancia)}</b><br>${SITUACAO[r.status] || ''}` +
-              `<br><small>${r.real ? 'Relato real' : `${r.bairro} · exemplo`}</small>`,
-            { closeButton: false }
-          )
+          .bindPopup(balaoRelato(r, SITUACAO[r.status]), { closeButton: false, minWidth: 220, maxWidth: 240 })
           .addTo(m);
         aoPingar(i + 1);
       }, 600 + i * INTERVALO_PING_MS)

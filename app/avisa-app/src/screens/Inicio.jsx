@@ -7,7 +7,7 @@ import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
 import { RAIO_PERTO_M as RAIO_M, SITUACAO, ordenarPorDistancia } from '../services/perto';
 import { CONFIG } from '../config';
-import { CORES, LIMITES_COTIA, NIVEL, ROTULO, destacarCotia, fundoCinza, metros } from '../services/mapaCotia';
+import { CORES, LIMITES_COTIA, ROTULO, balaoRelato, destacarCotia, fundoCinza, metros } from '../services/mapaCotia';
 
 // Início "mapa primeiro": o que está acontecendo perto de quem abriu o app.
 // Mistura os relatos de exemplo da base fictícia (dados/base_simulada.json) com os relatos reais que
@@ -49,10 +49,7 @@ function Mapa({ centro, temPosicao, relatos }) {
         fillColor: CORES[r.categoria] || '#185fa5',
         fillOpacity: 0.9,
       })
-        .bindPopup(
-          `<b>${ROTULO[r.categoria] || 'Relato'}</b><br>${SITUACAO[r.status] || ''} · nível ${NIVEL[r.nivel] || ''}` +
-            `<br><small>${r.real ? 'Relato real' : `${r.bairro} · exemplo`}</small>`
-        )
+        .bindPopup(balaoRelato(r, SITUACAO[r.status]), { minWidth: 220, maxWidth: 240 })
         .addTo(g);
     });
     if (temPosicao) {
