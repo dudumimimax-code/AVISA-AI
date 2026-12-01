@@ -89,10 +89,12 @@ export const GUIA_CATEGORIA = {
 
 // Recompensas de patrocinadores (monetização). Nomes GENÉRICOS de propósito: troque pelo parceiro real
 // só depois de um acordo. `conta`: 'relatos' ou 'confirmacoes'; `meta`: quantos para liberar.
+// Parceiros de EXEMPLO (nomes genéricos, sem marca real): mostram a quem contrata o AVISA.AÍ que patrocínio
+// é uma fonte de renda prevista. Na tela, marcados como exemplo.
 export const RECOMPENSAS = [
-  { id: 'pizza', parceiro: 'Pizzaria Parceira', premio: 'Rodízio com 20% de desconto', conta: 'confirmacoes', meta: 8 },
-  { id: 'atacado', parceiro: 'Atacado Parceiro', premio: 'Cupom de R$ 20 em compras acima de R$ 150', conta: 'relatos', meta: 10 },
-  { id: 'mercado', parceiro: 'Mercado do Bairro', premio: '10% de desconto na compra do mês', conta: 'relatos', meta: 5 },
+  { id: 'rodizio', parceiro: 'Pizzaria Parceira', premio: 'Rodízio com 20% de desconto', conta: 'confirmacoes', meta: 8 },
+  { id: 'supermercado', parceiro: 'Supermercado Parceiro', premio: '10% de desconto na compra do mês', conta: 'relatos', meta: 5 },
+  { id: 'mercearia', parceiro: 'Mercearia Parceira', premio: 'Cupom de R$ 15 em compras', conta: 'relatos', meta: 10 },
 ];
 
 export const NIVEIS = {

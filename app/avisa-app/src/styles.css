@@ -699,3 +699,16 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .niveis li.is-atual .niveis__marca svg { fill: var(--sinal-claro); }
 .em-breve { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 2px dashed var(--linha); border-radius: 18px; color: var(--azul-medio); text-align: center; }
 .em-breve b { color: var(--azul); font-size: 16px; }
+
+/* Pontos: recompensas de parceiros (exemplo) */
+.parceiros { display: flex; flex-direction: column; gap: 10px; margin: 0 0 6px; padding: 0; list-style: none; }
+.parceiro { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid var(--linha); border-radius: 18px; background: var(--branco); box-shadow: 0 4px 12px -10px rgba(12, 68, 124, .6); }
+.parceiro.is-ok { border-color: var(--verde); }
+.parceiro__icone { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: var(--aviso-fundo); color: var(--sinal); }
+.parceiro__texto { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.parceiro__texto small { color: var(--azul-medio); font-size: 12px; }
+.parceiro__texto small:first-child { color: var(--aviso-texto); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-size: 11px; }
+.parceiro__texto b { font-size: 16px; line-height: 1.25; color: var(--texto); }
+.parceiro__barra { display: block; height: 6px; border-radius: 3px; background: var(--azul-claro); overflow: hidden; }
+.parceiro__barra i { display: block; height: 100%; min-width: 6px; border-radius: 3px; background: var(--sinal); }
+.parceiro.is-ok .parceiro__barra i { background: var(--verde); }

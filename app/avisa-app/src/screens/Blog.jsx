@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import Screen from '../components/Screen';
 import Guia from '../components/Guia';
 import Carrossel from '../components/Carrossel';
-import { IconCheck, IconIA, IconJornal } from '../components/Icons';
+import { IconCesta, IconCheck, IconIA, IconJornal } from '../components/Icons';
 import { api } from '../services/api';
 import { dividirBlog, formatarData } from '../services/blog';
 
-const ICONE = { noticia: IconJornal, avisa: IconCheck };
+const ICONE = { noticia: IconJornal, patrocinador: IconCesta, avisa: IconCheck };
 
 function ItemNoticia({ n }) {
   const Icone = ICONE[n.tipo] || IconJornal;
@@ -55,8 +55,6 @@ export default function Blog() {
     setBlog(null);
     api
       .listarBlog()
-      // sem patrocinados: prometiam prêmio (decisão de 01/12/2026, só prometer o que der para entregar)
-      .then((lista) => lista.filter((n) => n.tipo !== 'patrocinador'))
       .then((lista) => setBlog({ ...dividirBlog(lista), simulado: lista.some((n) => n.simulado) }))
       .catch(() => setErro(true));
     // o resumo do relatório é opcional: se falhar, a aba continua com o resto
