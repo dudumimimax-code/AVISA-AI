@@ -2,6 +2,7 @@
 // (dados/base_simulada.json) que ainda estão abertos. Os reais vêm de api.listarTasks.
 import base from '../../../../dados/base_simulada.json';
 import { metrosEntre } from './location';
+import { CONFIG } from '../config';
 
 export const RAIO_PERTO_M = 2000;
 
@@ -11,7 +12,8 @@ export const SITUACAO = {
   em_atendimento: 'Prefeitura atendendo',
 };
 
-export const EXEMPLOS = base.relatos
+// Vazio quando CONFIG.RELATOS_EXEMPLO = false (produto final: só relatos reais).
+export const EXEMPLOS = !CONFIG.RELATOS_EXEMPLO ? [] : base.relatos
   .filter((r) => SITUACAO[r.status])
   .map((r) => ({
     id: r.id,

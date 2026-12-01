@@ -42,6 +42,10 @@ export const CONFIG = {
   // (no `npm run dev` o Vite repassa para a porta 5180).
   DASHBOARD_URL: env.VITE_DASHBOARD_URL || './painel/',
 
+  // Protótipo: mapas e boas-vindas misturam relatos de exemplo (dados/base_simulada.json) com os reais.
+  // Produto final: VITE_RELATOS_EXEMPLO=false e só os relatos reais aparecem e "pingam".
+  RELATOS_EXEMPLO: (env.VITE_RELATOS_EXEMPLO ?? 'true') === 'true',
+
   MOCK_LATENCY_MS: 900,
   CENTRO_COTIA: { lat: -23.6032, lng: -46.919 },
 };

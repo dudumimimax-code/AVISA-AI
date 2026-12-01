@@ -1,41 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import Screen from '../components/Screen';
 import { IconCamera, IconLocal, IconSeta } from '../components/Icons';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
 import { RAIO_PERTO_M as RAIO_M, SITUACAO, ordenarPorDistancia } from '../services/perto';
-import { CONFIG, CATEGORIAS } from '../config';
-import { anelDoLimite } from '../../../../dados/limite/geometria.mjs';
-import limiteCotia from '../../../../dados/limite/cotia_limite.geojson?raw';
+import { CONFIG } from '../config';
+import { CORES, LIMITES_COTIA, NIVEL, ROTULO, destacarCotia, fundoCinza, metros } from '../services/mapaCotia';
 
 // Início "mapa primeiro": o que está acontecendo perto de quem abriu o app.
 // Mistura os relatos de exemplo da base fictícia (dados/base_simulada.json) com os relatos reais que
 // aguardam vizinhos (planilha, via api.listarTasks). A tela avisa que o mapa tem dados de exemplo.
-const CORES = { buraco: '#eb6834', descarte: '#4a3aa7', esgoto: '#2a78d6', desmatamento: '#1baa7a' }; // as do painel
-const ROTULO = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.rotulo]));
-const NIVEL = ['', 'leve', 'médio', 'urgente'];
-
-// Mesmo visual do mapa do painel (dados/dashboard/src/Mapa.jsx): fundo cinza, fora de Cotia escurecido
-// e o contorno oficial do município (IBGE). O mapa fica preso em Cotia: dá para aproximar, não para viajar.
-const COTIA = anelDoLimite(JSON.parse(limiteCotia)).map(([lon, lat]) => [lat, lon]);
-const LIMITES_COTIA = L.latLngBounds(COTIA);
-const MUNDO = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
-
-function destacarCotia(m) {
-  const camadas = [['mascara', 350], ['contorno', 450]].map(([nome, z]) => {
-    const painel = m.createPane(nome);
-    painel.style.zIndex = z;
-    painel.style.pointerEvents = 'none';
-    return { pane: nome, renderer: L.svg({ pane: nome, padding: 1 }), interactive: false };
-  });
-  L.polygon([MUNDO, COTIA], { ...camadas[0], stroke: false, fillColor: '#22282e', fillOpacity: 0.5 }).addTo(m);
-  L.polygon(COTIA, { ...camadas[1], fill: false, color: '#22282e', weight: 2.5 }).addTo(m);
-}
-
-const metros = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 
 function Mapa({ centro, temPosicao, relatos }) {
   const caixa = useRef(null);
@@ -53,11 +29,7 @@ function Mapa({ centro, temPosicao, relatos }) {
     });
     m.fitBounds(LIMITES_COTIA.pad(0.02));
     m.setMinZoom(m.getZoom() - 0.5); // afastar no máximo um pouco além do município inteiro
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '© OpenStreetMap · Limite: IBGE',
-      className: 'mapa-fundo',
-    }).addTo(m);
+    fundoCinza(m);
     destacarCotia(m);
     L.control.zoom({ position: 'bottomright' }).addTo(m);
     camada.current = L.layerGroup().addTo(m);
@@ -166,7 +138,7 @@ export default function Inicio() {
       </ul>
 
       <p className="meta inicio__aviso">
-        {temPosicao ? 'Distâncias a partir de onde você está.' : 'Sem GPS: distâncias a partir do centro de Cotia.'} O mapa mistura relatos de exemplo com os relatos reais.
+        {temPosicao ? 'Distâncias a partir de onde você está.' : 'Sem GPS: distâncias a partir do centro de Cotia.'} {CONFIG.RELATOS_EXEMPLO ? 'O mapa mistura relatos de exemplo com os relatos reais.' : ''}
       </p>
     </Screen>
   );

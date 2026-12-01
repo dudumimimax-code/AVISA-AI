@@ -34,9 +34,12 @@ Fundo azul, "AVISA.AÍ" entra crescendo, traço laranja e a frase **"O aplicativ
 Não é tutorial: são duas telas rápidas no azul da abertura, que já levam ao mapa.
 
 1. **Uma frase + GPS:** "Viu um problema na cidade? Avisa aí." O app ajuda a Prefeitura de Cotia a encontrar problemas ambientais; com o GPS, mostra o que está perto. Botões **Ativar GPS** e "Agora não". O pedido do navegador sai do toque no botão (aceito com mais frequência).
-2. **O gancho:** número grande, "7 relatos abertos a até 2 km de você", quantos precisam de vizinhos e a recompensa (1 ponto por relato, cesta básica com 5). Botão "Ver o que está perto de mim" vai ao Início. Sem GPS: "Cotia inteira já está de olho", a partir do centro.
+2. **O gancho, com mini-mapa:** mapa no estilo do painel, centrado na pessoa (ponto azul com halo) e com um círculo tracejado laranja de 2 km. Os relatos vão **pingando um por um** (bolinha na cor da categoria + onda pulsando), e o **número grande sobe junto** a cada ping. Tocar num ping mostra o que é, a distância e a situação. Embaixo: quantos precisam de vizinhos, a recompensa e "Ver o que está perto de mim".
+   - **Sem relatos a 2 km:** "Não encontramos nenhum relato perto de você. Que bom! Quer relatar alguma coisa?", com "Relatar um problema" e "Ver o mapa de Cotia".
+   - **Sem GPS:** o mesmo, a partir do centro de Cotia.
+   - **Relatos:** os reais da planilha + os de exemplo enquanto for protótipo. No produto final, `VITE_RELATOS_EXEMPLO=false` (em `config.js`) e só os reais pingam, no Início também.
 
-- Código: `src/components/Tutorial.jsx`; conta os relatos com `src/services/perto.js` (o mesmo cálculo do Início, então o número bate).
+- Código: `src/components/Tutorial.jsx` (pings e mini-mapa em `MiniMapa`; estilos `.ping` e `.voce` em `styles.css`); visual de mapa comum em `src/services/mapaCotia.js`; conta os relatos com `src/services/perto.js` (o mesmo cálculo do Início, então o número bate).
 - Aparece uma vez por aparelho (`tutorial-feito` no localStorage). Para ver de novo: limpar os dados do site.
 
 ## 3. Início novo: mapa primeiro
