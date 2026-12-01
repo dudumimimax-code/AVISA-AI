@@ -35,7 +35,7 @@ Fundo azul, "AVISA.AÍ" entra crescendo, traço laranja e a frase **"O aplicativ
 
 **Como ficou** (`src/screens/Inicio.jsx`):
 
-1. Mapa (OpenStreetMap, Leaflet) com os relatos abertos perto da pessoa, nas cores do painel: buraco laranja, lixo roxo, esgoto azul, desmatamento verde. Bolinha maior = nível mais grave. Tocar abre um balão com categoria, situação e bairro.
+1. Mapa com o mesmo visual do painel: fundo em cinza, fora de Cotia escurecido e o contorno oficial do município (IBGE). Abre mostrando Cotia inteira e fica preso nela: dá para aproximar, mas não para arrastar até outra cidade. Mostra os relatos abertos, nas cores do painel: buraco laranja, lixo roxo, esgoto azul, desmatamento verde. Bolinha maior = nível mais grave. Tocar abre um balão com categoria, situação e bairro.
 2. Título "O que está acontecendo perto de você", com "N relatos abertos a até 2 km · N precisam de você".
 3. Botão verde **Relatar aqui**.
 4. Os 4 relatos mais próximos, com distância e situação. Os reais (que precisam de vizinhos) abrem a task.
@@ -45,6 +45,7 @@ Detalhes:
 
 - Dados: relatos de exemplo de `dados/base_simulada.json` (situação aguardando, confirmado ou em atendimento) + relatos reais da planilha (os que esperam vizinhos).
 - Sem GPS, as distâncias contam a partir do centro de Cotia, e a tela diz isso.
+- Visual copiado de `dados/dashboard/src/Mapa.jsx` (`destacarCotia` e `.mapa-fundo`). Se o painel mudar o estilo, mudar nos dois.
 - O mapa ocupa 46% da altura da tela (`.inicio__mapa`). Ajuste aqui se o botão ficar escondido em celular pequeno.
 
 ## 4. Menu hambúrguer (☰)

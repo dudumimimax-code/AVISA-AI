@@ -9,6 +9,8 @@ import { api } from '../services/api';
 import { metrosEntre } from '../services/location';
 import { CONFIG, CATEGORIAS } from '../config';
 import base from '../../../../dados/base_simulada.json';
+import { anelDoLimite } from '../../../../dados/limite/geometria.mjs';
+import limiteCotia from '../../../../dados/limite/cotia_limite.geojson?raw';
 
 // Início "mapa primeiro": o que está acontecendo perto de quem abriu o app.
 // Mistura os relatos de exemplo da base fictícia (dados/base_simulada.json) com os relatos reais que
@@ -22,6 +24,23 @@ const SITUACAO = {
   em_atendimento: 'Prefeitura atendendo',
 };
 const NIVEL = ['', 'leve', 'médio', 'urgente'];
+
+// Mesmo visual do mapa do painel (dados/dashboard/src/Mapa.jsx): fundo cinza, fora de Cotia escurecido
+// e o contorno oficial do município (IBGE). O mapa fica preso em Cotia: dá para aproximar, não para viajar.
+const COTIA = anelDoLimite(JSON.parse(limiteCotia)).map(([lon, lat]) => [lat, lon]);
+const LIMITES_COTIA = L.latLngBounds(COTIA);
+const MUNDO = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
+
+function destacarCotia(m) {
+  const camadas = [['mascara', 350], ['contorno', 450]].map(([nome, z]) => {
+    const painel = m.createPane(nome);
+    painel.style.zIndex = z;
+    painel.style.pointerEvents = 'none';
+    return { pane: nome, renderer: L.svg({ pane: nome, padding: 1 }), interactive: false };
+  });
+  L.polygon([MUNDO, COTIA], { ...camadas[0], stroke: false, fillColor: '#22282e', fillOpacity: 0.5 }).addTo(m);
+  L.polygon(COTIA, { ...camadas[1], fill: false, color: '#22282e', weight: 2.5 }).addTo(m);
+}
 
 const EXEMPLOS = base.relatos
   .filter((r) => SITUACAO[r.status])
@@ -44,11 +63,22 @@ function Mapa({ centro, temPosicao, relatos }) {
   const camada = useRef(null);
 
   useEffect(() => {
-    const m = L.map(caixa.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false });
+    const m = L.map(caixa.current, {
+      zoomControl: false,
+      scrollWheelZoom: false,
+      zoomSnap: 0.25,
+      maxBounds: LIMITES_COTIA.pad(0.12), // arrastar para fora de Cotia "bate na parede"
+      maxBoundsViscosity: 1,
+      maxZoom: 18,
+    });
+    m.fitBounds(LIMITES_COTIA.pad(0.02));
+    m.setMinZoom(m.getZoom() - 0.5); // afastar no máximo um pouco além do município inteiro
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© OpenStreetMap',
+      maxZoom: 18,
+      attribution: '© OpenStreetMap · Limite: IBGE',
+      className: 'mapa-fundo',
     }).addTo(m);
+    destacarCotia(m);
     L.control.zoom({ position: 'bottomright' }).addTo(m);
     camada.current = L.layerGroup().addTo(m);
     mapa.current = m;
@@ -78,9 +108,6 @@ function Mapa({ centro, temPosicao, relatos }) {
         .bindPopup('Você está aqui')
         .addTo(g);
     }
-    // enquadra você e os relatos mais perto
-    const perto = relatos.slice(0, 8).map((r) => [r.lat, r.lng]);
-    m.fitBounds(L.latLngBounds([[centro.lat, centro.lng], ...perto]), { padding: [28, 28], maxZoom: 15 });
   }, [centro.lat, centro.lng, temPosicao, relatos]);
 
   return <div ref={caixa} className="inicio__mapa" role="region" aria-label="Mapa dos relatos perto de você" />;

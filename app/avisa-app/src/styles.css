@@ -447,3 +447,5 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
   50% { filter: drop-shadow(0 0 6px rgba(250, 199, 117, 1)) drop-shadow(0 0 14px rgba(239, 159, 39, .75)); }
 }
 @media (prefers-reduced-motion: reduce) { .nav__item--brilho svg, .menu__painel, .menu__fundo { animation: none; } }
+.inicio__mapa { background: #e8e9e4; isolation: isolate; }
+.mapa-fundo { filter: grayscale(0.85) brightness(1.04); } /* igual ao painel */
