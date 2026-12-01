@@ -54,6 +54,7 @@ function ResolvidoCard({ relato, centro, temPosicao }) {
             </span>
           )}
           <figcaption className="rcard__selo rcard__selo--depois">Depois</figcaption>
+          {temDepois && relato.depoisIlustrativo && <span className="rcard__ilustra">Foto ilustrativa</span>}
         </figure>
       </div>
 
@@ -95,7 +96,8 @@ function ResolvidoCard({ relato, centro, temPosicao }) {
 
         <p className="rcard__rodape">
           {relato.protocolo && <>Protocolo {relato.protocolo}</>}
-          {relato.credito && <> · Foto: <a href={relato.credito.pagina} target="_blank" rel="noopener noreferrer">{relato.credito.autor}</a>, {relato.credito.licenca}</>}
+          {relato.credito && <> · Antes: <a href={relato.credito.pagina} target="_blank" rel="noopener noreferrer">{relato.credito.autor}</a>, {relato.credito.licenca}</>}
+          {temDepois && relato.creditoDepois && <> · Depois (ilustrativa): <a href={relato.creditoDepois.pagina} target="_blank" rel="noopener noreferrer">{relato.creditoDepois.autor}</a>, {relato.creditoDepois.licenca}</>}
         </p>
       </div>
     </li>

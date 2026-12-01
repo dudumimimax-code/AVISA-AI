@@ -4,6 +4,7 @@ import base from '../../../../dados/base_simulada.json';
 import { metrosEntre } from './location';
 import { CONFIG } from '../config';
 import CREDITOS from '../../../../dados/dashboard/public/fotos/creditos.json';
+import CREDITOS_DEPOIS from '../../public/depois/creditos.json';
 
 // As fotos de exemplo ficam no painel (dados/dashboard/public/fotos), publicado junto em ./painel/:
 // o app aponta para lá em vez de copiar. Só baixam quando a pessoa toca no relato.
@@ -68,7 +69,14 @@ export const RESOLVIDOS_EXEMPLO = base.relatos
     dias: dias(r.data, r.resolvido_em),
     fotoUrl: r.foto_exemplo ? PASTA_PAINEL + r.foto_exemplo.replace(/^\.\//, '') : null,
     credito: CREDITOS[r.foto_exemplo] || null,
+    // "depois" ilustrativo, uma foto livre do Wikimedia Commons por categoria (public/depois), até a Prefeitura mandar as reais
+    ...depoisIlustrativo(r.categoria === 'descarte_irregular' ? 'descarte' : r.categoria),
   }));
+
+function depoisIlustrativo(categoria) {
+  const credito = CREDITOS_DEPOIS[categoria];
+  return credito ? { fotoDepoisUrl: `${import.meta.env.BASE_URL}depois/${categoria}.jpg`, creditoDepois: credito, depoisIlustrativo: true } : {};
+}
 
 /** Média de dias até resolver, por categoria (sobre todos os resolvidos da base). */
 export const MEDIA_DIAS = Object.fromEntries(

@@ -675,5 +675,6 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .rcard__linha li:last-child::after { display: none; }
 .rcard__linha b { color: var(--texto); }
 .rcard__linha small { color: var(--azul-medio); }
+.rcard__ilustra { position: absolute; right: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(4, 44, 83, .7); color: var(--branco); font-size: 10px; font-weight: 700; }
 .rcard__rodape { margin: 0; color: var(--azul-medio); font-size: 12px; }
 .rcard__rodape a { color: inherit; }
