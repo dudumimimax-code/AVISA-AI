@@ -108,12 +108,17 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .photo__grade .photo__img { height: 130px; }
 
 /* Categorias */
-.cats { display: flex; flex-direction: column; gap: 10px; }
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cat {
-  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 10px 16px;
-  border: 2px solid var(--azul-medio); border-radius: 999px; background: var(--branco); color: var(--azul); font-weight: 700; cursor: pointer;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 118px; padding: 14px 10px;
+  border: 2px solid var(--linha); border-radius: 18px; background: var(--branco); color: var(--texto); font-weight: 800; font-size: 16px; line-height: 1.2; text-align: center; cursor: pointer;
+  box-shadow: 0 4px 12px -10px rgba(12, 68, 124, .6); transition: border-color .15s, background .15s, transform .1s;
 }
-.cat.is-active { background: var(--azul); border-color: var(--azul); color: var(--branco); }
+.cat:active { transform: scale(.97); }
+.cat__icone { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: color-mix(in srgb, var(--cor) 14%, white); color: var(--cor); }
+.cat.is-active { border-color: var(--cor); background: color-mix(in srgb, var(--cor) 8%, white); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor) 25%, transparent); }
+.cat.is-active .cat__icone { background: var(--cor); color: var(--branco); }
+.cat__ok { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--cor); color: var(--branco); }
 .alerta { display: block; padding: 12px 14px; border-radius: var(--raio); background: var(--aviso-fundo); color: var(--aviso-texto); font-weight: 600; }
 
 /* Formulário */

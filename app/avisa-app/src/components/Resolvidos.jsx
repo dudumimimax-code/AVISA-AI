@@ -8,16 +8,10 @@ import { MEDIA_DIAS, resolvidosPerto } from '../services/perto';
 import { LIMITES_COTIA, metros } from '../services/mapaCotia';
 import { metrosEntre } from '../services/location';
 
-// Aba Resolvidos: o mesmo cartão das Tasks, com antes e depois e um "relatório do atendimento" automático
-// (dias do relato ao conserto, comparados com a média de Cotia para a categoria). Nada escrito à mão.
+// Aba Resolvidos: o mesmo cartão das Tasks, com antes e depois e o tempo do atendimento, automático
+// (dias do relato ao conserto, com selo abaixo/acima da média de Cotia para a categoria). Enxuto de propósito.
 // Na demonstração, os resolvidos vêm da base fictícia do painel, com fotos do banco de treino da IA.
 
-// "2026-11-26" -> "26 nov 2026" (sem converter fuso, para não mudar o dia)
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-const dataCurta = (iso) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
-  return m ? `${Number(m[3])} ${MESES[Number(m[2]) - 1]} ${m[1]}` : null;
-};
 const diasEntre = (de, ate) => (de && ate ? Math.max(1, Math.round((Date.parse(ate) - Date.parse(de)) / 86400000)) : null);
 
 function ResolvidoCard({ relato, centro, temPosicao }) {
@@ -29,12 +23,6 @@ function ResolvidoCard({ relato, centro, temPosicao }) {
   const dias = relato.dias ?? diasEntre(relato.data, relato.resolvidoEm);
   const media = MEDIA_DIAS[relato.categoria];
   const maisRapido = dias && media ? dias <= media : null;
-  const escala = dias && media ? Math.max(dias, media) : null;
-  const etapas = [
-    ['Relatado', dataCurta(relato.data)],
-    ['Validado', relato.validadoPor === 'vizinhos' ? `por ${relato.confirmacoes || ''} vizinhos`.replace('  ', ' ') : 'pela IA'],
-    ['Resolvido', dataCurta(relato.resolvidoEm)],
-  ];
 
   return (
     <li className="tcard rcard">
@@ -80,17 +68,6 @@ function ResolvidoCard({ relato, centro, temPosicao }) {
                 <em className={maisRapido ? 'is-bom' : 'is-lento'}>{maisRapido ? 'Abaixo da média' : 'Acima da média'}</em>
               )}
             </div>
-            {escala && (
-              <div className="rcard__comparar" aria-label={`Este: ${dias} dias. Média de Cotia: ${media} dias.`}>
-                <span><small>Este relato</small><i style={{ width: `${(dias / escala) * 100}%` }} className="is-este" /></span>
-                <span><small>Média de Cotia para {rotulo.toLowerCase()}: {media} dias</small><i style={{ width: `${(media / escala) * 100}%` }} /></span>
-              </div>
-            )}
-            <ol className="rcard__linha">
-              {etapas.map(([nome, quando]) => (
-                <li key={nome}><b>{nome}</b>{quando && <small>{quando}</small>}</li>
-              ))}
-            </ol>
           </section>
         )}
 

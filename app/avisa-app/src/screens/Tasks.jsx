@@ -13,21 +13,14 @@ import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
 
 const ABAS = [
-  { id: 'pendentes', rotulo: 'Para confirmar', subtitulo: 'A IA ficou em dúvida nestes relatos. Veja o problema, vá até o local e confirme com uma foto: vale 1 ponto.' },
-  { id: 'resolvidos', rotulo: 'Resolvidos', subtitulo: 'Problemas avisados pelos moradores que já foram consertados.' },
+  { id: 'pendentes', rotulo: 'Para confirmar', subtitulo: 'Confirme as evidências dos seus vizinhos. Cada confirmação vale 1 ponto.' },
+  { id: 'resolvidos', rotulo: 'Resolvidos', subtitulo: 'O que os moradores avisaram e já foi consertado.' },
 ];
 
 export const distancia = (m) => (m == null ? '' : m < 1000 ? `${Math.round(m)} m de você` : `${(m / 1000).toFixed(1)} km de você`);
 
-// Uma frase sobre cada problema, quando o relato não traz descrição.
-const SOBRE = {
-  buraco: 'Buraco no asfalto. Pode danificar carros e motos e causar quedas de quem passa.',
-  descarte: 'Lixo ou entulho jogado em local irregular. Atrai bichos e entope bueiros.',
-  esgoto: 'Esgoto vazando ou a céu aberto. Mau cheiro e risco à saúde de quem passa.',
-  desmatamento: 'Árvores ou mata cortadas sem autorização aparente.',
-};
-
-// Cartão da lista: foto do problema, o que é, onde fica, a que distância, uma frase e quantos vizinhos já confirmaram.
+// Cartão da lista: foto do problema, o que é, onde fica, a que distância e quantos vizinhos já confirmaram.
+// A descrição e o que a IA viu ficam no detalhe (Ver relato), para a lista não ter texto demais.
 // Um caminho só: ver o relato. Confirmar fica no detalhe, depois de entender o problema.
 function TaskCard({ relato, centro, temPosicao }) {
   const Icone = ICONES_CATEGORIA[relato.categoria];
@@ -70,7 +63,6 @@ function TaskCard({ relato, centro, temPosicao }) {
             {distM != null && <small> · {metros(distM)} {temPosicao ? 'de você' : 'do centro de Cotia'}</small>}
           </span>
         </p>
-        <p className="tcard__sobre">{relato.descricao || SOBRE[relato.categoria] || 'Problema relatado por um vizinho.'}</p>
         <div className="tcard__confirma">
           <span className="tcard__barra" aria-hidden="true"><i style={{ width: `${(feitas / necessarias) * 100}%` }} /></span>
           <small>{feitas} de {necessarias} vizinhos confirmaram</small>
@@ -83,7 +75,7 @@ function TaskCard({ relato, centro, temPosicao }) {
 
 // Guia da primeira visita (components/Guia.jsx)
 const GUIA_TASKS = [
-  { alvo: '.screen__head', titulo: 'Tasks: ajude a validar relatos', texto: 'Quando a IA fica em dúvida sobre a foto de um relato, ela pede ajuda a quem mora perto. Aqui ficam esses relatos de outros moradores.' },
+  { alvo: '.screen__head', titulo: 'Tasks: confirme evidências', texto: 'Quando um relato precisa de mais provas, quem mora perto ajuda a confirmar. Aqui ficam os relatos dos seus vizinhos.' },
   { alvo: '.tcard', titulo: 'Vá até o local e confirme', texto: 'Abra o relato, vá até o lugar e tire uma foto nova. Com 10 vizinhos confirmando, o relato segue para a Prefeitura. Cada confirmação vale 1 ponto.' },
   { alvo: '.tabs', titulo: 'Veja o que já foi resolvido', texto: 'Em "Resolvidos" ficam os problemas que os moradores avisaram e a Prefeitura já consertou.' },
 ];

@@ -5,6 +5,7 @@ import Screen from '../components/Screen';
 import PhotoCapture, { Miniatura } from '../components/PhotoCapture';
 import CategoryPicker from '../components/CategoryPicker';
 import AvisosRelato from '../components/AvisosRelato';
+import Guia from '../components/Guia';
 import { IconCheck } from '../components/Icons';
 import { CATEGORIAS, CONFIG, GUIA_CATEGORIA } from '../config';
 import { useApp } from '../state/AppContext';
@@ -19,6 +20,13 @@ const COTIA = anelDoLimite(JSON.parse(limiteCotia));
 const PASSOS = ['Qual é o problema?', 'Fotografe o problema', 'Confira e envie'];
 
 // Um assunto por tela: (1) tipo  (2) fotos  (3) revisão e envio.
+// Guia da primeira visita (components/Guia.jsx): o coração do app, em 3 passos curtos.
+const GUIA_RELATAR = [
+  { alvo: '.cats', titulo: 'Comece pelo problema', texto: 'Toque no que você viu na rua. Fogo agora? Ligue 193 antes de relatar.' },
+  { alvo: '.etapas', titulo: '3 passos, menos de 1 minuto', texto: 'Escolha o problema, tire de 3 a 5 fotos no local e envie. O GPS marca onde é.' },
+  { alvo: '.avisos', titulo: 'A IA confere na hora', texto: 'Em segundos a IA analisa as fotos. Relato aceito vai para a Prefeitura e vale 1 ponto.' },
+];
+
 export default function Relato() {
   const { usuario, pontos, atualizarPontos } = useApp();
   const nav = useNavigate();
@@ -129,6 +137,7 @@ export default function Relato() {
     >
       {passo === 0 && (
         <>
+          <Guia id="relatar" passos={GUIA_RELATAR} />
           <CategoryPicker value={categoria} onChange={setCategoria} />
           <a className="alerta" href="tel:193">Fogo agora? Ligue 193 antes de relatar.</a>
         </>
