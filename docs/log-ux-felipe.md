@@ -31,16 +31,31 @@ Fundo azul, "AVISA.AÍ" entra crescendo, traço laranja e a frase **"O aplicativ
 
 ## 2b. Boas-vindas (primeira vez no aparelho)
 
-Não é tutorial: são duas telas rápidas no azul da abertura, que já levam ao mapa.
+Não é tutorial: **uma tela** no azul da abertura e, logo depois, o próprio Início. O "tutorial" acontece no Início, sem a pessoa perceber.
 
 1. **Uma frase + GPS:** "Viu um problema na cidade? Avisa aí." O app ajuda a Prefeitura de Cotia a encontrar problemas ambientais; com o GPS, mostra o que está perto. Botões **Ativar GPS** e "Agora não". O pedido do navegador sai do toque no botão (aceito com mais frequência).
-2. **O gancho, com mini-mapa:** mapa no estilo do painel, centrado na pessoa (ponto azul com halo) e com um círculo tracejado laranja de 2 km. Os relatos vão **pingando um por um** (bolinha na cor da categoria + onda pulsando), e o **número grande sobe junto** a cada ping. Tocar num ping abre um balão com a **foto**, o que é, a distância e a situação (o mesmo balão do mapa do Início). Fotos de exemplo vêm da pasta do painel (`./painel/fotos`, com crédito do Wikimedia, obrigatório pela licença); as reais vêm da IA no Render. A foto só baixa quando o balão abre. Embaixo: quantos precisam de vizinhos, a recompensa e "Ver o que está perto de mim".
-   - **Sem relatos a 2 km:** "Não encontramos nenhum relato perto de você. Que bom! Quer relatar alguma coisa?", com "Relatar um problema" e "Ver o mapa de Cotia".
-   - **Sem GPS:** o mesmo, a partir do centro de Cotia.
-   - **Relatos:** os reais da planilha + os de exemplo enquanto for protótipo. No produto final, `VITE_RELATOS_EXEMPLO=false` (em `config.js`) e só os reais pingam, no Início também.
+2. **Respondeu (sim ou não), cai direto no Início em modo gancho** (`#/inicio?gancho=1`). Sem tela no meio:
+   - o mapa **voa** de Cotia inteira até a pessoa (1,2 s) e desenha o círculo tracejado laranja de 2 km;
+   - os relatos perto **pingam um por um** (bolinha na cor da categoria + onda pulsando), e o **número grande sobe junto** logo abaixo do mapa ("6 relatos abertos a até 2 km de você");
+   - depois vem "N precisam de vizinhos para confirmar. Toque nos pontos para ver.", a recompensa (cesta básica) e o botão **Pular e explorar o app** (vira "Explorar o app" quando os pings terminam). Pular fecha o gancho na hora, no mesmo mapa, e mostra o Início normal;
+   - **Sem relatos a 2 km:** "Não encontramos nenhum relato perto de você. Que bom! Quer relatar alguma coisa?", com **Relatar um problema** e "Explorar o app";
+   - **Sem GPS, ou fora de Cotia:** o mesmo, a partir do centro de Cotia.
+   - **Ver depois:** o menu ☰ ganhou **Relatos perto de mim**, que repete o gancho. A tela avisa isso embaixo.
+   - O `?gancho=1` sai da URL assim que o modo liga: voltar de um detalhe cai no Início normal, sem repetir os pings.
+   - **Relatos:** os reais da planilha + os de exemplo enquanto for protótipo. No produto final, `VITE_RELATOS_EXEMPLO=false` (em `config.js`) e só os reais pingam.
 
-- Código: `src/components/Tutorial.jsx` (pings e mini-mapa em `MiniMapa`; estilos `.ping` e `.voce` em `styles.css`); visual de mapa comum em `src/services/mapaCotia.js`; conta os relatos com `src/services/perto.js` (o mesmo cálculo do Início, então o número bate).
-- Aparece uma vez por aparelho (`tutorial-feito` no localStorage). Para ver de novo: limpar os dados do site.
+- Código: boas-vindas em `src/components/Tutorial.jsx` (só a tela do GPS); gancho em `src/screens/Inicio.jsx` (`Mapa` com `animar`, constantes no topo: 12 pings no máximo, 420 ms entre eles, voo de 1,2 s); estilos `.ping`, `.voce` e `.inicio__numero` em `styles.css`.
+- Aparece uma vez por aparelho (`tutorial-feito` no localStorage). Para ver de novo: limpar os dados do site, ou menu › Relatos perto de mim.
+
+## 2c. Tocar num relato: foto, Ver detalhes e Ver rota
+
+Tocar num ping (ou bolinha) abre um balão com a **foto**, o que é, a distância, a situação e dois botões:
+
+- **Ver detalhes:** relato real abre a task (onde dá para confirmar com foto); relato de exemplo abre a tela nova **Relato** (`#/relato/:id`, `src/screens/RelatoDetalhe.jsx`): foto grande com crédito, situação, andamento em 4 etapas (Relatado › Validado › Prefeitura atendendo › Resolvido), data, quem validou, protocolo, **Ver rota até aqui** e "Relatar outro problema".
+- **Ver rota:** abre o Google Maps a pé até o relato. Só o destino vai no link; a origem é o celular de quem abre (não mandamos a localização da pessoa para fora).
+- Fotos de exemplo vêm da pasta do painel (`./painel/fotos`, com crédito do Wikimedia, obrigatório pela licença); as reais vêm da IA no Render. A foto só baixa quando o balão abre.
+- A lista do Início também abre o detalhe de todos os relatos agora (antes só os reais).
+- Código do balão: `balaoRelato`, `rotaAte` e `detalheDe` em `src/services/mapaCotia.js`.
 
 ## 3. Início novo: mapa primeiro
 
@@ -48,10 +63,10 @@ Não é tutorial: são duas telas rápidas no azul da abertura, que já levam ao
 
 **Como ficou** (`src/screens/Inicio.jsx`):
 
-1. Mapa com o mesmo visual do painel: fundo em cinza, fora de Cotia escurecido e o contorno oficial do município (IBGE). Abre mostrando Cotia inteira e fica preso nela: dá para aproximar, mas não para arrastar até outra cidade. Mostra os relatos abertos, nas cores do painel: buraco laranja, lixo roxo, esgoto azul, desmatamento verde. Bolinha maior = nível mais grave. Tocar abre um balão com categoria, situação e bairro.
+1. Mapa com o mesmo visual do painel: fundo em cinza, fora de Cotia escurecido e o contorno oficial do município (IBGE). Abre mostrando Cotia inteira e fica preso nela: dá para aproximar, mas não para arrastar até outra cidade. Mostra os relatos abertos, nas cores do painel: buraco laranja, lixo roxo, esgoto azul, desmatamento verde. Os que estão a até 2 km **pingam** (piscam sem parar), dentro do círculo tracejado; os mais longe são bolinhas paradas (maior = nível mais grave). Tocar abre o balão da seção 2c.
 2. Título "O que está acontecendo perto de você", com "N relatos abertos a até 2 km · N precisam de você".
 3. Botão verde **Relatar aqui**.
-4. Os 4 relatos mais próximos, com distância e situação. Os reais (que precisam de vizinhos) abrem a task.
+4. Os 4 relatos mais próximos, com distância e situação. Todos abrem o detalhe (os reais, a task).
 5. Aviso no rodapé: o mapa mistura relatos de exemplo com os reais.
 
 Detalhes:
@@ -67,7 +82,7 @@ Detalhes:
 
 No canto direito da barra do topo, em todas as telas principais (telas de etapa, com "←", não têm).
 
-Itens: **Meus serviços** (o Início antigo: cartela, busca e atalhos), Meus protocolos, Resolvidos, Blog e relatório da IA, Painel de dados, Fogo agora? Ligue 193.
+Itens: **Relatos perto de mim** (repete o gancho), **Meus serviços** (o Início antigo: cartela, busca e atalhos), Meus protocolos, Resolvidos, Blog e relatório da IA, Painel de dados, Fogo agora? Ligue 193.
 
 - Código: `src/components/Menu.jsx`; montado em `Screen.jsx`.
 - Abre como gaveta pela direita; fecha no X, tocando fora, com Esc ou ao trocar de tela.
@@ -90,7 +105,9 @@ A estrela da barra de baixo ganhou uma luz amarela pulsando de leve. A estrela c
 ## Pontos para você olhar
 
 - [ ] Abertura: duração (10 s) e frase. Vale testar com gente de fora.
-- [ ] Boas-vindas: texto da primeira tela e o gancho do número.
+- [ ] Boas-vindas: texto da tela do GPS e o gancho no Início (velocidade dos pings, voo do mapa).
+- [ ] Pings no Início normal: piscar sempre é bom ou cansa? Dá para piscar só no gancho.
+- [ ] Tela Relato: as 4 etapas e os dados mostrados bastam?
 - [ ] Início: altura do mapa em celular pequeno (o botão Relatar precisa aparecer sem rolar?).
 - [ ] Início: 4 relatos na lista é o número certo?
 - [ ] Menu: ordem dos itens e se "Meus serviços" é o melhor nome.

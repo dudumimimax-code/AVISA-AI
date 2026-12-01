@@ -1,19 +1,36 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import L from 'leaflet';
 import Screen from '../components/Screen';
-import { IconCamera, IconLocal, IconSeta } from '../components/Icons';
+import { IconCamera, IconCesta, IconLocal, IconSeta } from '../components/Icons';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
 import { RAIO_PERTO_M as RAIO_M, SITUACAO, ordenarPorDistancia } from '../services/perto';
 import { CONFIG } from '../config';
-import { CORES, LIMITES_COTIA, ROTULO, balaoRelato, destacarCotia, fundoCinza, metros } from '../services/mapaCotia';
+import { CORES, LIMITES_COTIA, ROTULO, balaoRelato, destacarCotia, detalheDe, fundoCinza, metros } from '../services/mapaCotia';
 
 // Início "mapa primeiro": o que está acontecendo perto de quem abriu o app.
 // Mistura os relatos de exemplo da base fictícia (dados/base_simulada.json) com os relatos reais que
 // aguardam vizinhos (planilha, via api.listarTasks). A tela avisa que o mapa tem dados de exemplo.
+//
+// Modo gancho (/inicio?gancho=1): é para onde as boas-vindas levam depois do GPS (e o menu, em "Relatos perto
+// de mim"). O mapa voa até a pessoa, desenha o raio de 2 km e os relatos perto pingam um a um, com o número
+// subindo junto. "Pular e explorar o app" volta ao Início normal na hora, no mesmo mapa.
+const PINGS_MAXIMO = 12; // pingando no mapa; o número conta todos
+const INTERVALO_PING_MS = 420;
+const VOO_MS = 1200;
+const ESPERA_REAIS_MS = 2500; // planilha lenta (Render acordando): segue com o que tiver
+const POPUP = { minWidth: 220, maxWidth: 240 };
+const AREA_COTIA = LIMITES_COTIA.pad(0.12);
 
-function Mapa({ centro, temPosicao, relatos }) {
+const iconePing = (r, cai) =>
+  L.divIcon({
+    className: '',
+    html: `<span class="ping${cai ? '' : ' ping--fixo'}" style="--cor:${CORES[r.categoria] || '#185fa5'}"><i></i></span>`,
+    iconSize: [26, 26],
+  });
+
+function Mapa({ centro, temPosicao, relatos, animar, aoPingar }) {
   const caixa = useRef(null);
   const mapa = useRef(null);
   const camada = useRef(null);
@@ -23,7 +40,7 @@ function Mapa({ centro, temPosicao, relatos }) {
       zoomControl: false,
       scrollWheelZoom: false,
       zoomSnap: 0.25,
-      maxBounds: LIMITES_COTIA.pad(0.12), // arrastar para fora de Cotia "bate na parede"
+      maxBounds: AREA_COTIA, // arrastar para fora de Cotia "bate na parede"
       maxBoundsViscosity: 1,
       maxZoom: 18,
     });
@@ -38,55 +55,95 @@ function Mapa({ centro, temPosicao, relatos }) {
   }, []);
 
   useEffect(() => {
+    if (!relatos) return undefined; // gancho esperando os relatos reais: fica em Cotia inteira
     const m = mapa.current;
     const g = camada.current;
     g.clearLayers();
-    relatos.forEach((r) => {
-      L.circleMarker([r.lat, r.lng], {
-        radius: 6 + r.nivel * 2,
-        color: '#ffffff',
-        weight: 2,
-        fillColor: CORES[r.categoria] || '#185fa5',
-        fillOpacity: 0.9,
-      })
-        .bindPopup(balaoRelato(r, SITUACAO[r.status]), { minWidth: 220, maxWidth: 240 })
+    const timers = [];
+
+    // raio de 2 km: o "perto de você"
+    L.circle([centro.lat, centro.lng], {
+      radius: RAIO_M, color: '#ef9f27', weight: 2, dashArray: '6 6', fillColor: '#ef9f27', fillOpacity: 0.05, interactive: false,
+    }).addTo(g);
+
+    const perto = relatos.filter((r) => r.distancia <= RAIO_M);
+    const pingam = perto.slice(0, PINGS_MAXIMO);
+    // longe (e o excesso perto) ficam como bolinhas paradas, nas cores do painel; os perto pingam
+    [...relatos.filter((r) => r.distancia > RAIO_M), ...perto.slice(PINGS_MAXIMO)].forEach((r) => {
+      L.circleMarker([r.lat, r.lng], { radius: 5 + r.nivel * 2, color: '#ffffff', weight: 2, fillColor: CORES[r.categoria] || '#185fa5', fillOpacity: 0.85 })
+        .bindPopup(balaoRelato(r, SITUACAO[r.status]), POPUP)
         .addTo(g);
     });
-    if (temPosicao) {
-      L.circleMarker([centro.lat, centro.lng], { radius: 9, color: '#ffffff', weight: 3, fillColor: '#0c447c', fillOpacity: 1 })
-        .bindPopup('Você está aqui')
-        .addTo(g);
+    const ping = (r, cai) => L.marker([r.lat, r.lng], { icon: iconePing(r, cai), keyboard: false }).bindPopup(balaoRelato(r, SITUACAO[r.status]), POPUP).addTo(g);
+
+    if (animar) {
+      m.flyToBounds(L.latLng(centro.lat, centro.lng).toBounds(RAIO_M * 2), { padding: [16, 16], duration: VOO_MS / 1000 });
+      pingam.forEach((r, i) =>
+        timers.push(setTimeout(() => { ping(r, true); aoPingar(i + 1); }, VOO_MS + 200 + i * INTERVALO_PING_MS))
+      );
+    } else {
+      pingam.forEach((r) => ping(r, false));
     }
-  }, [centro.lat, centro.lng, temPosicao, relatos]);
+
+    if (temPosicao) {
+      L.marker([centro.lat, centro.lng], {
+        icon: L.divIcon({ className: '', html: '<span class="voce"><i></i></span>', iconSize: [22, 22] }),
+        interactive: false,
+        zIndexOffset: 1000,
+      }).addTo(g);
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [centro.lat, centro.lng, temPosicao, relatos, animar, aoPingar]);
 
   return <div ref={caixa} className="inicio__mapa" role="region" aria-label="Mapa dos relatos perto de você" />;
 }
 
 export default function Inicio() {
   const { usuario, gps } = useApp();
-  const [reais, setReais] = useState([]);
+  const [params, setParams] = useSearchParams();
+  // O ?gancho=1 só liga o modo e sai da URL na hora: voltar de um detalhe cai no Início normal, sem repetir os pings.
+  const [gancho, setGancho] = useState(() => params.get('gancho') === '1');
+  const [reais, setReais] = useState(null); // null = ainda buscando
+  const [pingados, setPingados] = useState(0);
   const [semGps, setSemGps] = useState(false); // tocou em "Usar o centro de Cotia" sem responder ao navegador
-  const temPosicao = Boolean(usuario.localizacao?.lat);
+  const loc = usuario.localizacao;
+  const temLocal = Boolean(loc?.lat);
+  const foraDeCotia = temLocal && !AREA_COTIA.contains([loc.lat, loc.lng]);
+  const temPosicao = temLocal && !foraDeCotia; // fora de Cotia: as distâncias valem a partir do centro
   // Só mostra o "perto de você" depois que o GPS responder (sim ou não): antes disso, as distâncias seriam do lugar errado.
-  const esperandoGps = gps === 'esperando' && !temPosicao && !semGps;
-  const centro = temPosicao ? usuario.localizacao : CONFIG.CENTRO_COTIA;
+  const esperandoGps = gps === 'esperando' && !temLocal && !semGps;
+  const centro = temPosicao ? loc : CONFIG.CENTRO_COTIA;
 
   useEffect(() => {
+    let vivo = true;
+    const desistir = setTimeout(() => vivo && setReais((r) => r ?? []), ESPERA_REAIS_MS);
     api
       .listarTasks({ usuarioId: usuario.id, lat: centro.lat, lng: centro.lng })
-      .then((lista) => setReais(lista.filter((t) => t.lat != null && t.lng != null).map((t) => ({ ...t, status: 'aguardando', real: true }))))
-      .catch(() => setReais([]));
+      .then((lista) => vivo && setReais(lista.filter((t) => t.lat != null && t.lng != null).map((t) => ({ ...t, status: 'aguardando', real: true }))))
+      .catch(() => vivo && setReais((r) => r ?? []));
+    return () => {
+      vivo = false;
+      clearTimeout(desistir);
+    };
   }, [usuario.id, centro.lat, centro.lng]);
 
+  useEffect(() => {
+    if (params.get('gancho') !== '1') return;
+    setGancho(true);
+    setPingados(0); // reabriu pelo menu: conta de novo
+    setParams({}, { replace: true });
+  }, [params, setParams]);
+
+  // No gancho, espera os reais para os pings já caírem com eles; fora dele, mostra os exemplos na hora.
   const relatos = useMemo(
-    () => ordenarPorDistancia(centro, reais),
-    [reais, centro.lat, centro.lng]
+    () => (gancho && reais === null ? null : ordenarPorDistancia(centro, reais ?? [])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [gancho, reais, centro.lat, centro.lng]
   );
-  const noRaio = relatos.filter((r) => r.distancia <= RAIO_M);
+  const noRaio = (relatos || []).filter((r) => r.distancia <= RAIO_M);
   const precisam = noRaio.filter((r) => r.status === 'aguardando').length;
-  const subtitulo = noRaio.length
-    ? `${noRaio.length} ${noRaio.length === 1 ? 'relato aberto' : 'relatos abertos'} a até 2 km${precisam ? ` · ${precisam} ${precisam === 1 ? 'precisa' : 'precisam'} de você` : ''}`
-    : 'Nenhum relato aberto a até 2 km. Veja os mais próximos.';
+  const onde = temPosicao ? 'de você' : 'do centro de Cotia';
+  const pularGancho = () => setGancho(false);
 
   if (esperandoGps) {
     return (
@@ -103,39 +160,83 @@ export default function Inicio() {
     );
   }
 
+  const mapa = <Mapa centro={centro} temPosicao={temPosicao} relatos={relatos} animar={gancho} aoPingar={setPingados} />;
+  const avisoLocal = foraDeCotia
+    ? 'Você está fora de Cotia: distâncias a partir do centro da cidade.'
+    : temPosicao ? 'Distâncias a partir de onde você está.' : 'Sem GPS: distâncias a partir do centro de Cotia.';
+
+  if (gancho) {
+    const carregando = relatos === null;
+    const nenhum = !carregando && noRaio.length === 0;
+    const terminou = !carregando && pingados >= Math.min(noRaio.length, PINGS_MAXIMO);
+    const numero = terminou ? noRaio.length : pingados;
+    const titulo = carregando || (!nenhum && pingados === 0) // enquanto o mapa voa até a pessoa
+      ? `Procurando relatos perto ${onde}…`
+      : nenhum
+        ? `Não encontramos nenhum relato perto ${onde}.`
+        : (
+          <span className="inicio__contagem" aria-live="polite">
+            <b className="inicio__numero" key={numero}>{numero}</b>
+            <span>{noRaio.length === 1 ? 'relato aberto' : 'relatos abertos'} a até 2 km {onde}</span>
+          </span>
+        );
+    const subtitulo = nenhum
+      ? 'Que bom! Quer relatar alguma coisa?'
+      : terminou
+        ? precisam
+          ? `${precisam} ${precisam === 1 ? 'precisa' : 'precisam'} de vizinhos para confirmar. Toque nos pontos para ver.`
+          : 'Toque nos pontos para ver o que já foi avisado.'
+        : ' ';
+
+    return (
+      <Screen classe="inicio inicio--gancho" topo={mapa} titulo={titulo} subtitulo={subtitulo}>
+        {nenhum ? (
+          <Link className="btn btn--primary inicio__relatar" to="/relatar">
+            <IconCamera width={24} height={24} /> Relatar um problema
+          </Link>
+        ) : (
+          !carregando && (
+            <p className="inicio__premio">
+              <IconCesta width={24} height={24} />
+              <span><b>Cada relato aceito vale 1 ponto.</b> Com {CONFIG.PONTOS_META}, você ganha uma cesta básica.</span>
+            </p>
+          )
+        )}
+        <button type="button" className="btn btn--ghost" onClick={pularGancho}>
+          {terminou || nenhum ? 'Explorar o app' : 'Pular e explorar o app'}
+        </button>
+        <p className="meta inicio__aviso">Para ver de novo: menu ☰ › Relatos perto de mim.</p>
+      </Screen>
+    );
+  }
+
+  const subtitulo = noRaio.length
+    ? `${noRaio.length} ${noRaio.length === 1 ? 'relato aberto' : 'relatos abertos'} a até 2 km${precisam ? ` · ${precisam} ${precisam === 1 ? 'precisa' : 'precisam'} de você` : ''}`
+    : 'Nenhum relato aberto a até 2 km. Veja os mais próximos.';
+
   return (
-    <Screen
-      classe="inicio"
-      topo={<Mapa centro={centro} temPosicao={temPosicao} relatos={relatos} />}
-      titulo="O que está acontecendo perto de você"
-      subtitulo={subtitulo}
-    >
+    <Screen classe="inicio" topo={mapa} titulo="O que está acontecendo perto de você" subtitulo={subtitulo}>
       <Link className="btn btn--primary inicio__relatar" to="/relatar">
         <IconCamera width={24} height={24} /> Relatar aqui
       </Link>
 
       <ul className="inicio__lista">
-        {relatos.slice(0, 4).map((r) => {
-          const conteudo = (
-            <>
+        {(relatos || []).slice(0, 4).map((r) => (
+          <li key={r.id}>
+            <Link className="inicio__item" to={detalheDe(r)}>
               <i className="inicio__ponto" style={{ background: CORES[r.categoria] }} aria-hidden="true" />
               <span className="inicio__texto">
                 <b>{ROTULO[r.categoria] || 'Relato'} · {metros(r.distancia)}</b>
                 <small>{SITUACAO[r.status]}{r.real ? ' · relato real' : ` · ${r.bairro}`}</small>
               </span>
-              {r.real && <IconSeta width={18} height={18} />}
-            </>
-          );
-          return (
-            <li key={r.id}>
-              {r.real ? <Link className="inicio__item" to={`/tasks/${r.id}`}>{conteudo}</Link> : <div className="inicio__item">{conteudo}</div>}
-            </li>
-          );
-        })}
+              <IconSeta width={18} height={18} />
+            </Link>
+          </li>
+        ))}
       </ul>
 
       <p className="meta inicio__aviso">
-        {temPosicao ? 'Distâncias a partir de onde você está.' : 'Sem GPS: distâncias a partir do centro de Cotia.'} {CONFIG.RELATOS_EXEMPLO ? 'O mapa mistura relatos de exemplo com os relatos reais.' : ''}
+        {avisoLocal} {CONFIG.RELATOS_EXEMPLO ? 'O mapa mistura relatos de exemplo com os relatos reais.' : ''}
       </p>
     </Screen>
   );

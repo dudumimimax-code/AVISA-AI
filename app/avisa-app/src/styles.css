@@ -491,17 +491,6 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .tutorial__link { min-height: 44px; border: 0; background: transparent; color: var(--linha); font-weight: 700; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .tutorial, .tutorial__corpo { animation: none; } }
 
-/* Boas-vindas com mini-mapa: os relatos "pingam" um a um */
-.tutorial--mapa .tutorial__corpo { justify-content: flex-start; gap: 12px; padding-top: 4px; }
-.tutorial__mapa { flex: none; height: 36vh; min-height: 220px; border-radius: 16px; overflow: hidden; border: 3px solid rgba(255, 255, 255, .25); background: #e8e9e4; isolation: isolate; }
-.tutorial__mapa--carregando { display: grid; place-items: center; padding: 16px; background: rgba(255, 255, 255, .08); color: var(--linha); font-weight: 600; text-align: center; animation: carregando 1.4s ease-in-out infinite; }
-@keyframes carregando { 50% { opacity: .55; } }
-.tutorial__mapa .leaflet-control-attribution { font-size: 10px; }
-.tutorial__contagem { display: flex; align-items: center; gap: 14px; }
-.tutorial--mapa .tutorial__numero { flex: none; min-width: 1.1ch; font-size: 72px; text-align: center; }
-.tutorial--mapa h1 { font-size: 23px; }
-.tutorial__sub { opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .4s; font-size: 17px !important; }
-.tutorial__sub.is-on { opacity: 1; transform: none; }
 .tutorial__btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 
 /* ping: bolinha na cor da categoria + onda que pulsa sem parar */
@@ -509,6 +498,7 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .ping i { position: absolute; inset: 6px; border-radius: 50%; background: var(--cor); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 .ping::before, .ping::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--cor); opacity: 0; animation: ping-onda 1.8s ease-out .3s infinite; }
 .ping::after { animation-delay: 1.2s; }
+.ping--fixo { animation: none; } /* Início normal: já está no mapa, não cai de novo */
 @keyframes ping-cai { from { transform: translateY(-18px) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ping-onda { 0% { transform: scale(.5); opacity: .55; } 100% { transform: scale(2.4); opacity: 0; } }
 
@@ -527,3 +517,31 @@ h1 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--azul); }
 .balao__credito { margin-top: 4px; font-size: 11px !important; }
 .balao__credito a { color: inherit; }
 .leaflet-popup-content { margin: 10px 12px; }
+
+/* Início em modo gancho: número que sobe a cada ping, logo abaixo do mapa */
+.inicio__contagem { display: flex; align-items: center; gap: 12px; }
+.inicio__numero { flex: none; min-width: 1.1ch; color: var(--sinal); font-size: 64px; font-weight: 900; line-height: .9; text-align: center; animation: abertura-pum .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+.inicio--gancho .screen__head h1 { font-size: 22px; line-height: 1.2; }
+.inicio--gancho .lead { min-height: 1.4em; }
+.inicio__premio { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 14px; border-radius: var(--raio); background: #fdf3e1; border: 1px solid #f3cf8f; color: var(--texto); font-size: 16px; }
+.inicio__premio svg { flex: none; color: var(--sinal); }
+@media (prefers-reduced-motion: reduce) { .inicio__numero { animation: none; } }
+
+/* Botões do balão: Ver detalhes e Ver rota */
+.balao__acoes { display: flex; gap: 6px; margin-top: 8px; }
+.leaflet-container a.balao__btn { flex: 1; display: grid; place-items: center; min-height: 40px; padding: 0 8px; border: 2px solid var(--azul-medio); border-radius: 999px; color: var(--azul); font-weight: 700; font-size: 14px; text-decoration: none; }
+.leaflet-container a.balao__btn--cheio { background: var(--verde); border-color: var(--verde); color: var(--branco); }
+
+/* Detalhe do relato de exemplo */
+.detalhe .screen__body { display: flex; flex-direction: column; gap: 12px; }
+.detalhe__foto { margin: 0; }
+.detalhe__foto img { display: block; width: 100%; max-height: 300px; border-radius: var(--raio); object-fit: cover; background: var(--azul-claro); }
+.detalhe__foto figcaption { margin-top: 4px; color: var(--azul-medio); font-size: 12px; }
+.detalhe__foto a { color: inherit; }
+.detalhe__situacao { margin: 4px 0 0; font-size: 18px; }
+.detalhe__etapas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: etapa; }
+.detalhe__etapas li { position: relative; padding-top: 14px; border-top: 5px solid var(--linha); color: var(--azul-medio); font-size: 13px; line-height: 1.25; }
+.detalhe__etapas li.is-feito { border-top-color: var(--verde); color: var(--texto); font-weight: 700; }
+.detalhe__dados { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 4px 0; }
+.detalhe__dados dt { color: var(--azul-medio); }
+.detalhe__dados dd { margin: 0; font-weight: 600; }

@@ -6,6 +6,7 @@ import Relato from './screens/Relato';
 import Resultado from './screens/Resultado';
 import Tasks from './screens/Tasks';
 import TaskDetalhe from './screens/TaskDetalhe';
+import RelatoDetalhe from './screens/RelatoDetalhe';
 import Pontos from './screens/Pontos';
 import Inicio from './screens/Inicio';
 import Servicos from './screens/Servicos';
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="/resultado" element={<Protegida><Resultado /></Protegida>} />
         <Route path="/tasks" element={<Protegida><Tasks /></Protegida>} />
         <Route path="/tasks/:id" element={<Protegida><TaskDetalhe /></Protegida>} />
+        <Route path="/relato/:id" element={<Protegida><RelatoDetalhe /></Protegida>} />
         <Route path="/blog" element={<Protegida><Blog /></Protegida>} />
         <Route path="/blog/relatorio" element={<Protegida><RelatorioIA /></Protegida>} />
         <Route path="/pontos" element={<Protegida><Pontos /></Protegida>} />

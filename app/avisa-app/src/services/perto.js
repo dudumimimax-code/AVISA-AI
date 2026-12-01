@@ -28,6 +28,10 @@ export const EXEMPLOS = !CONFIG.RELATOS_EXEMPLO ? [] : base.relatos
     lng: r.lon,
     status: r.status,
     bairro: r.bairro,
+    protocolo: r.protocolo,
+    data: r.data,
+    validadoPor: r.validado_por,
+    confirmacoes: r.confirmacoes,
     real: false,
     fotoUrl: r.foto_exemplo ? PASTA_PAINEL + r.foto_exemplo.replace(/^\.\//, '') : null,
     credito: CREDITOS[r.foto_exemplo] || null, // fotos do Wikimedia Commons: autor e licença são obrigatórios

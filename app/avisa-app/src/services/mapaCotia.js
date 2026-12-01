@@ -17,7 +17,14 @@ const MUNDO = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
 const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const urlSegura = (u) => (/^(https?:\/\/|\.?\/)[^\s"'<>]*$/.test(u || '') ? u : null);
 
-/** Balão do relato no mapa: foto (baixa só quando abre), o que é, distância, situação e crédito da foto de exemplo. */
+/** Rota a pé no Google Maps até o relato. Só o destino vai no link: a origem é o próprio celular de quem abre. */
+export const rotaAte = (r) => `https://www.google.com/maps/dir/?api=1&destination=${Number(r.lat)},${Number(r.lng)}&travelmode=walking`;
+
+/** Detalhe do relato: os reais abrem a task (dá para confirmar); os de exemplo, a tela de detalhe. */
+export const detalheDe = (r) => (r.real ? `/tasks/${encodeURIComponent(r.id)}` : `/relato/${encodeURIComponent(r.id)}`);
+
+/** Balão do relato no mapa: foto (baixa só quando abre), o que é, distância, situação, crédito da foto de exemplo
+ *  e os botões Ver detalhes e Ver rota. */
 export function balaoRelato(r, situacao) {
   const foto = urlSegura(r.fotoUrl);
   const credito = r.credito
@@ -30,6 +37,10 @@ export function balaoRelato(r, situacao) {
     `<span>${escapar(situacao || '')}${r.nivel ? ` · nível ${NIVEL[r.nivel] || ''}` : ''}</span>` +
     `<small>${r.real ? 'Relato real' : `${escapar(r.bairro)} · exemplo`}</small>` +
     credito +
+    '<span class="balao__acoes">' +
+    `<a class="balao__btn balao__btn--cheio" href="#${escapar(detalheDe(r))}">Ver detalhes</a>` +
+    `<a class="balao__btn" href="${escapar(rotaAte(r))}" target="_blank" rel="noopener noreferrer">Ver rota</a>` +
+    '</span>' +
     '</div>'
   );
 }

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { IconCheck, IconDocumento, IconGrafico, IconJornal, IconLista, IconTelefone } from './Icons';
+import { IconCheck, IconDocumento, IconGrafico, IconJornal, IconLista, IconLocal, IconTelefone } from './Icons';
 
 // Menu hambúrguer da barra do topo: o que não cabe na barra de baixo.
 // "Meus serviços" é o antigo Início (cartela, busca e atalhos).
 const ITENS = [
+  { to: '/inicio?gancho=1', rotulo: 'Relatos perto de mim', Icone: IconLocal }, // repete o gancho das boas-vindas
   { to: '/servicos', rotulo: 'Meus serviços', Icone: IconLista },
   { to: '/protocolos', rotulo: 'Meus protocolos', Icone: IconDocumento },
   { to: '/tasks?aba=resolvidos', rotulo: 'Resolvidos', Icone: IconCheck },
