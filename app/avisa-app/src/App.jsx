@@ -1,11 +1,13 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
+import Abertura from './components/Abertura';
 import Relato from './screens/Relato';
 import Resultado from './screens/Resultado';
 import Tasks from './screens/Tasks';
 import TaskDetalhe from './screens/TaskDetalhe';
 import Pontos from './screens/Pontos';
 import Inicio from './screens/Inicio';
+import Servicos from './screens/Servicos';
 import Painel from './screens/Painel';
 import Protocolos from './screens/Protocolos';
 import Protocolo from './screens/Protocolo';
@@ -21,6 +23,7 @@ export default function App() {
     <div className={'app' + (pathname === '/painel' ? ' app--largo' : '')}>
       <Routes>
         <Route path="/inicio" element={<Protegida><Inicio /></Protegida>} />
+        <Route path="/servicos" element={<Protegida><Servicos /></Protegida>} />
         <Route path="/painel" element={<Protegida><Painel /></Protegida>} />
         <Route path="/protocolos" element={<Protegida><Protocolos /></Protegida>} />
         <Route path="/protocolos/:id" element={<Protegida><Protocolo /></Protegida>} />
@@ -34,6 +37,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/inicio" replace />} />
       </Routes>
       <BottomNav />
+      <Abertura />
     </div>
   );
 }

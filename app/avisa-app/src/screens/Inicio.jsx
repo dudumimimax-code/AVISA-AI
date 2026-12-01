@@ -1,111 +1,151 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import Screen from '../components/Screen';
-import {
-  IconBusca, IconCamera, IconCesta, IconCheck, IconDocumento, IconGrafico, IconPessoas, IconSeta, IconTelefone,
-} from '../components/Icons';
+import { IconCamera, IconSeta } from '../components/Icons';
 import { useApp } from '../state/AppContext';
 import { api } from '../services/api';
-import { listarProtocolos } from '../services/protocolos';
+import { metrosEntre } from '../services/location';
+import { CONFIG, CATEGORIAS } from '../config';
+import base from '../../../../dados/base_simulada.json';
 
-const SERVICOS = [
-  { to: '/relatar', rotulo: 'Relatar um problema', Icone: IconCamera },
-  { to: '/tasks', rotulo: 'Confirmar relatos', Icone: IconPessoas, contador: true },
-  { to: '/protocolos', rotulo: 'Meus protocolos', Icone: IconDocumento },
-  { to: '/tasks?aba=resolvidos', rotulo: 'Resolvidos', Icone: IconCheck },
-  { to: '/painel', rotulo: 'Painel de dados', Icone: IconGrafico },
-  { href: 'tel:193', rotulo: 'Fogo? Ligue 193', Icone: IconTelefone },
-];
+// Início "mapa primeiro": o que está acontecendo perto de quem abriu o app.
+// Mistura os relatos de exemplo da base fictícia (dados/base_simulada.json) com os relatos reais que
+// aguardam vizinhos (planilha, via api.listarTasks). A tela avisa que o mapa tem dados de exemplo.
+const RAIO_M = 2000;
+const CORES = { buraco: '#eb6834', descarte: '#4a3aa7', esgoto: '#2a78d6', desmatamento: '#1baa7a' }; // as do painel
+const ROTULO = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.rotulo]));
+const SITUACAO = {
+  aguardando: 'Precisa de vizinhos',
+  confirmado: 'Validado, na fila da prefeitura',
+  em_atendimento: 'Prefeitura atendendo',
+};
+const NIVEL = ['', 'leve', 'médio', 'urgente'];
 
-// minúsculas e sem acento, para "inicio" achar "Início"
-const simples = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const EXEMPLOS = base.relatos
+  .filter((r) => SITUACAO[r.status])
+  .map((r) => ({
+    id: r.id,
+    categoria: r.categoria === 'descarte_irregular' ? 'descarte' : r.categoria,
+    nivel: r.nivel,
+    lat: r.lat,
+    lng: r.lon,
+    status: r.status,
+    bairro: r.bairro,
+    real: false,
+  }));
 
-function Servico({ to, href, rotulo, Icone, quantidade }) {
-  const conteudo = (
-    <>
-      <Icone width={24} height={24} />
-      <span>{rotulo}</span>
-      {quantidade > 0 ? <span className="servico__qtd">{quantidade}</span> : <IconSeta width={18} height={18} />}
-    </>
-  );
-  return (
-    <li>
-      {href ? <a className="servico" href={href}>{conteudo}</a> : <Link className="servico" to={to}>{conteudo}</Link>}
-    </li>
-  );
+const metros = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
+
+function Mapa({ centro, temPosicao, relatos }) {
+  const caixa = useRef(null);
+  const mapa = useRef(null);
+  const camada = useRef(null);
+
+  useEffect(() => {
+    const m = L.map(caixa.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap',
+    }).addTo(m);
+    L.control.zoom({ position: 'bottomright' }).addTo(m);
+    camada.current = L.layerGroup().addTo(m);
+    mapa.current = m;
+    return () => m.remove();
+  }, []);
+
+  useEffect(() => {
+    const m = mapa.current;
+    const g = camada.current;
+    g.clearLayers();
+    relatos.forEach((r) => {
+      L.circleMarker([r.lat, r.lng], {
+        radius: 6 + r.nivel * 2,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: CORES[r.categoria] || '#185fa5',
+        fillOpacity: 0.9,
+      })
+        .bindPopup(
+          `<b>${ROTULO[r.categoria] || 'Relato'}</b><br>${SITUACAO[r.status] || ''} · nível ${NIVEL[r.nivel] || ''}` +
+            `<br><small>${r.real ? 'Relato real' : `${r.bairro} · exemplo`}</small>`
+        )
+        .addTo(g);
+    });
+    if (temPosicao) {
+      L.circleMarker([centro.lat, centro.lng], { radius: 9, color: '#ffffff', weight: 3, fillColor: '#0c447c', fillOpacity: 1 })
+        .bindPopup('Você está aqui')
+        .addTo(g);
+    }
+    // enquadra você e os relatos mais perto
+    const perto = relatos.slice(0, 8).map((r) => [r.lat, r.lng]);
+    m.fitBounds(L.latLngBounds([[centro.lat, centro.lng], ...perto]), { padding: [28, 28], maxZoom: 15 });
+  }, [centro.lat, centro.lng, temPosicao, relatos]);
+
+  return <div ref={caixa} className="inicio__mapa" role="region" aria-label="Mapa dos relatos perto de você" />;
 }
 
 export default function Inicio() {
-  const { usuario, pontos } = useApp();
-  const [busca, setBusca] = useState('');
-  const [pendentes, setPendentes] = useState(0);
-  const feitos = Math.min(pontos.total, pontos.meta);
-  const faltam = pontos.meta - feitos;
+  const { usuario } = useApp();
+  const [reais, setReais] = useState([]);
+  const temPosicao = Boolean(usuario.localizacao?.lat);
+  const centro = temPosicao ? usuario.localizacao : CONFIG.CENTRO_COTIA;
 
   useEffect(() => {
-    const { lat, lng } = usuario.localizacao || {};
     api
-      .listarTasks({ usuarioId: usuario.id, lat, lng })
-      .then((lista) => setPendentes(lista.length))
-      .catch(() => setPendentes(0)); // sem backend de tasks, só não mostra o número
-  }, [usuario]);
+      .listarTasks({ usuarioId: usuario.id, lat: centro.lat, lng: centro.lng })
+      .then((lista) => setReais(lista.filter((t) => t.lat != null && t.lng != null).map((t) => ({ ...t, status: 'aguardando', real: true }))))
+      .catch(() => setReais([]));
+  }, [usuario.id, centro.lat, centro.lng]);
 
-  const termo = simples(busca.trim());
-  const servicos = SERVICOS.filter((s) => !termo || simples(s.rotulo).includes(termo));
-  const protocolos = termo
-    ? listarProtocolos(usuario.id).filter((p) => simples(`${p.protocolo} ${p.endereco}`).includes(termo))
-    : [];
+  const relatos = useMemo(
+    () =>
+      [...reais, ...EXEMPLOS]
+        .map((r) => ({ ...r, distancia: metrosEntre(centro.lat, centro.lng, r.lat, r.lng) }))
+        .sort((a, b) => a.distancia - b.distancia),
+    [reais, centro.lat, centro.lng]
+  );
+  const noRaio = relatos.filter((r) => r.distancia <= RAIO_M);
+  const precisam = noRaio.filter((r) => r.status === 'aguardando').length;
+  const subtitulo = noRaio.length
+    ? `${noRaio.length} ${noRaio.length === 1 ? 'relato aberto' : 'relatos abertos'} a até 2 km${precisam ? ` · ${precisam} ${precisam === 1 ? 'precisa' : 'precisam'} de você` : ''}`
+    : 'Nenhum relato aberto a até 2 km. Veja os mais próximos.';
 
   return (
     <Screen
-      hero={
-        <>
-          <h1>{usuario.nome ? `Olá, ${usuario.nome.split(' ')[0]}` : 'Olá!'}</h1>
-          <p>Sua cartela: {feitos} de {pontos.meta} pontos</p>
-          <div className="progresso" aria-hidden="true">
-            {Array.from({ length: pontos.meta }, (_, i) => (
-              <i key={i} className={i < feitos ? 'on' : ''} />
-            ))}
-          </div>
-        </>
-      }
+      classe="inicio"
+      topo={<Mapa centro={centro} temPosicao={temPosicao} relatos={relatos} />}
+      titulo="O que está acontecendo perto de você"
+      subtitulo={subtitulo}
     >
-      {/* O prêmio logo de cara: o que falta e o atalho mais rápido para chegar lá */}
-      <section className="bonus" aria-label="Seu prêmio">
-        <span className="bonus__icone"><IconCesta /></span>
-        <div className="bonus__texto">
-          {pontos.cestaLiberada ? (
-            <>
-              <b>Sua cesta básica está liberada!</b>
-              <span>Mostre a tela de Pontos no Mercado Parceiro.</span>
-            </>
-          ) : (
-            <>
-              <b>Faltam {faltam} {faltam === 1 ? 'ação' : 'ações'} para ganhar uma cesta básica</b>
-              <span>Viu um problema por perto? Cada relato vale 1 ponto.</span>
-            </>
-          )}
-        </div>
-        {/* Relatar vem primeiro: a pessoa fotografa o que está à sua frente, sem ir até o relato de outro vizinho */}
-        <Link className="btn btn--primary bonus__btn" to={pontos.cestaLiberada ? '/pontos' : '/relatar'}>
-          {pontos.cestaLiberada ? 'Ver como retirar' : 'Relatar um problema'}
-        </Link>
-      </section>
+      <Link className="btn btn--primary inicio__relatar" to="/relatar">
+        <IconCamera width={24} height={24} /> Relatar aqui
+      </Link>
 
-      <label className="busca">
-        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar serviço ou protocolo" aria-label="Buscar serviço ou protocolo" />
-        <IconBusca width={22} height={22} />
-      </label>
-
-      <ul className="servicos">
-        {servicos.map((s) => (
-          <Servico key={s.rotulo} {...s} quantidade={s.contador ? pendentes : 0} />
-        ))}
-        {protocolos.map((p) => (
-          <Servico key={p.id} to={`/protocolos/${p.id}`} rotulo={p.protocolo || `Relato ${p.id}`} Icone={IconDocumento} />
-        ))}
+      <ul className="inicio__lista">
+        {relatos.slice(0, 4).map((r) => {
+          const conteudo = (
+            <>
+              <i className="inicio__ponto" style={{ background: CORES[r.categoria] }} aria-hidden="true" />
+              <span className="inicio__texto">
+                <b>{ROTULO[r.categoria] || 'Relato'} · {metros(r.distancia)}</b>
+                <small>{SITUACAO[r.status]}{r.real ? ' · relato real' : ` · ${r.bairro}`}</small>
+              </span>
+              {r.real && <IconSeta width={18} height={18} />}
+            </>
+          );
+          return (
+            <li key={r.id}>
+              {r.real ? <Link className="inicio__item" to={`/tasks/${r.id}`}>{conteudo}</Link> : <div className="inicio__item">{conteudo}</div>}
+            </li>
+          );
+        })}
       </ul>
-      {servicos.length + protocolos.length === 0 && <p className="vazio">Nada encontrado para “{busca}”.</p>}
+
+      <p className="meta inicio__aviso">
+        {temPosicao ? 'Distâncias a partir de onde você está.' : 'Sem GPS: distâncias a partir do centro de Cotia.'} O mapa mistura relatos de exemplo com os relatos reais.
+      </p>
     </Screen>
   );
 }

@@ -143,7 +143,9 @@ A API grava cada relato na planilha e guarda a foto principal em `ia/dados_locai
 ## App do cidadão (`app/avisa-app`)
 
 - **Entrada:** sem login (30/11: a tela de CPF atrapalhou o pitch). O app abre direto no Início; cada aparelho ganha um usuário anônimo (`state/AppContext.jsx`) que guarda pontos, protocolos e tasks confirmadas. Sem botão Sair. gov.br é a próxima fase.
-- **Menu:** Início · Blog · Relatar · Tasks · Pontos · Painel.
+- **Abertura:** fundo azul, "O aplicativo dos 300 mil fiscais" (`components/Abertura.jsx`), uma vez por visita.
+- **Menu:** barra de baixo Início · Blog · Relatar · Tasks · Pontos (com brilho amarelo) · Painel; menu ☰ no topo com Meus serviços (antigo Início), protocolos, resolvidos, blog, painel e 193.
+- **Início:** mapa primeiro com relatos perto (exemplo + reais) e botão Relatar aqui. Log de UX para o Felipe: [docs/log-ux-felipe.md](docs/log-ux-felipe.md).
 - **Início:** cartão da cesta básica ("Faltam N ações") com botão para Relatar.
 - **Relatar:** passo 1 categoria + carrossel de avisos (onde você está pelo GPS, o que acontece depois, ponto); passo 2 guia "O que a IA aceita" + 3 a 5 fotos; passo 3 revisão e envio. Local pelo **GPS do celular** na hora (o Android tira o GPS das fotos). Fora de Cotia, o envio é bloqueado. Rascunho no IndexedDB (não perde fotos se a página recarregar).
 - **Câmera:** abre direto no celular, sem galeria (testado pelo grupo).

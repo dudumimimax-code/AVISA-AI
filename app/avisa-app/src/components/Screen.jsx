@@ -1,3 +1,5 @@
+import Menu from './Menu';
+
 // Moldura das telas: barra do topo (com "voltar" opcional), cabeçalho ou faixa azul, corpo e rodapé.
 export default function Screen({ titulo, subtitulo, barra = 'AVISA.AÍ', voltar, hero, topo, classe = '', children, rodape }) {
   return (
@@ -9,6 +11,8 @@ export default function Screen({ titulo, subtitulo, barra = 'AVISA.AÍ', voltar,
           </button>
         )}
         <span>{barra}</span>
+        {/* Menu nas telas principais; as de etapa têm "voltar" e ficam sem ele */}
+        {!voltar && <Menu />}
       </div>
       {topo}
       {hero ? (
